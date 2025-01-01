@@ -1,35 +1,59 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// src/App.tsx
+import React from 'react';
+import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import Grid from './components/Grid';
+import { generateGrid } from './utils/generateGrid';
 
-function App() {
-  const [count, setCount] = useState(0)
+const App: React.FC = () => {
+  const gridSize = 100;
+  const gridData = React.useMemo(() => generateGrid(gridSize), [gridSize]);
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <div className="flex justify-center w-screen h-screen overflow-hidden">
+      <TransformWrapper
+        initialScale={1}
+        minScale={1}
+        maxScale={5}
+        centerOnInit={true}
+        doubleClick={{ disabled: true }}
+        panning={{ allowLeftClickPan: false }}
+        limitToBounds={false}
+      >
+        {({ zoomIn, zoomOut, resetTransform }) => (
+          <>
+            <div className="absolute z-10 m-4 space-x-2">
+              <button
+                onClick={() => zoomIn()}
+                className="px-4 py-2 bg-gray-200 rounded"
+              >
+                Zoom In
+              </button>
+              <button
+                onClick={() => zoomOut()}
+                className="px-4 py-2 bg-gray-200 rounded"
+              >
+                Zoom Out
+              </button>
+              <button
+                onClick={() => resetTransform()}
+                className="px-4 py-2 bg-gray-200 rounded"
+              >
+                Reset
+              </button>
+            </div>
 
-export default App
+            <div className='bg-red-100'>
+
+
+              <TransformComponent>
+                <Grid gridData={gridData} />
+              </TransformComponent>
+            </div>
+          </>
+        )}
+      </TransformWrapper>
+    </div>
+  );
+};
+
+export default App;
