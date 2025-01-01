@@ -1,18 +1,25 @@
-// src/utils/generateGrid.ts
-export function generateGrid(size: number): string[][] {
-    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const grid: string[][] = [];
+import { CHUNK_SIZE } from "../settings";
+import { Chunk } from "../types";
 
-    for (let y = 0; y < size; y++) {
-        const row: string[] = [];
-        for (let x = 0; x < size; x++) {
-            const randomLetter = letters.charAt(
-                Math.floor(Math.random() * letters.length)
-            );
-            row.push(randomLetter);
+export function generateChunk(x: number, y: number, letter?: string): Chunk {
+    // const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const chunk: Chunk = {
+        id: `x${x}y${y}`,
+        x,
+        y,
+        cells: [],
+    };
+
+    for (let i = 0; i < CHUNK_SIZE; i++) {
+        for (let j = 0; j < CHUNK_SIZE; j++) {
+            chunk.cells.push({
+                x: i,
+                y: j,
+                letter: letter || "A",
+                chunk_id: chunk.id,
+            });
         }
-        grid.push(row);
     }
 
-    return grid;
+    return chunk;
 }

@@ -2,11 +2,20 @@
 import React from 'react';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import Grid from './components/Grid';
-import { generateGrid } from './utils/generateGrid';
+import { generateChunk } from './utils/generateGrid';
+import { CHUNK_SIZE } from './settings';
 
 const App: React.FC = () => {
-  const gridSize = 20;
-  const gridData = React.useMemo(() => generateGrid(gridSize), [gridSize]);
+  const chunk = React.useMemo(() => generateChunk(0, 0), []);
+  const chunk2 = React.useMemo(() => generateChunk(CHUNK_SIZE, 0, "B"), []);
+  const chunk3 = React.useMemo(() => generateChunk(0, CHUNK_SIZE, "C"), []);
+  const [chunks, setChunks] = React.useState([chunk, chunk2, chunk3]);
+
+  const addChunk = (x: number, y: number) => {
+    console.log("Adding chunk", x, y);
+    const newChunk = generateChunk(x, y);
+    setChunks((prev) => [...prev, newChunk]);
+  }
 
   return (
     <div className="flex justify-center w-screen h-screen overflow-hidden">
@@ -46,7 +55,7 @@ const App: React.FC = () => {
 
 
               <TransformComponent>
-                <Grid gridData={gridData} />
+                <Grid chunks={chunks} addChunk={addChunk} />
               </TransformComponent>
             </div>
           </>
