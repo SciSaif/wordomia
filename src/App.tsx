@@ -5,7 +5,7 @@ import Grid from './components/Grid';
 import { generateGrid } from './utils/generateGrid';
 
 const App: React.FC = () => {
-  const gridSize = 100;
+  const gridSize = 20;
   const gridData = React.useMemo(() => generateGrid(gridSize), [gridSize]);
 
   return (
