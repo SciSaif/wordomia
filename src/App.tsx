@@ -1,32 +1,96 @@
 // src/App.tsx
 import React from 'react';
-import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
+import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import Grid from './components/Grid';
 import { generateChunk } from './utils/generateGrid';
-import { CHUNK_SIZE } from './settings';
+import { CHUNK_SIZE, CELL_SIZE } from './settings';
+import { Chunk } from './types';
 
 const App: React.FC = () => {
-  const chunk = React.useMemo(() => generateChunk(0, 0), []);
-  const chunk2 = React.useMemo(() => generateChunk(CHUNK_SIZE, 0, "B"), []);
-  const chunk3 = React.useMemo(() => generateChunk(0, CHUNK_SIZE, "C"), []);
-  const [chunks, setChunks] = React.useState([chunk, chunk2, chunk3]);
+  const [chunks, setChunks] = React.useState<Chunk[]>([]);
+  const chunksRef = React.useRef<Chunk[]>([]);
 
-  const addChunk = (x: number, y: number) => {
-    console.log("Adding chunk", x, y);
-    const newChunk = generateChunk(x, y);
-    setChunks((prev) => [...prev, newChunk]);
-  }
+  // Initialize the center chunk
+  React.useEffect(() => {
+    const initalChunks = [
+      generateChunk(0, 0),
+      generateChunk(0, CHUNK_SIZE),
+      generateChunk(CHUNK_SIZE, 0), generateChunk(CHUNK_SIZE, CHUNK_SIZE),
+      generateChunk(CHUNK_SIZE * 2, 0), generateChunk(CHUNK_SIZE * 2, CHUNK_SIZE)
+    ];
+    setChunks(initalChunks);
+    chunksRef.current = initalChunks
+  }, []);
+
+  const handleViewChange = React.useCallback(
+    (ref: ReactZoomPanPinchRef) => {
+      const { positionX, positionY, scale } = ref.state;
+
+      // Get the viewport dimensions
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+
+      // Size of a cell in the transformed (scaled) coordinate system
+      const cellSizeScaled = CELL_SIZE * scale;
+
+      // Calculate grid coordinates of the viewport boundaries
+      const x_grid_left = (-positionX) / cellSizeScaled;
+      const y_grid_top = (-positionY) / cellSizeScaled;
+      const x_grid_right = (viewportWidth - positionX) / cellSizeScaled;
+      const y_grid_bottom = (viewportHeight - positionY) / cellSizeScaled;
+
+      // Determine which chunks are in view (including buffer)
+      const bufferChunks = 0; // Chunks beyond the viewport to keep loaded
+      const chunk_x_min = Math.floor(x_grid_left / CHUNK_SIZE) - bufferChunks;
+      const chunk_x_max = Math.floor(x_grid_right / CHUNK_SIZE) + bufferChunks;
+      const chunk_y_min = Math.floor(y_grid_top / CHUNK_SIZE) - bufferChunks;
+      const chunk_y_max = Math.floor(y_grid_bottom / CHUNK_SIZE) + bufferChunks;
+
+      const visibleChunkIds = new Set<string>();
+      const newChunks: Chunk[] = [];
+
+      for (let chunkX = chunk_x_min; chunkX <= chunk_x_max; chunkX++) {
+        for (let chunkY = chunk_y_min; chunkY <= chunk_y_max; chunkY++) {
+          const chunkXCoord = chunkX * CHUNK_SIZE;
+          const chunkYCoord = chunkY * CHUNK_SIZE;
+          const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
+          visibleChunkIds.add(chunkId);
+
+          if (!chunksRef.current.some((chunk) => chunk.id === chunkId)) {
+            // Generate and collect the new chunk
+            const newChunk = generateChunk(chunkXCoord, chunkYCoord);
+            newChunks.push(newChunk);
+          }
+        }
+      }
+
+      setChunks((prev) => {
+        // Combine existing chunks with new chunks
+        const updatedChunks = [...prev, ...newChunks];
+
+        // Filter chunks to keep only those in visibleChunkIds
+        const filteredChunks = updatedChunks.filter((chunk) => visibleChunkIds.has(chunk.id));
+
+        // Update the ref
+        chunksRef.current = filteredChunks;
+
+        return filteredChunks;
+      });
+    },
+    []
+  );
 
   return (
     <div className="flex justify-center w-screen h-screen overflow-hidden">
       <TransformWrapper
-        initialScale={1}
+        initialScale={2}
         minScale={1}
-        maxScale={5}
         centerOnInit={true}
         doubleClick={{ disabled: true }}
-        panning={{ allowLeftClickPan: false }}
         limitToBounds={false}
+        onPanningStop={handleViewChange}
+        onZoomStop={handleViewChange}
+        onInit={(ref) => handleViewChange(ref)}
       >
         {({ zoomIn, zoomOut, resetTransform }) => (
           <>
@@ -50,14 +114,9 @@ const App: React.FC = () => {
                 Reset
               </button>
             </div>
-
-            <div className='bg-red-100'>
-
-
-              <TransformComponent>
-                <Grid chunks={chunks} addChunk={addChunk} />
-              </TransformComponent>
-            </div>
+            <TransformComponent >
+              <Grid chunks={chunks} addChunk={() => { console.log('hi') }} />
+            </TransformComponent>
           </>
         )}
       </TransformWrapper>
