@@ -2,25 +2,30 @@
 import React from 'react';
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import Grid from './components/Grid';
-import { generateChunk } from './utils/generateGrid';
+// import { generateChunk } from './utils/generateChunk';
 import { CHUNK_SIZE, CELL_SIZE } from './settings';
 import { Chunk } from './types';
+import { generateGrid, getChunk } from './utils/grid';
 
 const App: React.FC = () => {
   const [chunks, setChunks] = React.useState<Chunk[]>([]);
   const chunksRef = React.useRef<Chunk[]>([]);
 
-  // Initialize the center chunk
   React.useEffect(() => {
-    const initalChunks = [
-      generateChunk(0, 0),
-      generateChunk(0, CHUNK_SIZE),
-      generateChunk(CHUNK_SIZE, 0), generateChunk(CHUNK_SIZE, CHUNK_SIZE),
-      generateChunk(CHUNK_SIZE * 2, 0), generateChunk(CHUNK_SIZE * 2, CHUNK_SIZE)
-    ];
-    setChunks(initalChunks);
-    chunksRef.current = initalChunks
+    generateGrid();
   }, []);
+
+  // // Initialize the center chunk
+  // React.useEffect(() => {
+  //   const initalChunks = [
+  //     generateChunk(0, 0),
+  //     generateChunk(0, CHUNK_SIZE),
+  //     generateChunk(CHUNK_SIZE, 0), generateChunk(CHUNK_SIZE, CHUNK_SIZE),
+  //     generateChunk(CHUNK_SIZE * 2, 0), generateChunk(CHUNK_SIZE * 2, CHUNK_SIZE)
+  //   ];
+  //   setChunks(initalChunks);
+  //   chunksRef.current = initalChunks
+  // }, []);
 
   const handleViewChange = React.useCallback(
     (ref: ReactZoomPanPinchRef) => {
@@ -58,7 +63,7 @@ const App: React.FC = () => {
 
           if (!chunksRef.current.some((chunk) => chunk.id === chunkId)) {
             // Generate and collect the new chunk
-            const newChunk = generateChunk(chunkXCoord, chunkYCoord);
+            const newChunk = getChunk(chunkXCoord, chunkYCoord);
             newChunks.push(newChunk);
           }
         }
@@ -90,7 +95,7 @@ const App: React.FC = () => {
         limitToBounds={false}
         onPanningStop={handleViewChange}
         onZoomStop={handleViewChange}
-        onInit={(ref) => handleViewChange(ref)}
+      // onInit={(ref) => handleViewChange(ref)}
       >
         {({ zoomIn, zoomOut, resetTransform }) => (
           <>
