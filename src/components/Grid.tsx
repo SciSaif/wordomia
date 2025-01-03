@@ -14,7 +14,6 @@ const Grid: React.FC<GridProps> = ({ chunks, addChunk }) => {
         e.preventDefault();
     };
 
-    console.log('chunks', chunks)
 
     return (
 

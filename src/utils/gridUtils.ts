@@ -176,7 +176,8 @@ export function getChunk(chunkX: number, chunkY: number): Chunk {
             const cellGridY = chunkY + j;
             const posKey = `${cellGridX},${cellGridY}`;
             // console.log("posKey", posKey, gridMap, gridMap.get(posKey));
-            const letter = gridMap.get(posKey) || getRandomLetter();
+            // const letter = gridMap.get(posKey) || getRandomLetter();
+            const letter = gridMap.get(posKey) || "A";
 
             chunk.cells.push({
                 x: i, // x position relative to chunk (0 to CHUNK_SIZE - 1)
