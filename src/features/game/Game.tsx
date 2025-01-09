@@ -175,9 +175,9 @@ const Game = () => {
                 }}
                 onInit={handleViewChange}
             >
-                {({ zoomIn, zoomOut, resetTransform }) => (
+                {() => (
                     <>
-                        <div className="absolute z-10 m-4 space-x-2">
+                        {/* <div className="absolute z-10 m-4 space-x-2">
                             <button
                                 onClick={() => zoomIn()}
                                 className="px-4 py-2 bg-gray-200 rounded"
@@ -196,7 +196,7 @@ const Game = () => {
                             >
                                 Reset
                             </button>
-                        </div>
+                        </div> */}
                         <TransformComponent>
                             <Grid chunks={chunks} />
                         </TransformComponent>
