@@ -15,9 +15,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     >([]);
     const { wordSelectMode } = useAppSelector(state => state.main)
 
-    const handleContextMenu = (e: React.MouseEvent) => {
-        e.preventDefault();
-    };
+
     const getChunkIdFromCoordinates = (x: number, y: number): string => {
         const chunkX = Math.floor(x / CHUNK_SIZE) * CHUNK_SIZE;
         const chunkY = Math.floor(y / CHUNK_SIZE) * CHUNK_SIZE;
@@ -146,7 +144,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         (event: React.TouchEvent) => {
             console.log('Touch start');
             if (!wordSelectMode) return; // Only proceed if wordSelectMode is true
-            event.preventDefault();
+            // event.preventDefault();
 
             const touch = event.touches[0];
             if (!touch) return;
@@ -167,7 +165,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     const handleTouchMove = useCallback(
         (event: React.TouchEvent) => {
             if (!wordSelectMode || !isSelecting || !startCell) return;
-            event.preventDefault();
+            // event.preventDefault();
 
             const touch = event.touches[0];
             if (!touch) return;
@@ -246,14 +244,13 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         <div
             className="relative w-screen h-screen grid-container "
-
-            onContextMenu={handleContextMenu}
+            style={{ touchAction: 'none' }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
+            onTouchStartCapture={handleTouchStart}
+            onTouchMoveCapture={handleTouchMove}
+            onTouchEndCapture={handleTouchEnd}
         >
             {chunks.map((chunk) => {
 

@@ -5,8 +5,14 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 
 const App: React.FC = () => {
+  const handleContextMenu = (e: React.MouseEvent) => {
+    e.preventDefault();
+  };
   return (
-    <div>
+    <div
+      onContextMenu={handleContextMenu}
+
+    >
       <Header />
       <Main />
       <Footer />
