@@ -10,6 +10,6 @@ export const apiSlice = createApi({
 
     keepUnusedDataFor: 9999999, //keep cache data forever
 
-    tagTypes: ["CHUNK"],
+    tagTypes: [],
     endpoints: () => ({}),
 });

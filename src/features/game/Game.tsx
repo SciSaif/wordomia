@@ -1,33 +1,31 @@
-import { TransformWrapper, TransformComponent, ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
+import {
+    TransformWrapper,
+    TransformComponent,
+    ReactZoomPanPinchRef,
+} from 'react-zoom-pan-pinch';
 import { CELL_SIZE, CHUNK_SIZE } from '../../settings';
-import { Chunk } from '../../types';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { generateGrid, getChunk } from '../../utils/gridUtils';
+import { Chunk, Cell } from '../../types';
+import { useCallback, useRef, useState } from 'react';
+// Removed generateGrid and getChunk imports
 import Grid from '../../components/Grid';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { updateCoordinates } from '../../redux/features/slices/mainSlice';
+import { MapChunk, useLazyGetMapChunkQuery } from '../../redux/features/apis/mapApi';
+
 
 const Game = () => {
-    const dispatch = useAppDispatch()
-    const { coordinates } = useAppSelector(state => state.main)
+    const dispatch = useAppDispatch();
+    const { coordinates } = useAppSelector((state) => state.main);
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
 
-    useEffect(() => {
-        generateGrid();
-    }, []);
+    // Map version (you can make this dynamic as needed)
+    const map_version = 'v1';
 
-    // // Initialize the center chunk
-    // React.useEffect(() => {
-    //   const initalChunks = [
-    //     generateChunk(0, 0),
-    //     generateChunk(0, CHUNK_SIZE),
-    //     generateChunk(CHUNK_SIZE, 0), generateChunk(CHUNK_SIZE, CHUNK_SIZE),
-    //     generateChunk(CHUNK_SIZE * 2, 0), generateChunk(CHUNK_SIZE * 2, CHUNK_SIZE)
-    //   ];
-    //   setChunks(initalChunks);
-    //   chunksRef.current = initalChunks
-    // }, []);
+    // Use the lazy query hook for fetching chunks on demand
+    const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
+
+    // Removed useEffect for generateGrid
 
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
@@ -41,12 +39,18 @@ const Game = () => {
             const cellSizeScaled = CELL_SIZE * scale;
 
             // Calculate grid coordinates of the viewport boundaries
-            const x_grid_left = (-positionX) / cellSizeScaled;
-            const y_grid_top = (-positionY) / cellSizeScaled;
+            const x_grid_left = -positionX / cellSizeScaled;
+            const y_grid_top = -positionY / cellSizeScaled;
             const x_grid_right = (viewportWidth - positionX) / cellSizeScaled;
             const y_grid_bottom = (viewportHeight - positionY) / cellSizeScaled;
 
-            dispatch(updateCoordinates({ x: Math.floor(x_grid_left), y: Math.floor(y_grid_top) }))
+            dispatch(
+                updateCoordinates({
+                    x: Math.floor(x_grid_left),
+                    y: Math.floor(y_grid_top),
+                })
+            );
+
             // Determine which chunks are in view (including buffer)
             const bufferChunks = 0; // Chunks beyond the viewport to keep loaded
             const chunk_x_min = Math.floor(x_grid_left / CHUNK_SIZE) - bufferChunks;
@@ -55,7 +59,6 @@ const Game = () => {
             const chunk_y_max = Math.floor(y_grid_bottom / CHUNK_SIZE) + bufferChunks;
 
             const visibleChunkIds = new Set<string>();
-            const newChunks: Chunk[] = [];
 
             for (let chunkX = chunk_x_min; chunkX <= chunk_x_max; chunkX++) {
                 for (let chunkY = chunk_y_min; chunkY <= chunk_y_max; chunkY++) {
@@ -64,29 +67,96 @@ const Game = () => {
                     const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
                     visibleChunkIds.add(chunkId);
 
-                    if (!chunksRef.current.some((chunk) => chunk.id === chunkId)) {
-                        // Generate and collect the new chunk
-                        const newChunk = getChunk(chunkXCoord, chunkYCoord);
-                        newChunks.push(newChunk);
+                    if (
+                        !chunksRef.current.some((chunk) => chunk.id === chunkId)
+                    ) {
+                        // Fetch the chunk from the backend
+                        fetchChunk(chunkXCoord, chunkYCoord, chunkId);
                     }
                 }
             }
 
-            setChunks((prev) => {
-                // Combine existing chunks with new chunks
-                const updatedChunks = [...prev, ...newChunks];
-
-                // Filter chunks to keep only those in visibleChunkIds
-                const filteredChunks = updatedChunks.filter((chunk) => visibleChunkIds.has(chunk.id));
-
-                // Update the ref
+            // Remove chunks that are no longer visible
+            setChunks((prevChunks) => {
+                const filteredChunks = prevChunks.filter((chunk) =>
+                    visibleChunkIds.has(chunk.id)
+                );
                 chunksRef.current = filteredChunks;
-
                 return filteredChunks;
             });
         },
-        []
+        [dispatch]
     );
+
+    // Function to fetch a chunk from the backend
+    const fetchChunk = useCallback(
+        async (x: number, y: number, chunkId: string) => {
+            try {
+                const data: MapChunk = await triggerGetMapChunk({
+                    x,
+                    y,
+                    map_version,
+                }, true).unwrap();
+
+                if (data && data.chunk) {
+                    const newChunk = parseChunkContent(
+                        data.chunk.content,
+                        data.chunk_row_size,
+                        data.chunk.x,
+                        data.chunk.y
+                    );
+
+                    setChunks((prev) => {
+                        // Combine existing chunks with the new chunk
+                        const updatedChunks = [...prev, newChunk];
+
+                        // Update the ref
+                        chunksRef.current = updatedChunks;
+
+                        return updatedChunks;
+                    });
+                }
+            } catch (error) {
+                console.error('Error fetching chunk:', error);
+                // Handle error (e.g., display a message or retry)
+            }
+        },
+        [map_version, triggerGetMapChunk]
+    );
+
+    // Function to parse chunk content into Chunk object
+    function parseChunkContent(
+        content: string,
+        chunk_row_size: number,
+        chunkX: number,
+        chunkY: number
+    ): Chunk {
+        const chunkId = `x${chunkX}y${chunkY}`;
+        const cells: Cell[] = [];
+
+        let index = 0;
+        for (let i = 0; i < chunk_row_size; i++) {
+            for (let j = 0; j < chunk_row_size; j++) {
+                const letter = content[index];
+                index++;
+
+                cells.push({
+                    x: j, // Relative to chunk (from 0 to chunk_row_size -1)
+                    y: i, // Relative to chunk
+                    letter,
+                    chunk_id: chunkId,
+                });
+            }
+        }
+
+        return {
+            id: chunkId,
+            x: chunkX,
+            y: chunkY,
+            cells,
+        };
+    }
+
     return (
         <div className="flex justify-center w-screen h-screen overflow-hidden">
             <TransformWrapper
@@ -98,9 +168,12 @@ const Game = () => {
                 onPanningStop={handleViewChange}
                 onZoomStop={handleViewChange}
                 velocityAnimation={{
-                    sensitivity: 0.1
+                    sensitivity: 0.1,
                 }}
-            // onInit={(ref) => handleViewChange(ref)}
+                panning={{
+                    allowLeftClickPan: false,
+                }}
+                onInit={handleViewChange}
             >
                 {({ zoomIn, zoomOut, resetTransform }) => (
                     <>
@@ -124,19 +197,18 @@ const Game = () => {
                                 Reset
                             </button>
                         </div>
-                        <TransformComponent >
-                            <Grid chunks={chunks} addChunk={() => { console.log('hi') }} />
+                        <TransformComponent>
+                            <Grid chunks={chunks} />
                         </TransformComponent>
 
-                        <div className='absolute bottom-0 left-0 p-2 text-sm text-black rounded-lg bg-white/70'>
+                        <div className="absolute bottom-0 left-0 p-2 text-sm text-black rounded-lg bg-white/70">
                             {coordinates.x}, {coordinates.y}
                         </div>
-
                     </>
                 )}
             </TransformWrapper>
         </div>
-    )
-}
+    );
+};
 
-export default Game
+export default Game;
