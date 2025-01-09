@@ -5,6 +5,7 @@ import App from './App.tsx'
 import { Provider } from "react-redux";
 import { store } from "./redux/store";
 import { ThemeProvider } from "@/components/theme-provider"
+import { Toaster } from "@/components/ui/toaster"
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -12,6 +13,7 @@ createRoot(document.getElementById('root')!).render(
       <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">
 
         <App />
+        <Toaster />
       </ThemeProvider>
 
     </Provider>

@@ -7,6 +7,12 @@ import {
     SheetContent,
 
 
+    SheetDescription,
+
+
+    SheetTitle,
+
+
     SheetTrigger,
 } from "@/components/ui/sheet"
 
@@ -25,6 +31,9 @@ const Sidebar = ({ children }: SidebarProps) => {
                 {children}
             </SheetTrigger>
             <SheetContent>
+
+                <SheetTitle hidden>Settings</SheetTitle>
+                <SheetDescription hidden>This is the settings page</SheetDescription>
 
                 <Button variant="outline" size="icon" onClick={() => setTheme(
                     theme === "dark" ? "light" : "dark"

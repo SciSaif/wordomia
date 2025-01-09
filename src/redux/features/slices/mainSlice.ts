@@ -5,6 +5,7 @@ export type Coordinates = { x: number; y: number };
 
 interface initialStateProps {
     coordinates: Coordinates;
+    wordSelectMode: boolean;
 }
 
 const initialState: initialStateProps = {
@@ -12,6 +13,7 @@ const initialState: initialStateProps = {
         x: 0,
         y: 0,
     },
+    wordSelectMode: false,
 };
 
 export const mainSlice = createSlice({
@@ -21,9 +23,13 @@ export const mainSlice = createSlice({
         updateCoordinates: (state, action: PayloadAction<Coordinates>) => {
             state.coordinates = action.payload;
         },
+        updateWordSelectMode: (state, action: PayloadAction<boolean>) => {
+            state.wordSelectMode = action.payload;
+        },
         resetState: () => initialState,
     },
 });
 
-export const { updateCoordinates, resetState } = mainSlice.actions;
+export const { updateCoordinates, resetState, updateWordSelectMode } =
+    mainSlice.actions;
 export default mainSlice.reducer;

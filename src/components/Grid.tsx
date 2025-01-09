@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Chunk } from "../types";
 import { CELL_SIZE, CHUNK_SIZE } from "../settings";
+import { useAppSelector } from "@/redux/hooks";
 
 interface GridProps {
     chunks: Chunk[];
@@ -12,6 +13,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     const [selectedCells, setSelectedCells] = useState<
         { x: number; y: number; chunkId: string }[]
     >([]);
+    const { wordSelectMode } = useAppSelector(state => state.main)
 
     const handleContextMenu = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -88,6 +90,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     };
 
     const handleMouseDown = (event: React.MouseEvent) => {
+        console.log('e2');
         event.preventDefault(); // Prevent default behavior
 
         const cellData = getCellDataFromEvent(event);
@@ -137,6 +140,108 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         setSelectedCells([]);
     };
 
+
+
+    const handleTouchStart = useCallback(
+        (event: React.TouchEvent) => {
+            console.log('Touch start');
+            if (!wordSelectMode) return; // Only proceed if wordSelectMode is true
+            event.preventDefault();
+
+            const touch = event.touches[0];
+            if (!touch) return;
+
+            const target = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement;
+            const cellData = getCellDataFromElement(target);
+            if (!cellData) return;
+
+            setIsSelecting(true);
+            setStartCell({ x: cellData.x, y: cellData.y });
+            setSelectedCells([
+                { x: cellData.x, y: cellData.y, chunkId: cellData.chunkId },
+            ]);
+        },
+        [wordSelectMode]
+    );
+
+    const handleTouchMove = useCallback(
+        (event: React.TouchEvent) => {
+            if (!wordSelectMode || !isSelecting || !startCell) return;
+            event.preventDefault();
+
+            const touch = event.touches[0];
+            if (!touch) return;
+
+            const target = document.elementFromPoint(touch.clientX, touch.clientY) as HTMLElement;
+            const cellData = getCellDataFromElement(target);
+            if (!cellData) return;
+
+            const newSelectedCells = calculateSelection(
+                startCell,
+                { x: cellData.x, y: cellData.y },
+                chunks
+            );
+
+            setSelectedCells(newSelectedCells);
+        },
+        [wordSelectMode, isSelecting, startCell, chunks]
+    );
+
+    const handleTouchEnd = useCallback(
+        (event: React.TouchEvent) => {
+            if (!wordSelectMode) return;
+
+            if (isSelecting) {
+                setIsSelecting(false);
+
+                // Process selectedCells as before
+                const selectedLetters = getSelectedLetters(selectedCells, chunks);
+                console.log('Selected word:', selectedLetters.join(''));
+
+                // Reset selection
+                setSelectedCells([]);
+            }
+        },
+        [wordSelectMode, isSelecting, selectedCells, chunks]
+    );
+
+    const getCellDataFromElement = (element: HTMLElement): {
+        x: number;
+        y: number;
+        chunkId: string;
+    } | null => {
+        // Ensure the element is a cell
+        if (!element.classList.contains('cell')) {
+            // If the element is a child of the cell, traverse up the DOM tree
+            element = element.closest('.cell') as HTMLElement;
+            if (!element) return null;
+        }
+
+        const x = parseInt(element.getAttribute('data-absolute-x') || '', 10);
+        const y = parseInt(element.getAttribute('data-absolute-y') || '', 10);
+        const chunkId = element.getAttribute('data-chunk-id') || '';
+
+        if (isNaN(x) || isNaN(y) || !chunkId) {
+            return null;
+        }
+
+        return { x, y, chunkId };
+    };
+    const getSelectedLetters = (
+        selectedCells: { x: number; y: number; chunkId: string }[],
+        chunks: Chunk[]
+    ) => {
+        return selectedCells.map((cell) => {
+            const chunk = chunks.find((ch) => ch.id === cell.chunkId);
+            if (!chunk) return '';
+            const relativeX = cell.x - chunk.x;
+            const relativeY = cell.y - chunk.y;
+            const cellData = chunk.cells.find(
+                (c) => c.x === relativeX && c.y === relativeY
+            );
+            return cellData ? cellData.letter : '';
+        });
+    };
     return (
 
         <div
@@ -146,6 +251,9 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
+            onTouchStart={handleTouchStart}
+            onTouchMove={handleTouchMove}
+            onTouchEnd={handleTouchEnd}
         >
             {chunks.map((chunk) => {
 

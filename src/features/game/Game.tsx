@@ -15,7 +15,7 @@ import { MapChunk, useLazyGetMapChunkQuery } from '../../redux/features/apis/map
 
 const Game = () => {
     const dispatch = useAppDispatch();
-    const { coordinates } = useAppSelector((state) => state.main);
+    const { coordinates, wordSelectMode } = useAppSelector((state) => state.main);
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
 
@@ -29,6 +29,7 @@ const Game = () => {
 
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
+            console.log('d1')
             const { positionX, positionY, scale } = ref.state;
 
             // Get the viewport dimensions
@@ -108,7 +109,7 @@ const Game = () => {
 
                     setChunks((prev) => {
                         // Combine existing chunks with the new chunk
-                        const updatedChunks = [...prev, newChunk];
+                        const updatedChunks = prev.some(chunk => chunk.id === newChunk.id) ? prev : [...prev, newChunk];
 
                         // Update the ref
                         chunksRef.current = updatedChunks;
@@ -172,7 +173,10 @@ const Game = () => {
                 }}
                 panning={{
                     allowLeftClickPan: false,
+                    lockAxisX: wordSelectMode,
+                    lockAxisY: wordSelectMode,
                 }}
+
                 onInit={handleViewChange}
             >
                 {() => (
@@ -198,15 +202,23 @@ const Game = () => {
                             </button>
                         </div> */}
                         <TransformComponent>
-                            <Grid chunks={chunks} />
+                            <Grid chunks={chunks}
+                            />
                         </TransformComponent>
 
-                        <div className="absolute bottom-0 left-0 p-2 text-sm text-black rounded-lg bg-white/70">
+                        <div className="absolute bottom-0 right-0 p-2 text-sm text-black rounded-lg bg-white/70">
                             {coordinates.x}, {coordinates.y}
                         </div>
                     </>
                 )}
             </TransformWrapper>
+            {/* 
+            // {
+            //     wordSelectMode &&
+            //     <div className='absolute top-0 left-0 w-screen h-screen border-4 border-red-400 dashed'>
+
+            //     </div>
+            // } */}
         </div>
     );
 };
