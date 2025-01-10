@@ -88,7 +88,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     };
 
     const handleMouseDown = (event: React.MouseEvent) => {
-        console.log('e2');
+        if (event.button !== 0) return;
         event.preventDefault(); // Prevent default behavior
 
         const cellData = getCellDataFromEvent(event);
