@@ -9,7 +9,7 @@ import { useCallback, useRef, useState } from 'react';
 // Removed generateGrid and getChunk imports
 import Grid from '../../components/Grid';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
-import { updateCoordinates } from '../../redux/features/slices/mainSlice';
+import { updateCoordinates, updateViewport } from '../../redux/features/slices/mainSlice';
 import { MapChunk, useLazyGetMapChunkQuery } from '../../redux/features/apis/mapApi';
 
 
@@ -29,7 +29,6 @@ const Game = () => {
 
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
-            console.log('d1')
             const { positionX, positionY, scale } = ref.state;
 
             // Get the viewport dimensions
@@ -51,6 +50,8 @@ const Game = () => {
                     y: Math.floor(y_grid_top),
                 })
             );
+
+            dispatch(updateViewport({ x: positionX / scale, y: positionY / scale, scale }));
 
             // Determine which chunks are in view (including buffer)
             const bufferChunks = 0; // Chunks beyond the viewport to keep loaded
@@ -162,7 +163,7 @@ const Game = () => {
         <div className="flex justify-center w-screen h-screen overflow-hidden">
             <TransformWrapper
                 initialScale={2}
-                minScale={1}
+                minScale={0.8}
                 centerOnInit={true}
                 doubleClick={{ disabled: true }}
                 limitToBounds={false}
@@ -181,26 +182,7 @@ const Game = () => {
             >
                 {() => (
                     <>
-                        {/* <div className="absolute z-10 m-4 space-x-2">
-                            <button
-                                onClick={() => zoomIn()}
-                                className="px-4 py-2 bg-gray-200 rounded"
-                            >
-                                Zoom In
-                            </button>
-                            <button
-                                onClick={() => zoomOut()}
-                                className="px-4 py-2 bg-gray-200 rounded"
-                            >
-                                Zoom Out
-                            </button>
-                            <button
-                                onClick={() => resetTransform()}
-                                className="px-4 py-2 bg-gray-200 rounded"
-                            >
-                                Reset
-                            </button>
-                        </div> */}
+
                         <TransformComponent>
                             <Grid chunks={chunks}
                             />

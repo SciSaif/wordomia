@@ -3,9 +3,17 @@ import type { PayloadAction } from "@reduxjs/toolkit";
 
 export type Coordinates = { x: number; y: number };
 
+// the position of the center of the viewport w.r.t the screen.
+export type ViewPort = {
+    x: number;
+    y: number;
+    scale: number;
+};
+
 interface initialStateProps {
     coordinates: Coordinates;
     wordSelectMode: boolean;
+    viewport: ViewPort;
 }
 
 const initialState: initialStateProps = {
@@ -14,6 +22,11 @@ const initialState: initialStateProps = {
         y: 0,
     },
     wordSelectMode: false,
+    viewport: {
+        x: 0,
+        y: 0,
+        scale: 2,
+    },
 };
 
 export const mainSlice = createSlice({
@@ -26,10 +39,19 @@ export const mainSlice = createSlice({
         updateWordSelectMode: (state, action: PayloadAction<boolean>) => {
             state.wordSelectMode = action.payload;
         },
+
+        updateViewport: (state, action: PayloadAction<ViewPort>) => {
+            state.viewport = action.payload;
+        },
+
         resetState: () => initialState,
     },
 });
 
-export const { updateCoordinates, resetState, updateWordSelectMode } =
-    mainSlice.actions;
+export const {
+    updateCoordinates,
+    resetState,
+    updateWordSelectMode,
+    updateViewport,
+} = mainSlice.actions;
 export default mainSlice.reducer;

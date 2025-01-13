@@ -13,14 +13,18 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     const [selectedCells, setSelectedCells] = useState<
         { x: number; y: number; chunkId: string }[]
     >([]);
-    const { wordSelectMode } = useAppSelector(state => state.main)
+    const { wordSelectMode, viewport } = useAppSelector(state => state.main);
 
+    // New state variables for mouse/touch positions
+    const [startPosition, setStartPosition] = useState<{ x: number; y: number } | null>(null);
+    const [currentPosition, setCurrentPosition] = useState<{ x: number; y: number } | null>(null);
 
     const getChunkIdFromCoordinates = (x: number, y: number): string => {
         const chunkX = Math.floor(x / CHUNK_SIZE) * CHUNK_SIZE;
         const chunkY = Math.floor(y / CHUNK_SIZE) * CHUNK_SIZE;
         return `x${chunkX}y${chunkY}`;
     };
+
     const calculateSelection = (
         start: { x: number; y: number },
         end: { x: number; y: number },
@@ -64,21 +68,27 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         return selectedCells;
     };
+
     const getCellDataFromEvent = (event: React.MouseEvent): {
         x: number;
         y: number;
         chunkId: string;
     } | null => {
-        const target = event.target as HTMLElement;
+        // Get all elements at the current mouse position
+        const elements = document.elementsFromPoint(event.clientX, event.clientY);
 
-        // Ensure the event is from a cell
-        if (!target.classList.contains('cell')) {
+        // Find the first element with the 'cell' class
+        const cellElement = elements.find(element =>
+            element instanceof HTMLElement && element.classList.contains('cell')
+        ) as HTMLElement | undefined;
+
+        if (!cellElement) {
             return null;
         }
 
-        const x = parseInt(target.getAttribute('data-absolute-x') || '', 10);
-        const y = parseInt(target.getAttribute('data-absolute-y') || '', 10);
-        const chunkId = target.getAttribute('data-chunk-id') || '';
+        const x = parseInt(cellElement.getAttribute('data-absolute-x') || '', 10);
+        const y = parseInt(cellElement.getAttribute('data-absolute-y') || '', 10);
+        const chunkId = cellElement.getAttribute('data-chunk-id') || '';
 
         if (isNaN(x) || isNaN(y) || !chunkId) {
             return null;
@@ -86,6 +96,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         return { x, y, chunkId };
     };
+
 
     const handleMouseDown = (event: React.MouseEvent) => {
         if (event.button !== 0) return;
@@ -97,6 +108,10 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         setIsSelecting(true);
         setStartCell({ x: cellData.x, y: cellData.y });
         setSelectedCells([{ x: cellData.x, y: cellData.y, chunkId: cellData.chunkId }]);
+
+        // Record the initial mouse position
+        setStartPosition({ x: event.clientX, y: event.clientY });
+        setCurrentPosition({ x: (event.clientX / viewport.scale) - viewport.x, y: (event.clientY / viewport.scale) - viewport.y });
     };
 
     const handleMouseMove = (event: React.MouseEvent) => {
@@ -104,7 +119,6 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         const cellData = getCellDataFromEvent(event);
         if (!cellData) return;
-
         const newSelectedCells = calculateSelection(
             startCell,
             { x: cellData.x, y: cellData.y },
@@ -112,6 +126,9 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         );
 
         setSelectedCells(newSelectedCells);
+
+        // Update the current mouse position
+        setCurrentPosition({ x: (event.clientX / viewport.scale) - viewport.x, y: (event.clientY / viewport.scale) - viewport.y });
     };
 
     const handleMouseUp = (event: React.MouseEvent) => {
@@ -136,15 +153,13 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         // Reset selection
         setSelectedCells([]);
+        setStartPosition(null);
+        setCurrentPosition(null);
     };
-
-
 
     const handleTouchStart = useCallback(
         (event: React.TouchEvent) => {
-            console.log('Touch start');
             if (!wordSelectMode) return; // Only proceed if wordSelectMode is true
-            // event.preventDefault();
 
             const touch = event.touches[0];
             if (!touch) return;
@@ -158,6 +173,10 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
             setSelectedCells([
                 { x: cellData.x, y: cellData.y, chunkId: cellData.chunkId },
             ]);
+
+            // Record the initial touch position
+            setStartPosition({ x: touch.clientX, y: touch.clientY });
+            setCurrentPosition({ x: touch.clientX, y: touch.clientY });
         },
         [wordSelectMode]
     );
@@ -165,7 +184,6 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     const handleTouchMove = useCallback(
         (event: React.TouchEvent) => {
             if (!wordSelectMode || !isSelecting || !startCell) return;
-            // event.preventDefault();
 
             const touch = event.touches[0];
             if (!touch) return;
@@ -181,6 +199,9 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
             );
 
             setSelectedCells(newSelectedCells);
+
+            // Update the current touch position
+            setCurrentPosition({ x: touch.clientX, y: touch.clientY });
         },
         [wordSelectMode, isSelecting, startCell, chunks]
     );
@@ -198,6 +219,8 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
                 // Reset selection
                 setSelectedCells([]);
+                setStartPosition(null);
+                setCurrentPosition(null);
             }
         },
         [wordSelectMode, isSelecting, selectedCells, chunks]
@@ -225,6 +248,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         return { x, y, chunkId };
     };
+
     const getSelectedLetters = (
         selectedCells: { x: number; y: number; chunkId: string }[],
         chunks: Chunk[]
@@ -240,11 +264,26 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
             return cellData ? cellData.letter : '';
         });
     };
-    return (
 
+    // console.log('chunk', chunks)
+    // console.log('current position: ', currentPosition)
+    const handleStartPos = startCell && { x: (CELL_SIZE * startCell?.x) + CELL_SIZE / 2, y: (CELL_SIZE * startCell?.y) + CELL_SIZE / 2 }
+    const handleEndPos = currentPosition && { x: currentPosition.x, y: currentPosition.y }
+
+    // calculate the width of the handle based on the current position and the startCell
+    const selectionBarWidth = handleStartPos && handleEndPos && startCell ? Math.sqrt(Math.pow(handleEndPos.x - handleStartPos.x, 2) + Math.pow(handleEndPos.y - handleStartPos.y, 2)) : 0;
+
+    // find the angle of the selection bar with the vertical axis
+    const angle = handleEndPos && handleStartPos ?
+        (Math.atan2(handleEndPos.x - handleStartPos.x, handleStartPos.y - handleEndPos.y) * 180 / Math.PI) - 180 : 0;
+
+    console.log('handleStartPos: ', handleStartPos)
+    console.log('handleEndPos: ', handleEndPos)
+
+    return (
         <div
-            className="relative w-screen h-screen grid-container "
-            style={{ touchAction: 'none' }}
+            className="relative w-screen h-screen grid-container"
+            style={{ touchAction: 'none', position: 'relative' }} // Ensure position: relative
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -252,116 +291,92 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
             onTouchMoveCapture={handleTouchMove}
             onTouchEndCapture={handleTouchEnd}
         >
-            {chunks.map((chunk) => {
+            {
+                isSelecting && currentPosition && handleStartPos &&
+                <>
 
-
-                const chunkWidth = CELL_SIZE * CHUNK_SIZE;
-                const chunkHeight = CELL_SIZE * CHUNK_SIZE
-                const chunkTop = chunk.y * CELL_SIZE;
-                const chunkLeft = chunk.x * CELL_SIZE;
-                // check if there is no edge above the current chunk
-                // for a chunk to be above current chunk, its x should be same as current chunk 
-                // and y should be less than current chunk
-                // const isChunkAbove = chunks.some((c) => c.x === chunk.x && c.y < chunk.y);
-                // const isChunkBelow = chunks.some((c) => c.x === chunk.x && c.y > chunk.y);
-                // const isChunkOnLeft = chunks.some((c) => c.y === chunk.y && c.x < chunk.x);
-                // const isChunkOnRight = chunks.some((c) => c.y === chunk.y && c.x > chunk.x);
-
-
-                return <div className="absolute border border-red-500 "
-                    key={chunk.id}
-                    style={{
-                        top: chunkTop,
-                        left: chunkLeft,
-                        width: chunkWidth,
-                        height: chunkHeight
-                    }}
-                >
-                    {/* {
-                        !isChunkAbove &&
-                        <div className="absolute h-2 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-900"
+                    <div className="absolute z-10 rounded-b-full bg-blue-500/30 backdrop:sm"
+                        style={{
+                            top: handleStartPos.y + 1,
+                            left: handleStartPos.x - CELL_SIZE / 2 + 5 - 2,
+                            width: CELL_SIZE - 5,
+                            height: selectionBarWidth,
+                            transformOrigin: "50% 0%",
+                            transform: `rotate(${angle}deg)`
+                        }}
+                    >
+                        <div className="absolute rounded-t-full bg-blue-500/30 "
                             style={{
-                                top: -10,
+                                top: - (CELL_SIZE - 5) / 2,
                                 left: 0,
-                                width: chunkWidth,
+                                width: CELL_SIZE - 5,
+                                height: (CELL_SIZE - 5) / 2,
                             }}
-                        >
-
-                        </div>
-                    }
-                    {
-                        !isChunkBelow &&
-                        <div className="absolute h-2 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-900"
-                            style={{
-                                bottom: -10,
-                                left: 0,
-                                width: chunkWidth,
-                            }}
-                        >
-
-                        </div>
-                    }
-                    {
-                        !isChunkOnLeft &&
-                        <div className="absolute w-2 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-900"
-                            style={{
-                                top: 0,
-                                left: -10,
-                                height: chunkHeight,
-                            }}
-                        >
-
-                        </div>
-                    }
-                    {
-                        !isChunkOnRight &&
-                        <div className="absolute w-2 bg-blue-600 rounded-lg cursor-pointer hover:bg-blue-900"
-                            style={{
-                                top: 0,
-                                right: -10,
-                                height: chunkHeight,
-                            }}
-                        >
-
-                        </div>
-                    } */}
-
-                    <div className="absolute left-0 z-10 bg-white/75 top-10 ">
-                        CHUNK: {chunk.id}
+                        ></div>
                     </div>
-                    {
-                        chunk.cells.map((cell) => {
-                            const absoluteX = chunk.x + cell.x;
-                            const absoluteY = chunk.y + cell.y;
-                            const isSelected = selectedCells.some(
-                                (selectedCell) => selectedCell.x === absoluteX && selectedCell.y === absoluteY
-                            );
-                            return (
-                                <div
-                                    key={`${chunk.id}-${cell.x}-${cell.y}`}
-                                    className={`cell absolute flex items-center justify-center border border-gray-200 text-sm ${isSelected ? 'bg-yellow-300' : ''
-                                        }`}
-                                    style={{
-                                        top: cell.y * CELL_SIZE,
-                                        left: cell.x * CELL_SIZE,
-                                        width: CELL_SIZE,
-                                        height: CELL_SIZE,
-                                    }}
-                                    data-absolute-x={absoluteX}
-                                    data-absolute-y={absoluteY}
-                                    data-chunk-id={chunk.id}
-                                >
-                                    {cell.letter}
-                                </div>
-                            );
-                        })
-                    }
-                </div>
+                    <div className="absolute z-10 -translate-x-1/2 -translate-y-1/2 bg-transparent rounded-full"
+                        style={{
+                            top: handleStartPos.y + 1,
+                            left: handleStartPos.x + 1,
+                            width: CELL_SIZE - 5,
+                            height: CELL_SIZE - 5,
+                        }}
+                    ></div>
+                </>
             }
-            )}
-        </div>
+
+            {
+                chunks.map((chunk) => {
+                    const chunkWidth = CELL_SIZE * CHUNK_SIZE;
+                    const chunkHeight = CELL_SIZE * CHUNK_SIZE;
+                    const chunkTop = chunk.y * CELL_SIZE;
+                    const chunkLeft = chunk.x * CELL_SIZE;
+
+                    return (
+                        <div
+                            className="absolute border border-red-500"
+                            key={chunk.id}
+                            style={{
+                                top: chunkTop,
+                                left: chunkLeft,
+                                width: chunkWidth,
+                                height: chunkHeight,
+                            }}
+                        >
+                            <div className="absolute left-0 z-10 bg-white/75 top-10">
+                                CHUNK: {chunk.id}
+                            </div>
+                            {chunk.cells.map((cell) => {
+                                const absoluteX = chunk.x + cell.x;
+                                const absoluteY = chunk.y + cell.y;
+                                const isSelected = selectedCells.some(
+                                    (selectedCell) => selectedCell.x === absoluteX && selectedCell.y === absoluteY
+                                );
+                                return (
+                                    <div
+                                        key={`${chunk.id}-${cell.x}-${cell.y}`}
+                                        className={`cell absolute flex items-center capitalize font-semibold  justify-center border text-lg ${isSelected ? 'bg-yellow-300' : ''
+                                            }`}
+                                        style={{
+                                            top: cell.y * CELL_SIZE,
+                                            left: cell.x * CELL_SIZE,
+                                            width: CELL_SIZE,
+                                            height: CELL_SIZE,
+                                        }}
+                                        data-absolute-x={absoluteX}
+                                        data-absolute-y={absoluteY}
+                                        data-chunk-id={chunk.id}
+                                    >
+                                        {cell.letter}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    );
+                })
+            }
+        </div >
     );
 };
 
 export default Grid;
-
