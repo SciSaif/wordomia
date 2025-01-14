@@ -12,12 +12,14 @@ import Matter, {
     Events,
     Body,
 } from 'matter-js';
+import { useTheme } from '@/components/theme-provider';
 
 const HomeHeader = () => {
     const sceneRef = useRef<HTMLDivElement>(null);
     const engineRef = useRef<Engine | null>(null);
     const renderRef = useRef<Render | null>(null);
     const runnerRef = useRef<Runner | null>(null);
+    const { theme } = useTheme();
 
     const initScene = () => {
         // Cleanup existing scene if any

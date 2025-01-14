@@ -1,6 +1,7 @@
 import { AlignJustifyIcon } from 'lucide-react'
 import Sidebar from './Sidebar'
 import { Button } from '../../../components/ui/button'
+import { Link } from 'react-router-dom'
 
 const Header = () => {
     return (
@@ -13,7 +14,7 @@ const Header = () => {
                     </Button>
                 </Sidebar>
                 <div className=''>
-                    <h1 className='pr-4 text-4xl font-bold text-black dark:text-white'><span className='text-red-500'>Word</span>omia</h1>
+                    <Link to={'/'} className='pr-4 text-4xl font-bold text-black dark:text-white'><span className='text-red-500'>Word</span>omia</Link>
                 </div>
             </div>
 
