@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Chunk } from '../types';
-import { CELL_SIZE, CHUNK_SIZE, HANDLE_CURSOR_OFFSET } from '../settings';
+import { Chunk } from '../../../types';
+import { CELL_SIZE, CHUNK_SIZE, HANDLE_CURSOR_OFFSET } from '../../../settings';
 import { useAppSelector } from '@/redux/hooks';
 
 interface GridProps {
@@ -312,7 +312,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
                                     data-absolute-y={absoluteY}
                                     data-chunk-id={chunk.id}
                                 >
-                                    <div className={`transition-all ${isSelected ? 'scale-110 text-blue-800' : ''}`}>
+                                    <div className={`transition-all ${isSelected ? 'scale-125 text-blue-800' : ''}`}>
 
                                         {cell.letter}
                                     </div>

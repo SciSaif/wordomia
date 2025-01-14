@@ -1,0 +1,324 @@
+import React, { useEffect, useRef } from 'react';
+import Matter, {
+    Engine,
+    Render,
+    Runner,
+    Bodies,
+    Composite,
+    Constraint,
+    Mouse,
+    MouseConstraint,
+    World,
+    Events,
+    Body,
+} from 'matter-js';
+
+const HomeHeader = () => {
+    const sceneRef = useRef<HTMLDivElement>(null);
+    const engineRef = useRef<Engine | null>(null);
+    const renderRef = useRef<Render | null>(null);
+    const runnerRef = useRef<Runner | null>(null);
+
+    const initScene = () => {
+        // Cleanup existing scene if any
+        if (renderRef.current && engineRef.current && runnerRef.current) {
+            Render.stop(renderRef.current);
+            Runner.stop(runnerRef.current);
+            World.clear(engineRef.current.world, false);
+            Engine.clear(engineRef.current);
+
+            if (renderRef.current.canvas && renderRef.current.canvas.parentNode) {
+                renderRef.current.canvas.parentNode.removeChild(renderRef.current.canvas);
+            }
+            renderRef.current.textures = {};
+        }
+
+        const engine = Engine.create();
+        const world = engine.world;
+        engineRef.current = engine;
+
+        const width = window.innerWidth;
+        const height = 250; // Adjust as needed or make it responsive
+
+        // Maximum bar width
+        const maxBarWidth = 800; // Maximum width for the bar (adjust as needed)
+
+        // Create renderer
+        const render = Render.create({
+            element: sceneRef.current!,
+            engine: engine,
+            options: {
+                width: width,
+                height: height,
+                background: 'transparent', // Set background to transparent
+                wireframes: false,
+            },
+        });
+        renderRef.current = render;
+
+        // Responsive dimensions
+        const barMargin = 0; // Margin from the edges for the bar
+        const barWidth = Math.min(width - 2 * barMargin, maxBarWidth);
+        const barHeight = 10;
+        const barX = width / 2;
+        const barY = height * 0.08; // 8% from the top
+
+        // Create static bar at the top with enhanced styling
+        const bar = Bodies.rectangle(barX, barY, barWidth, barHeight, {
+            isStatic: true,
+            render: {
+                fillStyle: '#4A4E4A', // Dark gray color for visibility
+                strokeStyle: '#000000', // Black border
+                lineWidth: 2,
+                // If you have an image texture, you can use render.sprite
+                // sprite: {
+                //     texture: 'wood.png',
+                //     xScale: barWidth / 1,
+                //     yScale: barHeight / 1,
+                // },
+            },
+        });
+
+        // Create letters as bodies and constraints
+        const letters = 'WORDOMIA'.split('');
+        const letterCount = letters.length;
+
+        // Calculate max available width for letters (excluding margins)
+        const letterAreaWidth = barWidth;
+
+        // Determine optimal box size and spacing
+        const maxBoxWidth = letterAreaWidth / (letterCount * 1.5); // Allow space between letters
+        const minBoxWidth = 30;  // Minimum box width
+        const maxBoxWidthLimit = 80; // Maximum box width to prevent too large boxes
+        const maxBoxHeight = 50; // 10% of canvas height
+        const boxSize = Math.max(Math.min(maxBoxWidth, maxBoxWidthLimit, maxBoxHeight), minBoxWidth);
+
+        // Recalculate letter spacing based on box size
+        const totalLetterWidth = letterCount * boxSize;
+        const remainingWidth = letterAreaWidth - totalLetterWidth;
+        const maxLetterSpacing = innerWidth > 600 ? 30 : 10; // Maximum spacing between letters
+        const calculatedLetterSpacing = remainingWidth / (letterCount - 1);
+        const letterSpacing = Math.min(calculatedLetterSpacing, maxLetterSpacing);
+
+        // Adjust total letter area if spacing is limited
+        const adjustedTotalLetterWidth = totalLetterWidth + letterSpacing * (letterCount - 1);
+        const startX = barX - adjustedTotalLetterWidth / 2;
+
+        const letterBodies: Body[] = [];
+        const constraints: Constraint[] = [];
+
+        letters.forEach((letter, index) => {
+            const xPosition = startX + boxSize / 2 + index * (boxSize + letterSpacing);
+            const yPosition = barY + barHeight / 2 + boxSize / 2 + 20; // Position below the bar
+
+            // Create the body for the letter with enhanced styling
+            const body = Bodies.rectangle(xPosition, yPosition, boxSize, boxSize, {
+                label: letter,
+                restitution: 0.9,
+                render: {
+                    fillStyle: '#F0F0F0', // Light gray color for the box
+                    strokeStyle: '#333333', // Dark border for visibility
+                    lineWidth: 2,
+                    // Optionally use a texture
+                    // sprite: {
+                    //     texture: 'wood.png',
+                    //     xScale: barWidth / 1,
+                    //     yScale: barHeight / 1,
+                    // },
+                },
+                chamfer: { radius: 10 }, // Rounded corners
+            });
+
+            // Apply a small random initial velocity
+            Body.setVelocity(body, {
+                x: (Math.random() - 0.5) * 2,
+                y: (Math.random() - 0.5) * 2,
+            });
+
+            // Apply a small random initial angular velocity
+            Body.setAngularVelocity(body, (Math.random() - 0.5) * 0.05);
+
+            // Calculate the length of the constraint (distance between bar and letter)
+            const constraintLength = yPosition - (barY + barHeight / 2) + 20;
+
+            // Create a constraint (thread) connecting the letter to the bar with enhanced styling
+            const constraint = Constraint.create({
+                bodyA: bar,
+                pointA: { x: xPosition - bar.position.x, y: barHeight / 2 },
+                bodyB: body,
+                pointB: { x: 0, y: -boxSize / 2 },
+                length: constraintLength,
+                stiffness: 0.05,
+                damping: 0.05,
+                render: {
+                    type: 'line',
+                    anchors: false,
+                    lineWidth: 2,
+                    strokeStyle: '#4A4A4A', // Dark gray for visibility
+                    // Optionally customize the line appearance
+                    // Using dashed lines
+                    // lineDash: [5, 5],
+                },
+            });
+
+            Composite.add(world, [body, constraint]);
+
+            letterBodies.push(body);
+            constraints.push(constraint);
+        });
+
+        // Add the bar to the world
+        Composite.add(world, [bar]);
+
+        // Add mouse control
+        const mouse = Mouse.create(render.canvas);
+        const mouseConstraint = MouseConstraint.create(engine, {
+            mouse: mouse,
+            constraint: {
+                stiffness: 0.2,
+                render: {
+                    visible: false,
+                },
+            },
+        });
+
+        Composite.add(world, mouseConstraint);
+
+        render.mouse = mouse;
+
+        // Run the renderer
+        Render.run(render);
+
+        // Create runner and run the engine
+        const runner = Runner.create();
+        Runner.run(runner, engine);
+        runnerRef.current = runner;
+
+        // Custom rendering for enhanced visuals
+        Events.on(render, 'afterRender', function () {
+            const context = render.context;
+
+            // Clear the canvas (necessary if background is transparent)
+            context.clearRect(0, 0, render.options.width || 0, render.options.height || 0);
+
+            // Draw the bar with a gradient
+            const barGradient = context.createLinearGradient(
+                bar.position.x - barWidth / 2,
+                bar.position.y - barHeight / 2,
+                bar.position.x - barWidth / 2,
+                bar.position.y + barHeight / 2
+            );
+            barGradient.addColorStop(0, '#4A4A4A');
+            barGradient.addColorStop(1, '#2A2A2A');
+
+            context.fillStyle = barGradient;
+            context.fillRect(
+                bar.position.x - barWidth / 2,
+                bar.position.y - barHeight / 2,
+                barWidth,
+                barHeight
+            );
+
+            // Draw the strings with custom styles
+            constraints.forEach((constraint) => {
+                const { bodyA, bodyB, pointA, pointB } = constraint;
+                if (!bodyA || !bodyB) return;
+                const startPoint = {
+                    x: bodyA.position.x + pointA.x,
+                    y: bodyA.position.y + pointA.y,
+                };
+                const endPoint = {
+                    x: bodyB.position.x + pointB.x,
+                    y: bodyB.position.y + pointB.y,
+                };
+
+                context.beginPath();
+                context.moveTo(startPoint.x, startPoint.y);
+                context.lineTo(endPoint.x, endPoint.y);
+                context.lineWidth = 2;
+                context.strokeStyle = '#4A4A4A'; // Dark gray
+                context.setLineDash([5, 5]); // Dashed line
+                context.stroke();
+                context.setLineDash([]); // Reset dash
+            });
+
+            // Render letters and boxes with enhancements
+            letterBodies.forEach((body) => {
+                const { x, y } = body.position;
+                const angle = body.angle;
+                const letter = body.label;
+
+                context.save();
+                context.translate(x, y);
+                context.rotate(angle);
+
+                // Draw box with gradient
+                const boxGradient = context.createLinearGradient(
+                    -boxSize / 2,
+                    -boxSize / 2,
+                    boxSize / 2,
+                    boxSize / 2
+                );
+                boxGradient.addColorStop(0, '#F0F0F0');
+                boxGradient.addColorStop(1, '#D0D0D0');
+
+                context.fillStyle = boxGradient;
+                context.strokeStyle = '#333333';
+                context.lineWidth = 2;
+                context.beginPath();
+                context.roundRect(-boxSize / 2, -boxSize / 2, boxSize, boxSize, 10); // Rounded corners
+                context.fill();
+                context.stroke();
+
+                // Draw letter
+                const fontSize = Math.max(boxSize * 0.7, 16); // 70% of box size, minimum 16px
+                context.font = `${fontSize}px Arial`;
+                context.fillStyle = '#000000'; // Black text color
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(letter, 0, 0);
+
+                context.restore();
+            });
+        });
+    };
+
+    useEffect(() => {
+        initScene();
+
+        let resizeTimeout: NodeJS.Timeout;
+
+        const handleResize = () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                initScene();
+            }, 100);
+        };
+
+        window.addEventListener('resize', handleResize);
+
+        // Cleanup on unmount
+        return () => {
+            if (renderRef.current && engineRef.current && runnerRef.current) {
+                Render.stop(renderRef.current);
+                Runner.stop(runnerRef.current);
+                World.clear(engineRef.current.world, false);
+                Engine.clear(engineRef.current);
+
+                if (renderRef.current.canvas && renderRef.current.canvas.parentNode) {
+                    renderRef.current.canvas.parentNode.removeChild(renderRef.current.canvas);
+                }
+                renderRef.current.textures = {};
+            }
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
+
+    return (
+        <header className='absolute top-0 left-0 flex flex-col items-center w-full gap-3'>
+            <div ref={sceneRef} />
+        </header>
+    );
+};
+
+export default HomeHeader;

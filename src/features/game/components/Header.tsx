@@ -1,6 +1,6 @@
 import { AlignJustifyIcon } from 'lucide-react'
 import Sidebar from './Sidebar'
-import { Button } from './ui/button'
+import { Button } from '../../../components/ui/button'
 
 const Header = () => {
     return (

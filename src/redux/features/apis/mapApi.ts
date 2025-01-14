@@ -15,7 +15,7 @@ export const mapApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getMapChunk: build.query<
             MapChunk,
-            { x: number; y: number; map_version: string }
+            { x: number; y: number; map_id: string }
         >({
             query: (data) => ({
                 url: constructUrlWithQueryParams("map/chunks", data),

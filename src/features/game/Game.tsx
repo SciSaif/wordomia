@@ -7,10 +7,11 @@ import { CELL_SIZE, CHUNK_SIZE } from '../../settings';
 import { Chunk, Cell } from '../../types';
 import { useCallback, useRef, useState } from 'react';
 // Removed generateGrid and getChunk imports
-import Grid from '../../components/Grid';
+import Grid from './components/Grid';
 import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { updateCoordinates, updateViewport } from '../../redux/features/slices/mainSlice';
 import { MapChunk, useLazyGetMapChunkQuery } from '../../redux/features/apis/mapApi';
+import { useParams } from 'react-router-dom';
 
 
 const Game = () => {
@@ -19,8 +20,11 @@ const Game = () => {
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
 
+    // get map_id from the URL
+    const { map_id: map_id_from_params } = useParams<{ map_id: string }>();
+
     // Map version (you can make this dynamic as needed)
-    const map_version = 'v1';
+    const map_id = map_id_from_params;
 
     // Use the lazy query hook for fetching chunks on demand
     const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
@@ -94,10 +98,11 @@ const Game = () => {
     const fetchChunk = useCallback(
         async (x: number, y: number, chunkId: string) => {
             try {
+                if (!map_id) return;
                 const data: MapChunk = await triggerGetMapChunk({
                     x,
                     y,
-                    map_version,
+                    map_id,
                 }, true).unwrap();
 
                 if (data && data.chunk) {
@@ -123,7 +128,7 @@ const Game = () => {
                 // Handle error (e.g., display a message or retry)
             }
         },
-        [map_version, triggerGetMapChunk]
+        [map_id, triggerGetMapChunk]
     );
 
     // Function to parse chunk content into Chunk object
