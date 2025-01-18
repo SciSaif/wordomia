@@ -17,9 +17,6 @@ const Header = () => {
                     <Link to={'/'} className='pr-4 text-4xl font-bold text-black dark:text-white'><span className='text-red-500'>Word</span>omia</Link>
                 </div>
             </div>
-
-
-
         </header>
     )
 }

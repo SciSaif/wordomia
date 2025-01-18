@@ -125,11 +125,12 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     };
 
     const handleMouseMove = (event: React.MouseEvent) => {
+        console.log('Mouse move entered');
         if (!isSelecting || !startCell) return;
 
         event.preventDefault(); // Prevent default behavior
-
         const cellData = getCellDataAtPoint(event.clientX, event.clientY);
+
         if (!cellData) return;
 
         const newSelectedCells = calculateSelection(startCell, { x: cellData.x, y: cellData.y });
