@@ -14,12 +14,14 @@ import {
 } from 'matter-js';
 import { useTheme } from '@/components/theme-provider';
 
+const colors = ['#FF5733', '#FFC300', '#44CECD', '#581845', '#C70039', '#900C3F', '#FF33FF', '#33FF57'];
 const HomeHeader = () => {
     const sceneRef = useRef<HTMLDivElement>(null);
     const engineRef = useRef<Engine | null>(null);
     const renderRef = useRef<Render | null>(null);
     const runnerRef = useRef<Runner | null>(null);
     const { theme } = useTheme();
+    const barColor = theme === 'light' ? '#4A4A4A' : colors[Math.floor(Math.random() * colors.length)];
 
     const initScene = () => {
         // Cleanup existing scene if any
@@ -79,8 +81,6 @@ const HomeHeader = () => {
         const letters = 'WORDOMIA'.split('');
         const letterCount = letters.length;
 
-        // Define playful colors for each letter
-        const colors = ['#FF5733', '#FFC300', '#44CECD', '#581845', '#C70039', '#900C3F', '#FF33FF', '#33FF57'];
 
         // Calculate max available width for letters (excluding margins)
         const letterAreaWidth = barWidth;
@@ -201,7 +201,7 @@ const HomeHeader = () => {
                 bar.position.x - barWidth / 2,
                 bar.position.y + barHeight / 2
             );
-            barGradient.addColorStop(0, '#4A4A4A');
+            barGradient.addColorStop(0, barColor);
             barGradient.addColorStop(1, '#2A2A2A');
 
             context.fillStyle = barGradient;
