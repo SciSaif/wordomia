@@ -14,7 +14,7 @@ const Footer = () => {
 
     return (
         <footer className='absolute bottom-0 left-0 z-10 flex w-full p-2'>
-            <button className='p-3 text-white bg-red-400 rounded-full active:bg-red-500'
+            <button className='p-3 text-white rounded-full bg-accent/75 active:bg-accent'
                 onClick={toggleWordSelectMode}
             >
                 {
@@ -24,7 +24,7 @@ const Footer = () => {
             </button>
             {
                 wordSelectMode &&
-                <div className="absolute p-2 text-white bg-red-400 rounded-full h-fit bottom-4 left-[50%] -translate-x-1/2">
+                <div className="absolute p-2 text-white bg-accent font-semibold rounded-full h-fit bottom-4 left-[50%] -translate-x-1/2">
                     Word selection mode
                 </div>
             }

@@ -14,7 +14,7 @@ const Header = () => {
                     </Button>
                 </Sidebar>
                 <div className=''>
-                    <Link to={'/'} className='pr-4 text-4xl font-bold text-black dark:text-white'><span className='text-red-500'>Word</span>omia</Link>
+                    <Link to={'/'} className='pr-4 text-4xl font-bold text-black dark:text-white'><span className='text-accent'>Word</span>omia</Link>
                 </div>
             </div>
         </header>
