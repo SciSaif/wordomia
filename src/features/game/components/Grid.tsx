@@ -125,7 +125,6 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     };
 
     const handleMouseMove = (event: React.MouseEvent) => {
-        console.log('Mouse move entered');
         if (!isSelecting || !startCell) return;
 
         event.preventDefault(); // Prevent default behavior
@@ -283,7 +282,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
                 return (
                     <div
-                        className="absolute border border-red-500"
+                        className="absolute border border-accent/75"
                         key={chunk.id}
                         style={{
                             top: chunkTop,
@@ -292,7 +291,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
                             height: chunkHeight,
                         }}
                     >
-                        <div className="absolute left-0 z-10 bg-white/75 top-10">CHUNK: {chunk.id}</div>
+                        <div className="absolute left-0 text-xs -z-10 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-1">{chunk.id}</div>
                         {chunk.cells.map((cell) => {
                             const absoluteX = chunk.x + cell.x;
                             const absoluteY = chunk.y + cell.y;

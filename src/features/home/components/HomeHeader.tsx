@@ -12,7 +12,6 @@ import {
     Events,
     Body,
 } from 'matter-js';
-import { useTheme } from '@/components/theme-provider';
 
 const colors = ['#FF5733', '#FFC300', '#44CECD', '#581845', '#C70039', '#900C3F', '#FF33FF', '#33FF57'];
 const HomeHeader = () => {
@@ -20,8 +19,8 @@ const HomeHeader = () => {
     const engineRef = useRef<Engine | null>(null);
     const renderRef = useRef<Render | null>(null);
     const runnerRef = useRef<Runner | null>(null);
-    const { theme } = useTheme();
-    const barColor = theme === 'light' ? '#4A4A4A' : colors[Math.floor(Math.random() * colors.length)];
+    const barColor = '#4A4A4A'
+    console.log(barColor)
 
     const initScene = () => {
         // Cleanup existing scene if any
@@ -308,6 +307,7 @@ const HomeHeader = () => {
     };
 
     useEffect(() => {
+        console.log('barColor', barColor);
         initScene();
 
         let resizeTimeout: NodeJS.Timeout;
@@ -336,7 +336,7 @@ const HomeHeader = () => {
             }
             window.removeEventListener('resize', handleResize);
         };
-    }, []);
+    }, [barColor]);
 
     return (
         <header className='absolute top-0 left-0 z-10 flex flex-col items-center w-full gap-3'>

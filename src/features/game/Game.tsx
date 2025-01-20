@@ -12,6 +12,7 @@ import { useAppDispatch, useAppSelector } from '../../redux/hooks';
 import { updateCoordinates, updateViewport } from '../../redux/features/slices/mainSlice';
 import { MapChunk, useLazyGetMapChunkQuery } from '../../redux/features/apis/mapApi';
 import { useParams } from 'react-router-dom';
+import WordSelectModeBorders from './components/WordSelectModeBorders';
 
 
 const Game = () => {
@@ -201,18 +202,7 @@ const Game = () => {
             </TransformWrapper>
 
 
-            {wordSelectMode && <>
-                <div className='absolute top-0 left-0 w-[2px] h-screen bg-red-500 '>
-
-                </div>
-                <div className='absolute top-0 left-0 w-screen h-[2px] bg-red-500 '>
-                </div>
-                <div className='absolute bottom-0 left-0 w-screen h-[2px] bg-red-500 '>
-                </div>
-                <div className='absolute top-0 right-[1px] w-[2px] h-screen bg-red-500 '>
-                </div>
-            </>
-            }
+            {wordSelectMode && <WordSelectModeBorders />}
 
         </div>
     );

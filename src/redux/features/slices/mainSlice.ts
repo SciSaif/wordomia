@@ -14,6 +14,10 @@ interface initialStateProps {
     coordinates: Coordinates;
     wordSelectMode: boolean;
     viewport: ViewPort;
+    themeColor: {
+        hex: string;
+        hsl: string;
+    };
 }
 
 const initialState: initialStateProps = {
@@ -26,6 +30,10 @@ const initialState: initialStateProps = {
         x: 0,
         y: 0,
         scale: 2,
+    },
+    themeColor: {
+        hex: "#FF0000",
+        hsl: "hsl(0, 100%, 50%)",
     },
 };
 
@@ -43,6 +51,12 @@ export const mainSlice = createSlice({
         updateViewport: (state, action: PayloadAction<ViewPort>) => {
             state.viewport = action.payload;
         },
+        updateThemeColor: (
+            state,
+            action: PayloadAction<{ hex: string; hsl: string }>
+        ) => {
+            state.themeColor = action.payload;
+        },
 
         resetState: () => initialState,
     },
@@ -53,5 +67,6 @@ export const {
     resetState,
     updateWordSelectMode,
     updateViewport,
+    updateThemeColor,
 } = mainSlice.actions;
 export default mainSlice.reducer;
