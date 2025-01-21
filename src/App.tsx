@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import Header from './features/game/components/Header';
 import Footer from './features/game/components/Footer';
 import Home from './features/home/Home';
@@ -36,32 +36,55 @@ const App: React.FC = () => {
     e.preventDefault();
   };
 
+
   return (
     <Router>
       <div onContextMenu={handleContextMenu}>
-        <Routes>
-          <Route
-            path="/game/:map_id"
-            element={
-              <>
-                <Header />
-                <Game />
-                <Footer />
-              </>
-            }
-          />
-          <Route
-            path="/"
-            element={
-              <>
-                <HomeHeader />
-                <Home />
-              </>
-            }
-          />
-        </Routes>
+        <div onContextMenu={handleContextMenu}>
+          <Routes>
+            <Route
+              path="/game/:map_id"
+              element={
+                <>
+                  <Header />
+                  <Game />
+                  <Footer />
+                </>
+              }
+            />
+            <Route
+              path="/"
+              element={
+                <>
+                  <HomeHeader />
+                  <Home />
+                </>
+              }
+            />
+            <Route
+              path="/game/:map_id"
+              element={
+                <>
+                  <Header />
+                  <Game />
+                  <Footer />
+                </>
+              }
+            />
+            <Route
+              path="/"
+              element={
+                <>
+                  <HomeHeader />
+                  <Home />
+                </>
+              }
+            />
+          </Routes>
+        </div>
       </div>
     </Router>
+
   );
 };
 
