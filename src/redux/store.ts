@@ -6,6 +6,7 @@ import {
 } from "@reduxjs/toolkit";
 import { apiSlice } from "./features/apiSlice";
 import mainReducer from "./features/slices/mainSlice";
+import userReducer from "./features/slices/userSlice";
 
 // Create the middleware instance and methods
 const listenerMiddleware = createListenerMiddleware();
@@ -13,6 +14,7 @@ const listenerMiddleware = createListenerMiddleware();
 export const store = configureStore({
     reducer: {
         main: mainReducer,
+        user: userReducer,
         [apiSlice.reducerPath]: apiSlice.reducer,
     },
     middleware: (getDefaultMiddleware) =>

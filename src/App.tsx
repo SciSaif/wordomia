@@ -7,6 +7,10 @@ import Game from './features/game/Game';
 import HomeHeader from './features/home/components/HomeHeader';
 import { useAppDispatch } from './redux/hooks';
 import { updateThemeColor } from './redux/features/slices/mainSlice';
+import { CredentialResponse, useGoogleOneTapLogin } from "@react-oauth/google"
+import { decodeJwt } from 'jose';
+import { useSignUpMutation } from './redux/features/apis/userApi';
+import { setUser } from './redux/features/slices/userSlice';
 
 const THEME_COLORS = [
   { hsl: '0 100% 50%', hex: '#FF0000' },
@@ -26,6 +30,9 @@ const App: React.FC = () => {
 
   const dispatch = useAppDispatch();
 
+  const [signUp, { isLoading: isSignUpLoading }] = useSignUpMutation();
+
+
   useEffect(() => {
     const randomColor = THEME_COLORS[Math.floor(Math.random() * THEME_COLORS.length)];
     document.documentElement.style.setProperty('--accent', randomColor.hsl);
@@ -36,6 +43,36 @@ const App: React.FC = () => {
     e.preventDefault();
   };
 
+  const handleGoogleLoginSuccess = async (credentialResponse: CredentialResponse) => {
+    const { credential } = credentialResponse;
+    const payload = credential ? decodeJwt(credential) as { email: string; name: string; picture: string } : undefined;
+    if (payload) {
+
+      const email = payload.email;
+      const name = payload.name;
+      const avatar = payload.picture;
+      const username = name.replace(/\s+/g, '_'); // Replace spaces with underscores
+
+      try {
+        const { user } = await signUp({
+          email,
+          username,
+          avatar,
+          name,
+          signup_mode: 'google',
+          google_token: credential,
+        }).unwrap();
+        dispatch(setUser(user));
+        localStorage.setItem('user', JSON.stringify(user));
+      } catch (err) {
+        console.error('Failed to sign up with Google:', err);
+      }
+    }
+  };
+  const login = useGoogleOneTapLogin({
+    onSuccess: handleGoogleLoginSuccess,
+    onError: () => console.log('Failed to login with Google')
+  })
 
   return (
     <Router>

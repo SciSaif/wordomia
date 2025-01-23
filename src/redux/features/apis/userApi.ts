@@ -1,0 +1,41 @@
+import { apiSlice } from "../apiSlice";
+import { User } from "../slices/userSlice";
+
+export const userApi = apiSlice.injectEndpoints({
+    endpoints: (build) => ({
+        signUp: build.mutation<
+            { user: User },
+            {
+                email: string;
+                username: string;
+                password?: string;
+                avatar: string;
+                name?: string;
+                signup_mode: "local" | "google";
+                google_token?: string;
+            }
+        >({
+            query: (data) => ({
+                url: "user/signup",
+                method: "POST",
+                body: data,
+            }),
+        }),
+        login: build.mutation<
+            User,
+            {
+                email: string;
+                password: string;
+            }
+        >({
+            query: (data) => ({
+                url: "user/login",
+                method: "POST",
+                body: data,
+            }),
+        }),
+    }),
+    overrideExisting: false,
+});
+
+export const { useSignUpMutation, useLoginMutation } = userApi;

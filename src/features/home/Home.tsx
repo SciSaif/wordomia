@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Link } from 'react-router-dom'
 import { BackgroundLines } from "@/components/ui/background-lines";
-import { AlignJustifyIcon } from 'lucide-react';
+import HomeFooter from './components/HomeFooter';
 
 const Home = () => {
     return (
@@ -15,22 +15,8 @@ const Home = () => {
                     </Button>
                 </div>
 
-                <footer className='absolute bottom-0 left-0 right-0 z-10 flex items-center justify-between p-4'>
-                    <button className='p-3 text-white rounded-full bg-accent active:bg-red-500 hover:bg-accent/75'
-
-                    >
-                        <AlignJustifyIcon size={36} />
-                    </button>
-                    <div className='flex flex-col items-center justify-center'>
-
-                        <p className='text-xs text-black/50 dark:text-white'>Made with ❤️ by <Link to="https://www.linkedin.com/in/scisaif/" className='underline hover:scale-105'
-                            target="_blank"
-                            rel="noreferrer">Saifullah Rahman</Link></p>
-                        <Link to="mailto:saiflll284@gmail.com" className='text-xs underline hover:scale-105' target="_blank"
-                            rel="noreferrer">saiflll284@gmail.com</Link>
-                    </div>
-                </footer>
             </BackgroundLines>
+            <HomeFooter />
         </div>
     )
 }
