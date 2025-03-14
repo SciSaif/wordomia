@@ -148,7 +148,7 @@ const Game = () => {
                     });
                 }
             } catch (error) {
-                console.error("Error fetching chunk:", error);
+                console.error("Error in fetching chunk:", error);
                 // Handle error (e.g., display a message or retry)
             }
         },
