@@ -1,5 +1,13 @@
+import { Direction } from "@/types";
 import { constructUrlWithQueryParams } from "../../../utils/otherFunctions";
 import { apiSlice } from "../apiSlice";
+
+export type NearbyWord = {
+    word: string;
+    startX: number;
+    startY: number;
+    direction: Direction;
+};
 
 export type MapChunk = {
     chunk_row_size: number;
@@ -9,6 +17,7 @@ export type MapChunk = {
         y: number;
         content: string;
     };
+    nearby_words: NearbyWord[];
 };
 
 export const mapApi = apiSlice.injectEndpoints({

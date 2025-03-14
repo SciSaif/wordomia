@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import { Chunk } from '../../../types';
-import { CELL_SIZE, CHUNK_SIZE, HANDLE_CURSOR_OFFSET } from '../../../settings';
-import { useAppSelector } from '@/redux/hooks';
+import React, { useState } from "react";
+import { Chunk } from "../../../types";
+import { CELL_SIZE, CHUNK_SIZE, HANDLE_CURSOR_OFFSET } from "../../../settings";
+import { useAppSelector } from "@/redux/hooks";
 
 interface GridProps {
     chunks: Chunk[];
@@ -9,13 +9,20 @@ interface GridProps {
 
 const Grid: React.FC<GridProps> = ({ chunks }) => {
     const [isSelecting, setIsSelecting] = useState(false);
-    const [startCell, setStartCell] = useState<{ x: number; y: number } | null>(null);
-    const [selectedCells, setSelectedCells] = useState<{ x: number; y: number; chunkId: string }[]>([]);
+    const [startCell, setStartCell] = useState<{ x: number; y: number } | null>(
+        null
+    );
+    const [selectedCells, setSelectedCells] = useState<
+        { x: number; y: number; chunkId: string }[]
+    >([]);
 
     const { wordSelectMode, viewport } = useAppSelector((state) => state.main);
 
     // State variables for mouse/touch positions
-    const [currentPosition, setCurrentPosition] = useState<{ x: number; y: number } | null>(null);
+    const [currentPosition, setCurrentPosition] = useState<{
+        x: number;
+        y: number;
+    } | null>(null);
 
     const getChunkIdFromCoordinates = (x: number, y: number): string => {
         const chunkX = Math.floor(x / CHUNK_SIZE) * CHUNK_SIZE;
@@ -38,7 +45,13 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         if (deltaX === 0 && deltaY === 0) {
             // Single cell selected
-            return [{ x: start.x, y: start.y, chunkId: getChunkIdFromCoordinates(start.x, start.y) }];
+            return [
+                {
+                    x: start.x,
+                    y: start.y,
+                    chunkId: getChunkIdFromCoordinates(start.x, start.y),
+                },
+            ];
         } else if (deltaX === 0) {
             // Vertical line
             stepY = deltaY > 0 ? 1 : -1;
@@ -60,7 +73,11 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         for (let i = 0; i <= length; i++) {
             const x = start.x + i * stepX;
             const y = start.y + i * stepY;
-            selectedCells.push({ x, y, chunkId: getChunkIdFromCoordinates(x, y) });
+            selectedCells.push({
+                x,
+                y,
+                chunkId: getChunkIdFromCoordinates(x, y),
+            });
         }
 
         return selectedCells;
@@ -75,16 +92,24 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         // Find the first element with the 'cell' class
         const cellElement = elements.find(
-            (element) => element instanceof HTMLElement && element.classList.contains('cell')
+            (element) =>
+                element instanceof HTMLElement &&
+                element.classList.contains("cell")
         ) as HTMLElement | undefined;
 
         if (!cellElement) {
             return null;
         }
 
-        const x = parseInt(cellElement.getAttribute('data-absolute-x') || '', 10);
-        const y = parseInt(cellElement.getAttribute('data-absolute-y') || '', 10);
-        const chunkId = cellElement.getAttribute('data-chunk-id') || '';
+        const x = parseInt(
+            cellElement.getAttribute("data-absolute-x") || "",
+            10
+        );
+        const y = parseInt(
+            cellElement.getAttribute("data-absolute-y") || "",
+            10
+        );
+        const chunkId = cellElement.getAttribute("data-chunk-id") || "";
 
         if (isNaN(x) || isNaN(y) || !chunkId) {
             return null;
@@ -98,11 +123,13 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     ) => {
         return selectedCells.map((cell) => {
             const chunk = chunks.find((ch) => ch.id === cell.chunkId);
-            if (!chunk) return '';
+            if (!chunk) return "";
             const relativeX = cell.x - chunk.x;
             const relativeY = cell.y - chunk.y;
-            const cellData = chunk.cells.find((c) => c.x === relativeX && c.y === relativeY);
-            return cellData ? cellData.letter : '';
+            const cellData = chunk.cells.find(
+                (c) => c.x === relativeX && c.y === relativeY
+            );
+            return cellData ? cellData.letter : "";
         });
     };
 
@@ -115,8 +142,9 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         setIsSelecting(true);
         setStartCell({ x: cellData.x, y: cellData.y });
-        setSelectedCells([{ x: cellData.x, y: cellData.y, chunkId: cellData.chunkId }]);
-
+        setSelectedCells([
+            { x: cellData.x, y: cellData.y, chunkId: cellData.chunkId },
+        ]);
 
         setCurrentPosition({
             x: event.clientX / viewport.scale - viewport.x,
@@ -132,7 +160,10 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         if (!cellData) return;
 
-        const newSelectedCells = calculateSelection(startCell, { x: cellData.x, y: cellData.y });
+        const newSelectedCells = calculateSelection(startCell, {
+            x: cellData.x,
+            y: cellData.y,
+        });
 
         setSelectedCells(newSelectedCells);
 
@@ -150,8 +181,8 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         // Process selectedCells
         const selectedLetters = getSelectedLetters(selectedCells);
-        const word = selectedLetters.join('').toUpperCase();
-        console.log('Selected word:', word);
+        const word = selectedLetters.join("").toUpperCase();
+        console.log("Selected word:", word);
 
         // Reset selection
         setSelectedCells([]);
@@ -171,8 +202,9 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         setIsSelecting(true);
         setStartCell({ x: cellData.x, y: cellData.y });
-        setSelectedCells([{ x: cellData.x, y: cellData.y, chunkId: cellData.chunkId }]);
-
+        setSelectedCells([
+            { x: cellData.x, y: cellData.y, chunkId: cellData.chunkId },
+        ]);
 
         setCurrentPosition({
             x: touch.clientX / viewport.scale - viewport.x,
@@ -191,7 +223,10 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         const cellData = getCellDataAtPoint(touch.clientX, touch.clientY);
         if (!cellData) return;
 
-        const newSelectedCells = calculateSelection(startCell, { x: cellData.x, y: cellData.y });
+        const newSelectedCells = calculateSelection(startCell, {
+            x: cellData.x,
+            y: cellData.y,
+        });
 
         setSelectedCells(newSelectedCells);
 
@@ -210,8 +245,8 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
 
         // Process selectedCells
         const selectedLetters = getSelectedLetters(selectedCells);
-        const word = selectedLetters.join('').toUpperCase();
-        console.log('Selected word:', word);
+        const word = selectedLetters.join("").toUpperCase();
+        console.log("Selected word:", word);
 
         // Reset selection
         setSelectedCells([]);
@@ -219,30 +254,39 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
     };
 
     // Compute handle positions for selection bar
-    const handleStartPos =
-        startCell && {
-            x: CELL_SIZE * startCell.x + CELL_SIZE / 2,
-            y: CELL_SIZE * startCell.y + CELL_SIZE / 2,
-        };
-    const handleEndPos = currentPosition && { x: currentPosition.x, y: currentPosition.y };
+    const handleStartPos = startCell && {
+        x: CELL_SIZE * startCell.x + CELL_SIZE / 2,
+        y: CELL_SIZE * startCell.y + CELL_SIZE / 2,
+    };
+    const handleEndPos = currentPosition && {
+        x: currentPosition.x,
+        y: currentPosition.y,
+    };
 
     // Calculate the width and angle of the selection bar
     const selectionBarWidth =
         handleStartPos && handleEndPos
-            ? Math.hypot(handleEndPos.x - handleStartPos.x, handleEndPos.y - handleStartPos.y)
+            ? Math.hypot(
+                  handleEndPos.x - handleStartPos.x,
+                  handleEndPos.y - handleStartPos.y
+              )
             : 0;
 
     const angle =
         handleStartPos && handleEndPos
-            ? (Math.atan2(handleEndPos.x - handleStartPos.x, handleStartPos.y - handleEndPos.y) * 180) /
-            Math.PI -
-            180
+            ? (Math.atan2(
+                  handleEndPos.x - handleStartPos.x,
+                  handleStartPos.y - handleEndPos.y
+              ) *
+                  180) /
+                  Math.PI -
+              180
             : 0;
 
     return (
         <div
             className="relative w-screen h-screen grid-container"
-            style={{ touchAction: 'none', position: 'relative' }}
+            style={{ touchAction: "none", position: "relative" }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -258,7 +302,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
                         left: handleStartPos.x - CELL_SIZE / 2 + 3,
                         width: CELL_SIZE - 5,
                         height: selectionBarWidth + HANDLE_CURSOR_OFFSET,
-                        transformOrigin: '50% 0%',
+                        transformOrigin: "50% 0%",
                         transform: `rotate(${angle}deg)`,
                     }}
                 >
@@ -291,12 +335,16 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
                             height: chunkHeight,
                         }}
                     >
-                        <div className="absolute left-0 text-xs -z-10 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-1">{chunk.id}</div>
+                        <div className="absolute left-0 text-xs -z-10 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-1">
+                            {chunk.id}
+                        </div>
                         {chunk.cells.map((cell) => {
                             const absoluteX = chunk.x + cell.x;
                             const absoluteY = chunk.y + cell.y;
                             const isSelected = selectedCells.some(
-                                (selectedCell) => selectedCell.x === absoluteX && selectedCell.y === absoluteY
+                                (selectedCell) =>
+                                    selectedCell.x === absoluteX &&
+                                    selectedCell.y === absoluteY
                             );
                             return (
                                 <div
@@ -312,8 +360,13 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
                                     data-absolute-y={absoluteY}
                                     data-chunk-id={chunk.id}
                                 >
-                                    <div className={`transition-all ${isSelected ? 'scale-125 text-blue-800' : ''}`}>
-
+                                    <div
+                                        className={`transition-all select-none ${
+                                            isSelected
+                                                ? "scale-125 text-blue-800"
+                                                : ""
+                                        }`}
+                                    >
                                         {cell.letter}
                                     </div>
                                 </div>

@@ -1,5 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
+import { NearbyWord } from "../apis/mapApi";
 
 export type Coordinates = { x: number; y: number };
 
@@ -18,6 +19,8 @@ interface initialStateProps {
         hex: string;
         hsl: string;
     };
+    wordsNearby: NearbyWord[];
+    nearbyWordsExpanded: boolean;
 }
 
 const initialState: initialStateProps = {
@@ -35,6 +38,8 @@ const initialState: initialStateProps = {
         hex: "#FF0000",
         hsl: "hsl(0, 100%, 50%)",
     },
+    wordsNearby: [],
+    nearbyWordsExpanded: false,
 };
 
 export const mainSlice = createSlice({
@@ -57,7 +62,12 @@ export const mainSlice = createSlice({
         ) => {
             state.themeColor = action.payload;
         },
-
+        setWordsNearby: (state, action: PayloadAction<NearbyWord[]>) => {
+            state.wordsNearby = action.payload;
+        },
+        setNearbyExpanded: (state, action: PayloadAction<boolean>) => {
+            state.nearbyWordsExpanded = action.payload;
+        },
         resetState: () => initialState,
     },
 });
@@ -68,5 +78,7 @@ export const {
     updateWordSelectMode,
     updateViewport,
     updateThemeColor,
+    setWordsNearby,
+    setNearbyExpanded,
 } = mainSlice.actions;
 export default mainSlice.reducer;
