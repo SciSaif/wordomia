@@ -335,7 +335,7 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
                             height: chunkHeight,
                         }}
                     >
-                        <div className="absolute left-0 text-xs -z-10 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-1">
+                        <div className="absolute left-0 z-10 text-[10px] py-0 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-[1px]">
                             {chunk.id}
                         </div>
                         {chunk.cells.map((cell) => {
