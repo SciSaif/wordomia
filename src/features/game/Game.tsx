@@ -158,7 +158,7 @@ const Game = () => {
         const vector = directionMap[word.direction];
         if (!vector) return false; // if direction isn’t recognized, hide it
 
-        // Compute the absolute starting point of the word:
+        // Compute the absolute starting point of the word
         const startX = chunk.x + word.startX;
         const startY = chunk.y + word.startY;
         const wordLength = word.word.length;
@@ -178,8 +178,12 @@ const Game = () => {
         }
 
         // Check if the word’s bounding box intersects the visible bounds.
+
         const horizontalOverlap = maxX >= bounds.left && minX <= bounds.right;
-        const verticalOverlap = maxY >= bounds.top && minY <= bounds.bottom;
+        const yAxisPadding = 3;
+        const xAxisPadding = 3;
+        const verticalOverlap =
+            maxY >= bounds.top + 1 && minY <= bounds.bottom - yAxisPadding;
 
         return horizontalOverlap && verticalOverlap;
     };
@@ -245,6 +249,7 @@ const Game = () => {
 
         return {
             id: chunkId,
+            _id: chunk._id,
             x: chunk.x,
             y: chunk.y,
             cells,
@@ -252,18 +257,6 @@ const Game = () => {
         };
     }
 
-    // NEW: In an effect we filter and update only the visible words.
-    // useEffect(() => {
-    //     if (chunks.length === 0) return;
-    //     // For every chunk, filter its nearby_words using the isWordVisible helper.
-    //     const visibleNearbyWords = chunks.flatMap((chunk) =>
-    //         chunk.nearby_words.filter((word) =>
-    //             isWordVisible(chunk, word, visibleBounds)
-    //         )
-    //     );
-
-    //     dispatch(setWordsNearby(visibleNearbyWords));
-    // }, [chunks, visibleBounds, dispatch]);
     useEffect(() => {
         if (chunks.length === 0) return;
 
@@ -280,8 +273,9 @@ const Game = () => {
         }
 
         const visibleNearbyWords = chunks.flatMap((chunk) =>
-            chunk.nearby_words.filter((word) =>
-                isWordVisible(chunk, word, effectiveBounds)
+            chunk.nearby_words.filter(
+                (word) =>
+                    isWordVisible(chunk, word, effectiveBounds) && !word.foundBy
             )
         );
         dispatch(setWordsNearby(visibleNearbyWords));

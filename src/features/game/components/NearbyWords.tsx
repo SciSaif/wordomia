@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { NearbyWord } from "@/redux/features/apis/mapApi";
 import { setNearbyExpanded } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
@@ -10,7 +11,9 @@ type NearbyWordsProps = {
 const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
     const dispatch = useAppDispatch();
 
-    const { nearbyWordsExpanded } = useAppSelector((state) => state.main);
+    const { nearbyWordsExpanded, wordSelectMode } = useAppSelector(
+        (state) => state.main
+    );
 
     const toggleExpand = () => {
         // setExpanded(!expanded);
@@ -25,7 +28,12 @@ const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
                      `}
             onClick={toggleExpand}
         >
-            <p className="p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap">
+            <p
+                className={cn(
+                    "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap",
+                    wordSelectMode && "opacity-0"
+                )}
+            >
                 Words Nearby:{" "}
                 {nearbyWordsExpanded
                     ? "(click to collapse)"

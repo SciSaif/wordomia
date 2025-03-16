@@ -46,23 +46,21 @@ const Footer = () => {
             </motion.button>
 
             <div className="relative w-full">
-                <AnimatePresence>
-                    {wordSelectMode && (
-                        <motion.div
-                            className="absolute px-2 py-1 z-10 text-white text-sm bg-accent font-semibold rounded-full h-fit top-0 left-[50%] -translate-x-1/2"
-                            initial={{ y: -20, opacity: 0 }}
-                            animate={{ y: 0, opacity: 1 }}
-                            exit={{ y: -20, opacity: 0 }}
-                            transition={{
-                                type: "spring",
-                                stiffness: 500,
-                                damping: 30,
-                            }}
-                        >
-                            Word selection mode
-                        </motion.div>
-                    )}
-                </AnimatePresence>
+                {wordSelectMode && (
+                    <motion.div
+                        className="absolute px-2 py-1 z-10 text-white text-sm bg-accent font-semibold rounded-full h-fit top-0 left-[50%]  -translate-x-1/2 "
+                        initial={{ y: -20, x: -0, opacity: 0 }}
+                        animate={{ y: 0, x: -70, opacity: 1 }}
+                        exit={{ y: -20, x: -0, opacity: 0 }}
+                        transition={{
+                            type: "spring",
+                            stiffness: 500,
+                            damping: 30,
+                        }}
+                    >
+                        Word selection mode
+                    </motion.div>
+                )}
 
                 <motion.div
                     className="absolute top-0 right-0 z-10 p-2 text-xs rounded-lg dark:text-white text-black/75"

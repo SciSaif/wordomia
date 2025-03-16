@@ -8,6 +8,7 @@ export type Cell = {
 };
 
 export type Chunk = {
+    _id: string;
     id: string;
     x: number;
     y: number;
