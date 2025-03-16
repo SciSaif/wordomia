@@ -2,6 +2,7 @@
 import React from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk, Cell } from "../../../types";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ChunkRendererProps {
     chunk: Chunk;
@@ -104,13 +105,6 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
 
                 const wordLength = wordText.length;
 
-                // Generate a consistent color based on user ID
-                const userId = word.foundBy?._id || "";
-                const colorIndex =
-                    userId
-                        .split("")
-                        .reduce((acc, char) => acc + char.charCodeAt(0), 0) %
-                    10;
                 const colors = [
                     "bg-red-400/60",
                     "bg-blue-400/60",
@@ -123,6 +117,14 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                     "bg-orange-400/60",
                     "bg-emerald-400/60",
                 ];
+
+                // get the color based on the word
+                const colorIndex =
+                    wordText
+                        .split("")
+                        .reduce((acc, char) => acc + char.charCodeAt(0), 0) %
+                    10;
+
                 const bgColor = colors[colorIndex];
 
                 // Calculate the center of the starting cell
@@ -176,7 +178,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 return (
                     <div
                         key={`found-word-${index}`}
-                        className={`absolute z-10 rounded-full ${bgColor}`}
+                        className={`absolute z-10 rounded-full ${bgColor} `}
                         style={{
                             top,
                             left,
@@ -188,7 +190,23 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                         title={`Found by: ${
                             word.foundBy?.username || "Unknown user"
                         }`}
-                    />
+                    >
+                        <div className="">
+                            <Avatar
+                                className={`w-5 h-5 rotate-[-${angle}deg] `}
+                            >
+                                <AvatarImage
+                                    src={word.foundBy?.avatar}
+                                    alt="@shadcn"
+                                />
+                                <AvatarFallback>
+                                    {word.foundBy?.username
+                                        .slice(0, 2)
+                                        .toUpperCase()}
+                                </AvatarFallback>
+                            </Avatar>
+                        </div>
+                    </div>
                 );
             });
     };
