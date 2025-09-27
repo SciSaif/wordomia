@@ -161,7 +161,7 @@ const Game = () => {
         // Compute the absolute starting point of the word
         const startX = chunk.x + word.startX;
         const startY = chunk.y + word.startY;
-        const wordLength = word.word.length;
+        const wordLength = 3;
 
         // Compute the bounds (min and max) of the word.
         let minX = startX;

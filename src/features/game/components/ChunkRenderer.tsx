@@ -201,7 +201,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                                 />
                                 <AvatarFallback>
                                     {word.foundBy?.username
-                                        .slice(0, 2)
+                                        ?.slice(0, 2)
                                         .toUpperCase()}
                                 </AvatarFallback>
                             </Avatar>

@@ -22,7 +22,7 @@ export const userApi = apiSlice.injectEndpoints({
             }),
         }),
         login: build.mutation<
-            User,
+            { user: User },
             {
                 email: string;
                 password: string;
