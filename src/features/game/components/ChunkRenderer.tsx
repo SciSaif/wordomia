@@ -80,7 +80,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
     //             return (
     //                 <div
     //                     key={`found-word-${index}`}
-    //                     className={`absolute z-10 rounded-full  ${bgColor}`}
+    //                     className={`absolute z-10 rounded-full ${bgColor}`}
     //                     style={{
     //                         top: startPosY,
     //                         left: startPosX - CELL_SIZE / 2,
@@ -178,7 +178,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 return (
                     <div
                         key={`found-word-${index}`}
-                        className={`absolute z-10 rounded-full ${bgColor} `}
+                        className={`absolute z-10 rounded-full ${bgColor}`}
                         style={{
                             top,
                             left,
@@ -191,21 +191,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                             word.foundBy?.username || "Unknown user"
                         }`}
                     >
-                        <div className="">
-                            <Avatar
-                                className={`w-5 h-5 rotate-[-${angle}deg] `}
-                            >
-                                <AvatarImage
-                                    src={word.foundBy?.avatar}
-                                    alt="@shadcn"
-                                />
-                                <AvatarFallback>
-                                    {word.foundBy?.username
-                                        ?.slice(0, 2)
-                                        .toUpperCase()}
-                                </AvatarFallback>
-                            </Avatar>
-                        </div>
+                        <div className=""></div>
                     </div>
                 );
             });
@@ -239,7 +225,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 return (
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
-                        className={`cell absolute flex items-center capitalize font-semibold justify-center border text-lg`}
+                        className={`flex absolute justify-center items-center text-lg font-semibold capitalize border cell`}
                         style={{
                             top: cell.y * CELL_SIZE,
                             left: cell.x * CELL_SIZE,
@@ -252,8 +238,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                     >
                         <div
                             className={`transition-all select-none ${
-                                isSelected ? "scale-125 text-blue-800" : ""
-                            }`}
+                                isSelected ? "text-blue-800 scale-125" : ""}`}
                         >
                             {cell.letter}
                         </div>

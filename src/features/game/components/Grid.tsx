@@ -4,12 +4,21 @@ import { Chunk } from "../../../types";
 import { ChunkRenderer } from "./ChunkRenderer";
 import { useWordSelection } from "@/hooks/useWordSelection";
 import { useInputHandlers } from "@/hooks/useInputHandlers";
+import { useControls, ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
+import {
+    useKeyboardControls,
+    KeyboardControlsOptions,
+} from "@/hooks/useKeyboardControls";
+import { useAppSelector } from "@/redux/hooks";
 
 interface GridProps {
     chunks: Chunk[];
+    onViewChange: (ref: ReactZoomPanPinchRef) => void;
 }
 
-const Grid: React.FC<GridProps> = ({ chunks }) => {
+const Grid: React.FC<GridProps> = ({ chunks, onViewChange }) => {
+    const { wordSelectMode } = useAppSelector((state) => state.main);
+
     const {
         selectedCells,
         startSelection,
@@ -33,6 +42,18 @@ const Grid: React.FC<GridProps> = ({ chunks }) => {
         getSelectedLetters,
         chunks
     );
+
+    const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
+
+    // Enable keyboard controls - disabled when in word selection mode
+    useKeyboardControls({
+        setTransform,
+        zoomIn,
+        zoomOut,
+        instance,
+        onViewChange,
+        disabled: wordSelectMode,
+    });
 
     const {
         handleStartPos,

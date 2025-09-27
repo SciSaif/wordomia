@@ -2,6 +2,7 @@ import {
     TransformWrapper,
     TransformComponent,
     ReactZoomPanPinchRef,
+    useControls,
 } from "react-zoom-pan-pinch";
 import { CELL_SIZE, CHUNK_SIZE } from "../../settings";
 import { Chunk, Cell } from "../../types";
@@ -282,7 +283,7 @@ const Game = () => {
     }, [chunks, visibleBounds, viewport.scale, dispatch]);
 
     return (
-        <div className="flex justify-center w-screen h-screen overflow-hidden">
+        <div className="flex overflow-hidden justify-center w-screen h-screen">
             <TransformWrapper
                 initialScale={1}
                 minScale={0.8}
@@ -304,7 +305,10 @@ const Game = () => {
                 {() => (
                     <>
                         <TransformComponent>
-                            <Grid chunks={chunks} />
+                            <Grid
+                                chunks={chunks}
+                                onViewChange={handleViewChange}
+                            />
                         </TransformComponent>
                     </>
                 )}

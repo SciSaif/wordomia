@@ -1,14 +1,17 @@
 import { updateWordSelectMode } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { HandIcon, Move } from "lucide-react";
+import { HandIcon, Move, Keyboard } from "lucide-react";
 import NearbyWords from "./NearbyWords";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
 
 const Footer = () => {
     const dispatch = useAppDispatch();
     const { wordSelectMode, coordinates, wordsNearby, nearbyWordsExpanded } =
         useAppSelector((state) => state.main);
+
+    const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
 
     const toggleWordSelectMode = () => {
         dispatch(updateWordSelectMode(!wordSelectMode));
@@ -63,7 +66,7 @@ const Footer = () => {
                 )}
 
                 <motion.div
-                    className="absolute top-0 right-0 z-10 p-2 text-xs rounded-lg dark:text-white text-black/75"
+                    className="absolute top-0 right-0 z-10 p-2 text-xs rounded-lg dark:text-white text-black/75 flex items-center gap-2"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 }}
@@ -76,6 +79,66 @@ const Footer = () => {
                     >
                         ({coordinates.x}, {coordinates.y})
                     </motion.span>
+
+                    {/* Keyboard help button */}
+                    <motion.button
+                        className="relative p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+                        onClick={() => setShowKeyboardHelp(!showKeyboardHelp)}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                    >
+                        <Keyboard size={14} />
+                    </motion.button>
+
+                    {/* Keyboard help popup */}
+                    <AnimatePresence>
+                        {showKeyboardHelp && (
+                            <motion.div
+                                className="absolute bottom-full right-0 mb-2 p-3 bg-black/90 dark:bg-white/90 text-white dark:text-black rounded-lg shadow-lg min-w-[200px]"
+                                initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                                transition={{ duration: 0.2 }}
+                            >
+                                <div className="text-xs space-y-1">
+                                    <div className="font-semibold mb-2 tracking-tight">
+                                        Keyboard Controls:
+                                    </div>
+                                    {!wordSelectMode ? (
+                                        <>
+                                            <div className="tracking-tight">
+                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                    WASD
+                                                </span>{" "}
+                                                or{" "}
+                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                    Arrow Keys
+                                                </span>{" "}
+                                                - Move
+                                            </div>
+                                            <div className="tracking-tight">
+                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                    +/-
+                                                </span>{" "}
+                                                - Zoom in/out
+                                            </div>
+                                            <div className="tracking-tight">
+                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                    R
+                                                </span>{" "}
+                                                - Reset view
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="tracking-tight text-yellow-200 dark:text-yellow-600">
+                                            Keyboard controls disabled in word
+                                            selection mode
+                                        </div>
+                                    )}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </motion.div>
 
                 <NearbyWords wordsNearby={wordsNearby} />
