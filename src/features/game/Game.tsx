@@ -38,6 +38,7 @@ const PADDING_CELLS = 5; // number of extra cells to pad on each side
 const Game = () => {
     const dispatch = useAppDispatch();
     const { wordSelectMode, viewport } = useAppSelector((state) => state.main);
+    const { user } = useAppSelector((state) => state.user);
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
 
@@ -282,6 +283,54 @@ const Game = () => {
         dispatch(setWordsNearby(visibleNearbyWords));
     }, [chunks, visibleBounds, viewport.scale, dispatch]);
 
+    // Handle optimistic word found update
+    const handleWordFound = useCallback(
+        (chunkId: string, word: string) => {
+            setChunks((prevChunks) => {
+                return prevChunks.map((chunk) => {
+                    if (chunk._id === chunkId) {
+                        const updatedNearbyWords = chunk.nearby_words.map(
+                            (nearbyWord) => {
+                                if (
+                                    nearbyWord.word.toLowerCase() ===
+                                        word.toLowerCase() &&
+                                    !nearbyWord.foundBy
+                                ) {
+                                    return {
+                                        ...nearbyWord,
+                                        foundBy: user
+                                            ? {
+                                                  _id: user._id,
+                                                  email: user.email,
+                                                  username: user.username,
+                                                  avatar: user.avatar,
+                                              }
+                                            : undefined,
+                                    };
+                                }
+                                return nearbyWord;
+                            }
+                        );
+
+                        const updatedChunk = {
+                            ...chunk,
+                            nearby_words: updatedNearbyWords,
+                        };
+
+                        // Also update the chunksRef
+                        chunksRef.current = chunksRef.current.map((refChunk) =>
+                            refChunk._id === chunkId ? updatedChunk : refChunk
+                        );
+
+                        return updatedChunk;
+                    }
+                    return chunk;
+                });
+            });
+        },
+        [user]
+    );
+
     return (
         <div className="flex overflow-hidden justify-center w-screen h-screen">
             <TransformWrapper
@@ -308,6 +357,7 @@ const Game = () => {
                             <Grid
                                 chunks={chunks}
                                 onViewChange={handleViewChange}
+                                onWordFound={handleWordFound}
                             />
                         </TransformComponent>
                     </>

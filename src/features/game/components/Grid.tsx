@@ -14,9 +14,10 @@ import { useAppSelector } from "@/redux/hooks";
 interface GridProps {
     chunks: Chunk[];
     onViewChange: (ref: ReactZoomPanPinchRef) => void;
+    onWordFound?: (chunkId: string, word: string) => void;
 }
 
-const Grid: React.FC<GridProps> = ({ chunks, onViewChange }) => {
+const Grid: React.FC<GridProps> = ({ chunks, onViewChange, onWordFound }) => {
     const { wordSelectMode } = useAppSelector((state) => state.main);
 
     const {
@@ -40,7 +41,8 @@ const Grid: React.FC<GridProps> = ({ chunks, onViewChange }) => {
         updateSelection,
         resetSelection,
         getSelectedLetters,
-        chunks
+        chunks,
+        onWordFound
     );
 
     const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();

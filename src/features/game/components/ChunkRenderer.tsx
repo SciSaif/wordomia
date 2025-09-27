@@ -2,7 +2,6 @@
 import React from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk, Cell } from "../../../types";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 interface ChunkRendererProps {
     chunk: Chunk;
@@ -17,85 +16,6 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
     const chunkHeight = CELL_SIZE * CHUNK_SIZE;
     const chunkTop = chunk.y * CELL_SIZE;
     const chunkLeft = chunk.x * CELL_SIZE;
-
-    // Calculate highlighted words
-    // const renderFoundWords = () => {
-    //     return chunk.nearby_words
-    //         .filter((word) => word.foundBy)
-    //         .map((word, index) => {
-    //             const { direction, startX, startY, word: wordText } = word;
-
-    //             // Define direction vectors
-    //             const directionVector = {
-    //                 across: { dx: 1, dy: 0 },
-    //                 down: { dx: 0, dy: 1 },
-    //                 diag1: { dx: 1, dy: 1 },
-    //                 diag2: { dx: -1, dy: 1 },
-    //             };
-
-    //             const vector = directionVector[direction];
-    //             const wordLength = wordText.length;
-    //             console.log("wordLength", wordLength, wordText);
-
-    //             // Calculate start position in pixels
-    //             const startPosX = startX * CELL_SIZE + CELL_SIZE / 2;
-    //             const startPosY = startY * CELL_SIZE + CELL_SIZE / 2;
-
-    //             // Calculate the angle for the highlight bar
-    //             let angle = 0;
-    //             if (direction === "down") angle = 90;
-    //             else if (direction === "diag1") angle = 45;
-    //             else if (direction === "diag2") angle = 135;
-
-    //             const CELL_DIAGONAL = Math.sqrt(2) * CELL_SIZE;
-
-    //             // Calculate the bar width (length of the word)
-    //             const barWidth =
-    //                 wordLength *
-    //                 (direction === "diag1" || direction === "diag2"
-    //                     ? CELL_DIAGONAL
-    //                     : CELL_SIZE);
-
-    //             // Generate a consistent color based on the foundBy user ID
-    //             const userId = word.foundBy?._id || "";
-    //             const colorIndex =
-    //                 userId
-    //                     .split("")
-    //                     .reduce((acc, char) => acc + char.charCodeAt(0), 0) %
-    //                 10;
-    //             const colors = [
-    //                 "bg-red-400/60",
-    //                 "bg-blue-400/60",
-    //                 "bg-green-400/60",
-    //                 "bg-yellow-400/60",
-    //                 "bg-purple-400/60",
-    //                 "bg-pink-400/60",
-    //                 "bg-indigo-400/60",
-    //                 "bg-teal-400/60",
-    //                 "bg-orange-400/60",
-    //                 "bg-emerald-400/60",
-    //             ];
-    //             const bgColor = colors[colorIndex];
-
-    //             return (
-    //                 <div
-    //                     key={`found-word-${index}`}
-    //                     className={`absolute z-10 rounded-full ${bgColor}`}
-    //                     style={{
-    //                         top: startPosY,
-    //                         left: startPosX - CELL_SIZE / 2,
-    //                         width: barWidth,
-    //                         height: CELL_SIZE * 0.75,
-    //                         transformOrigin: "50% 0%",
-    //                         transform: `rotate(${angle}deg) translate(0%, -50%)`,
-    //                     }}
-    //                     title={`Found by: ${
-    //                         word.foundBy?.username || "Unknown user"
-    //                     }`}
-    //                 />
-    //             );
-    //         });
-    // };
 
     const renderFoundWords = () => {
         return chunk.nearby_words
@@ -238,7 +158,8 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                     >
                         <div
                             className={`transition-all select-none ${
-                                isSelected ? "text-blue-800 scale-125" : ""}`}
+                                isSelected ? "text-blue-800 scale-125" : ""
+                            }`}
                         >
                             {cell.letter}
                         </div>

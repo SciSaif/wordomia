@@ -37,6 +37,16 @@ export const mapApi = apiSlice.injectEndpoints({
                 url: constructUrlWithQueryParams("map/chunks", data),
                 method: "GET",
             }),
+            providesTags: (result, error, arg) =>
+                result
+                    ? [
+                          { type: "MapChunk", id: result.chunk._id },
+                          {
+                              type: "MapChunk",
+                              id: `${arg.x}-${arg.y}-${arg.map_id}`,
+                          },
+                      ]
+                    : [],
             transformResponse: (response: MapChunk) => {
                 response.nearby_words.map((word) => {
                     word.startX /= parseInt(
@@ -61,6 +71,10 @@ export const mapApi = apiSlice.injectEndpoints({
                 method: "POST",
                 body: data,
             }),
+            invalidatesTags: (result, error, arg) => [
+                { type: "MapChunk", id: arg.chunk_id },
+                "MapChunk", // Invalidate all MapChunk entries
+            ],
         }),
     }),
 

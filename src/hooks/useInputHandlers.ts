@@ -13,9 +13,11 @@ export const useInputHandlers = (
     updateSelection: UpdateSelectionFn,
     resetSelection: ResetSelectionFn,
     getSelectedLetters: GetSelectedLettersFn,
-    chunks: Chunk[]
+    chunks: Chunk[],
+    onWordFound?: (chunkId: string, word: string) => void
 ) => {
     const { wordSelectMode } = useAppSelector((state) => state.main);
+    const { user } = useAppSelector((state) => state.user);
     const [markWordFound] = useMarkWordFoundMutation();
 
     const handleMouseDown = (event: React.MouseEvent): void => {
@@ -46,9 +48,31 @@ export const useInputHandlers = (
 
             if (chunk) {
                 console.log("Word found in chunk:", chunk);
+
+                // Find the specific word object
+                const foundWordObj = chunk.nearby_words.find(
+                    (wordObj) =>
+                        wordObj.word.toLowerCase() === word.toLowerCase()
+                );
+
+                // Check if word is already found
+                if (foundWordObj?.foundBy) {
+                    console.log("Word already found!");
+                    return;
+                }
+
+                // Optimistically update local state first
+                if (onWordFound) {
+                    onWordFound(chunk._id, word);
+                }
+
+                // Then update backend
                 markWordFound({
                     chunk_id: chunk._id,
                     word,
+                }).catch((error) => {
+                    console.error("Failed to mark word as found:", error);
+                    // Could revert the optimistic update here if needed
                 });
             } else {
                 console.log("Word not found!");
