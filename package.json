@@ -33,9 +33,7 @@
         "react-hook-form": "^7.54.2",
         "react-redux": "^9.2.0",
         "react-router-dom": "^7.1.1",
-        "react-window": "^1.8.11",
-        "react-window-infinite-loader": "^1.0.9",
-        "react-zoom-pan-pinch": "^3.6.1",
+        "react-zoom-pan-pinch": "^3.7.0",
         "tailwind-merge": "^2.6.0",
         "tailwindcss-animate": "^1.0.7",
         "zod": "^3.24.1"

@@ -20,12 +20,12 @@ const Footer = () => {
     return (
         <footer
             className={cn(
-                "absolute bottom-0 left-0 z-10 flex w-full p-2 backdrop-blur-sm dark:bg-black/10 bg-white/75 transition-all duration-300 ease-in-out",
+                "flex absolute bottom-0 left-0 z-10 p-2 w-full backdrop-blur-sm transition-all duration-300 ease-in-out dark:bg-black/10 bg-white/75",
                 nearbyWordsExpanded ? "h-[200px]" : "h-[75px]"
             )}
         >
             <motion.button
-                className="absolute z-10 p-3 text-white rounded-full cursor-pointer bottom-2 left-2 bg-accent/75 active:bg-accent"
+                className="absolute bottom-2 left-2 z-10 p-3 text-white rounded-full cursor-pointer bg-accent/75 active:bg-accent"
                 onClick={toggleWordSelectMode}
                 whileTap={{ scale: 0.9 }}
                 whileHover={{ scale: 1.05 }}
@@ -66,7 +66,7 @@ const Footer = () => {
                 )}
 
                 <motion.div
-                    className="absolute top-0 right-0 z-10 p-2 text-xs rounded-lg dark:text-white text-black/75 flex items-center gap-2"
+                    className="flex absolute top-0 right-0 z-10 gap-2 items-center p-2 text-xs rounded-lg dark:text-white text-black/75"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 }}
@@ -80,9 +80,9 @@ const Footer = () => {
                         ({coordinates.x}, {coordinates.y})
                     </motion.span>
 
-                    {/* Keyboard help button */}
+                    {/* Keyboard help button - Desktop only */}
                     <motion.button
-                        className="relative p-1 rounded hover:bg-black/10 dark:hover:bg-white/10"
+                        className="hidden relative p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 md:block"
                         onClick={() => setShowKeyboardHelp(!showKeyboardHelp)}
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
@@ -100,30 +100,30 @@ const Footer = () => {
                                 exit={{ opacity: 0, y: 10, scale: 0.9 }}
                                 transition={{ duration: 0.2 }}
                             >
-                                <div className="text-xs space-y-1">
-                                    <div className="font-semibold mb-2 tracking-tight">
+                                <div className="space-y-1 text-xs">
+                                    <div className="mb-2 font-semibold tracking-tight">
                                         Keyboard Controls:
                                     </div>
                                     {!wordSelectMode ? (
                                         <>
                                             <div className="tracking-tight">
-                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
                                                     WASD
                                                 </span>{" "}
                                                 or{" "}
-                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
                                                     Arrow Keys
                                                 </span>{" "}
                                                 - Move
                                             </div>
                                             <div className="tracking-tight">
-                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
                                                     +/-
                                                 </span>{" "}
                                                 - Zoom in/out
                                             </div>
                                             <div className="tracking-tight">
-                                                <span className="font-mono bg-gray-200 dark:bg-gray-700 px-1 rounded">
+                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
                                                     R
                                                 </span>{" "}
                                                 - Reset view
