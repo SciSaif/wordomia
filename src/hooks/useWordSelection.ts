@@ -166,8 +166,8 @@ export const useWordSelection = (chunks: Chunk[]) => {
             y: cellData.y,
         });
 
-        // Only play sound if the selection actually changed (new cells were added)
-        if (newSelectedCells.length > selectedCells.length) {
+        // Play sound if the selection changed (cells added OR removed)
+        if (newSelectedCells.length !== selectedCells.length) {
             audioManager.playClickSound();
         }
 

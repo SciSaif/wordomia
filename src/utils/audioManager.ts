@@ -25,7 +25,7 @@ class AudioManager {
             for (let i = 0; i < this.poolSize; i++) {
                 const audio = new Audio("/click.mp3");
                 audio.preload = "auto";
-                audio.volume = 0.7; // Set volume to 70% for better audibility
+                audio.volume = 1; // Set volume to 70% for better audibility
                 audio.playbackRate = this.playbackRate; // Speed up playback
                 this.audioPool.push(audio);
             }
