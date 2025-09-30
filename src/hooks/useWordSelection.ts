@@ -155,15 +155,105 @@ export const useWordSelection = (chunks: Chunk[]) => {
         return true;
     };
 
+    // Snap-to-line utility function
+    const snapToLine = (startPos: Position, endPos: Position): Position => {
+        const deltaX = endPos.x - startPos.x;
+        const deltaY = endPos.y - startPos.y;
+        const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+        // If distance is too small, don't snap
+        if (distance < 2) return endPos;
+
+        // Calculate angle in degrees
+        const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+        const normalizedAngle = ((angle % 360) + 360) % 360;
+
+        // Define snap zones for different directions
+        const snapThreshold = 15; // degrees
+
+        let snappedAngle = angle;
+
+        // Check for horizontal lines (0° and 180°)
+        if (
+            normalizedAngle <= snapThreshold ||
+            normalizedAngle >= 360 - snapThreshold ||
+            (normalizedAngle >= 180 - snapThreshold &&
+                normalizedAngle <= 180 + snapThreshold)
+        ) {
+            snappedAngle = deltaX >= 0 ? 0 : 180;
+        }
+        // Check for vertical lines (90° and 270°)
+        else if (
+            (normalizedAngle >= 90 - snapThreshold &&
+                normalizedAngle <= 90 + snapThreshold) ||
+            (normalizedAngle >= 270 - snapThreshold &&
+                normalizedAngle <= 270 + snapThreshold)
+        ) {
+            snappedAngle = deltaY >= 0 ? 90 : 270;
+        }
+        // Check for diagonal lines (45°, 135°, 225°, 315°)
+        else if (
+            normalizedAngle >= 45 - snapThreshold &&
+            normalizedAngle <= 45 + snapThreshold
+        ) {
+            snappedAngle = 45;
+        } else if (
+            normalizedAngle >= 135 - snapThreshold &&
+            normalizedAngle <= 135 + snapThreshold
+        ) {
+            snappedAngle = 135;
+        } else if (
+            normalizedAngle >= 225 - snapThreshold &&
+            normalizedAngle <= 225 + snapThreshold
+        ) {
+            snappedAngle = 225;
+        } else if (
+            normalizedAngle >= 315 - snapThreshold &&
+            normalizedAngle <= 315 + snapThreshold
+        ) {
+            snappedAngle = 315;
+        }
+
+        // Calculate snapped end position
+        const snappedRadians = snappedAngle * (Math.PI / 180);
+        const snappedEndX = startPos.x + Math.cos(snappedRadians) * distance;
+        const snappedEndY = startPos.y + Math.sin(snappedRadians) * distance;
+
+        return { x: snappedEndX, y: snappedEndY };
+    };
+
     const updateSelection = (clientX: number, clientY: number): boolean => {
         if (!isSelecting || !startCell) return false;
 
         const cellData = getCellDataAtPoint(clientX, clientY);
         if (!cellData) return false;
 
+        // Get the raw mouse position in grid coordinates
+        const rawMousePos = {
+            x: clientX / viewport.scale - viewport.x,
+            y: clientY / viewport.scale - viewport.y,
+        };
+
+        // Get the start position in grid coordinates
+        const startPos = {
+            x: CELL_SIZE * startCell.x + CELL_SIZE / 2,
+            y: CELL_SIZE * startCell.y + CELL_SIZE / 2,
+        };
+
+        // Snap the mouse position to the nearest line
+        const snappedPos = snapToLine(startPos, rawMousePos);
+
+        // Convert snapped position back to cell coordinates
+        const snappedCellX = Math.round(
+            (snappedPos.x - CELL_SIZE / 2) / CELL_SIZE
+        );
+        const snappedCellY = Math.round(
+            (snappedPos.y - CELL_SIZE / 2) / CELL_SIZE
+        );
+
         const newSelectedCells = calculateSelection(startCell, {
-            x: cellData.x,
-            y: cellData.y,
+            x: snappedCellX,
+            y: snappedCellY,
         });
 
         // Play sound if the selection changed (cells added OR removed)
@@ -172,10 +262,7 @@ export const useWordSelection = (chunks: Chunk[]) => {
         }
 
         setSelectedCells(newSelectedCells);
-        setCurrentPosition({
-            x: clientX / viewport.scale - viewport.x,
-            y: clientY / viewport.scale - viewport.y,
-        });
+        setCurrentPosition(snappedPos);
 
         return true;
     };
