@@ -16,6 +16,7 @@ interface GridProps {
     onViewChange: (ref: ReactZoomPanPinchRef) => void;
     onWordFound?: (chunkId: string, word: string) => void;
     onWordFoundNotLoggedIn?: (word: string) => void;
+    showAnswers?: boolean;
 }
 
 const Grid: React.FC<GridProps> = ({
@@ -23,6 +24,7 @@ const Grid: React.FC<GridProps> = ({
     onViewChange,
     onWordFound,
     onWordFoundNotLoggedIn,
+    showAnswers = false,
 }) => {
     const { wordSelectMode } = useAppSelector((state) => state.main);
 
@@ -112,6 +114,7 @@ const Grid: React.FC<GridProps> = ({
                     key={chunk.id}
                     chunk={chunk}
                     selectedCells={selectedCells}
+                    showAnswers={showAnswers}
                 />
             ))}
         </div>

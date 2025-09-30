@@ -14,6 +14,7 @@ export type User = {
     avatar: string;
     verified: boolean;
     signup_mode: "local" | "google";
+    role: "user" | "admin";
     token: string;
 };
 

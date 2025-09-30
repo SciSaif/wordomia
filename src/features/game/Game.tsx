@@ -20,7 +20,7 @@ import {
     NearbyWord,
     useLazyGetMapChunkQuery,
 } from "../../redux/features/apis/mapApi";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import WordSelectModeBorders from "./components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
 import AuthDialog from "../../components/AuthDialog";
@@ -60,9 +60,14 @@ const Game = () => {
 
     // get map_id from the URL
     const { map_id: map_id_from_params } = useParams<{ map_id: string }>();
+    const [searchParams] = useSearchParams();
 
     // Map version (you can make this dynamic as needed)
     const map_id = map_id_from_params;
+
+    // Check if admin user wants to show all answers
+    const showAnswers =
+        user?.role === "admin" && searchParams.get("showAnswers") === "true";
 
     // Use the lazy query hook for fetching chunks on demand
     const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
@@ -417,6 +422,7 @@ const Game = () => {
                                 onWordFoundNotLoggedIn={
                                     handleWordFoundNotLoggedIn
                                 }
+                                showAnswers={showAnswers}
                             />
                         </TransformComponent>
                     </>

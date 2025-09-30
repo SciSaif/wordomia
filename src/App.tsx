@@ -5,6 +5,7 @@ import Footer from "./features/game/components/Footer";
 import Home from "./features/home/Home";
 import Game from "./features/game/Game";
 import HomeHeader from "./features/home/components/HomeHeader";
+import AdminRoute from "./features/admin/AdminRoute";
 import { useAppDispatch, useAppSelector } from "./redux/hooks";
 import { updateThemeColor } from "./redux/features/slices/mainSlice";
 import { CredentialResponse, useGoogleOneTapLogin } from "@react-oauth/google";
@@ -106,25 +107,7 @@ const App: React.FC = () => {
                                 </>
                             }
                         />
-                        <Route
-                            path="/game/:map_id"
-                            element={
-                                <>
-                                    <Header />
-                                    <Game />
-                                    <Footer />
-                                </>
-                            }
-                        />
-                        <Route
-                            path="/"
-                            element={
-                                <>
-                                    <HomeHeader />
-                                    <Home />
-                                </>
-                            }
-                        />
+                        <Route path="/admin" element={<AdminRoute />} />
                     </Routes>
                 </div>
             </div>

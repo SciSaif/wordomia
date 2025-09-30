@@ -1,0 +1,453 @@
+import React, { useState } from "react";
+import {
+    useGetAllMapsQuery,
+    useCreateMapMutation,
+    useDeleteMapMutation,
+    AdminMap,
+} from "../../redux/features/apis/adminApi";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Label } from "../../components/ui/label";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from "../../components/ui/dialog";
+import { useToast } from "../../hooks/use-toast";
+import {
+    Trash2,
+    Plus,
+    MapPin,
+    Users,
+    Target,
+    Calendar,
+    ExternalLink,
+    Eye,
+} from "lucide-react";
+
+const Admin: React.FC = () => {
+    const { data, isLoading, error } = useGetAllMapsQuery();
+    const [createMap] = useCreateMapMutation();
+    const [deleteMap] = useDeleteMapMutation();
+    const { toast } = useToast();
+
+    const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [newMap, setNewMap] = useState({
+        map_id: "",
+        size: 200,
+        map_name: "",
+        map_description: "",
+        category: "",
+        no_help: false,
+        words_to_place: 6000,
+    });
+
+    const handleCreateMap = async () => {
+        try {
+            await createMap(newMap).unwrap();
+            toast({
+                title: "Success",
+                description: "Map created successfully!",
+            });
+            setIsCreateDialogOpen(false);
+            setNewMap({
+                map_id: "",
+                size: 200,
+                map_name: "",
+                map_description: "",
+                category: "",
+                no_help: false,
+                words_to_place: 6000,
+            });
+        } catch (error: any) {
+            toast({
+                title: "Error",
+                description: error?.data?.error || "Failed to create map",
+                variant: "destructive",
+            });
+        }
+    };
+
+    const handleDeleteMap = async (mapId: string) => {
+        if (
+            window.confirm(
+                "Are you sure you want to delete this map? This action cannot be undone."
+            )
+        ) {
+            try {
+                await deleteMap({ map_id: mapId }).unwrap();
+                toast({
+                    title: "Success",
+                    description: "Map deleted successfully!",
+                });
+            } catch (error: any) {
+                toast({
+                    title: "Error",
+                    description: error?.data?.error || "Failed to delete map",
+                    variant: "destructive",
+                });
+            }
+        }
+    };
+
+    const handleViewWithAnswers = (mapId: string) => {
+        window.open(`/game/${mapId}?showAnswers=true`, "_blank");
+    };
+
+    if (isLoading) {
+        return (
+            <div className="flex justify-center items-center min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
+                <div className="text-xl text-white">Loading maps...</div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="flex justify-center items-center min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
+                <div className="text-xl text-red-400">Error loading maps</div>
+            </div>
+        );
+    }
+
+    const maps = data?.maps || [];
+
+    return (
+        <div className="p-6 min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
+            <div className="mx-auto max-w-7xl">
+                {/* Header */}
+                <div className="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 className="mb-2 text-4xl font-bold text-white">
+                            Admin Dashboard
+                        </h1>
+                        <p className="text-slate-300">
+                            Manage your word search maps
+                        </p>
+                    </div>
+
+                    <Dialog
+                        open={isCreateDialogOpen}
+                        onOpenChange={setIsCreateDialogOpen}
+                    >
+                        <DialogTrigger asChild>
+                            <Button className="tracking-tight text-white bg-purple-600 hover:bg-purple-700">
+                                <Plus className="mr-2 w-4 h-4" />
+                                Create New Map
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="text-white bg-slate-800 border-slate-700">
+                            <DialogHeader>
+                                <DialogTitle className="text-white">
+                                    Create New Map
+                                </DialogTitle>
+                            </DialogHeader>
+                            <div className="space-y-4">
+                                <div>
+                                    <Label
+                                        htmlFor="map_id"
+                                        className="text-slate-300"
+                                    >
+                                        Map ID *
+                                    </Label>
+                                    <Input
+                                        id="map_id"
+                                        value={newMap.map_id}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                map_id: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="e.g., map_v1"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="size"
+                                        className="text-slate-300"
+                                    >
+                                        Size *
+                                    </Label>
+                                    <Input
+                                        id="size"
+                                        type="number"
+                                        value={newMap.size}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                size: parseInt(e.target.value),
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="200"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="words_to_place"
+                                        className="text-slate-300"
+                                    >
+                                        Words to place
+                                    </Label>
+                                    <Input
+                                        id="words_to_place"
+                                        type="number"
+                                        value={newMap.words_to_place}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                words_to_place: parseInt(
+                                                    e.target.value
+                                                ),
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="6000"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="map_name"
+                                        className="text-slate-300"
+                                    >
+                                        Map Name
+                                    </Label>
+                                    <Input
+                                        id="map_name"
+                                        value={newMap.map_name}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                map_name: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="e.g., Beginner Level"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="map_description"
+                                        className="text-slate-300"
+                                    >
+                                        Description
+                                    </Label>
+                                    <Input
+                                        id="map_description"
+                                        value={newMap.map_description}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                map_description: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="A fun word search for beginners"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="category"
+                                        className="text-slate-300"
+                                    >
+                                        Category
+                                    </Label>
+                                    <Input
+                                        id="category"
+                                        value={newMap.category}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                category: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="e.g., Animals, Food, etc."
+                                    />
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <input
+                                        type="checkbox"
+                                        id="no_help"
+                                        checked={newMap.no_help}
+                                        onChange={(e) =>
+                                            setNewMap({
+                                                ...newMap,
+                                                no_help: e.target.checked,
+                                            })
+                                        }
+                                        className="rounded"
+                                    />
+                                    <Label
+                                        htmlFor="no_help"
+                                        className="text-slate-300"
+                                    >
+                                        No Help Mode
+                                    </Label>
+                                </div>
+                                <div className="flex justify-end pt-4 space-x-2">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() =>
+                                            setIsCreateDialogOpen(false)
+                                        }
+                                        className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        onClick={handleCreateMap}
+                                        disabled={
+                                            !newMap.map_id || !newMap.size
+                                        }
+                                        className="tracking-tight text-white bg-purple-600 hover:bg-purple-700"
+                                    >
+                                        Create Map
+                                    </Button>
+                                </div>
+                            </div>
+                        </DialogContent>
+                    </Dialog>
+                </div>
+
+                {/* Maps Grid */}
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {maps.map((map: AdminMap) => (
+                        <div
+                            key={map._id}
+                            className="p-6 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer bg-slate-800/50 border-slate-700 hover:bg-slate-800/70"
+                            onClick={() =>
+                                window.open(`/game/${map.map_id}`, "_blank")
+                            }
+                        >
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="flex items-center space-x-2">
+                                    <div>
+                                        <h3 className="mb-1 text-xl font-semibold text-white">
+                                            {map.map_name || map.map_id}
+                                        </h3>
+                                        <p className="text-sm text-slate-400">
+                                            {map.map_id}
+                                        </p>
+                                    </div>
+                                    <ExternalLink className="w-4 h-4 text-slate-500" />
+                                </div>
+                                <div className="flex space-x-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleViewWithAnswers(map.map_id);
+                                        }}
+                                        className="text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
+                                        title="View with answers"
+                                    >
+                                        <Eye className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleDeleteMap(map.map_id);
+                                        }}
+                                        className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                                        title="Delete map"
+                                    >
+                                        <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {map.map_description && (
+                                <p className="mb-4 text-sm text-slate-300">
+                                    {map.map_description}
+                                </p>
+                            )}
+
+                            {/* Stats */}
+                            <div className="grid grid-cols-2 gap-4 mb-4">
+                                <div className="flex items-center space-x-2">
+                                    <MapPin className="w-4 h-4 text-blue-400" />
+                                    <div>
+                                        <p className="text-xs text-slate-400">
+                                            Chunks
+                                        </p>
+                                        <p className="text-sm font-semibold text-white">
+                                            {map.stats.totalChunks}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Target className="w-4 h-4 text-green-400" />
+                                    <div>
+                                        <p className="text-xs text-slate-400">
+                                            Words
+                                        </p>
+                                        <p className="text-sm font-semibold text-white">
+                                            {map.stats.totalWords}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Users className="w-4 h-4 text-purple-400" />
+                                    <div>
+                                        <p className="text-xs text-slate-400">
+                                            Found
+                                        </p>
+                                        <p className="text-sm font-semibold text-white">
+                                            {map.stats.foundWords}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center space-x-2">
+                                    <Calendar className="w-4 h-4 text-orange-400" />
+                                    <div>
+                                        <p className="text-xs text-slate-400">
+                                            Size
+                                        </p>
+                                        <p className="text-sm font-semibold text-white">
+                                            {map.size}x{map.size}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Additional Info */}
+                            <div className="flex justify-between items-center text-xs text-slate-500">
+                                <span>Category: {map.category || "None"}</span>
+                                <span>
+                                    {map.no_help ? "No Help" : "Help Available"}
+                                </span>
+                            </div>
+
+                            {/* Click hint */}
+                            <div className="mt-3 text-xs text-center text-slate-600">
+                                Click to play this map
+                            </div>
+                        </div>
+                    ))}
+                </div>
+
+                {maps.length === 0 && (
+                    <div className="py-12 text-center">
+                        <MapPin className="mx-auto mb-4 w-16 h-16 text-slate-600" />
+                        <h3 className="mb-2 text-xl font-semibold text-slate-400">
+                            No maps found
+                        </h3>
+                        <p className="text-slate-500">
+                            Create your first map to get started!
+                        </p>
+                    </div>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default Admin;

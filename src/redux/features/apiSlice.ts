@@ -26,6 +26,6 @@ export const apiSlice = createApi({
 
     keepUnusedDataFor: 9999999, //keep cache data forever
 
-    tagTypes: ["MapChunk"],
+    tagTypes: ["MapChunk", "AdminMaps"],
     endpoints: () => ({}),
 });

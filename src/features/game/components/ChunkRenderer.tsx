@@ -6,11 +6,13 @@ import { Chunk, Cell } from "../../../types";
 interface ChunkRendererProps {
     chunk: Chunk;
     selectedCells: { x: number; y: number; chunkId: string }[];
+    showAnswers?: boolean;
 }
 
 export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
     chunk,
     selectedCells,
+    showAnswers = false,
 }) => {
     const chunkWidth = CELL_SIZE * CHUNK_SIZE;
     const chunkHeight = CELL_SIZE * CHUNK_SIZE;
@@ -18,103 +20,125 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
     const chunkLeft = chunk.x * CELL_SIZE;
 
     const renderFoundWords = () => {
-        return chunk.nearby_words
-            .filter((word) => word.foundBy)
-            .map((word, index) => {
-                const { direction, startX, startY, word: wordText } = word;
+        // If showAnswers is true, show all words; otherwise show only found words
+        const wordsToShow = showAnswers
+            ? chunk.nearby_words
+            : chunk.nearby_words.filter((word) => word.foundBy);
 
-                const wordLength = wordText.length;
+        return wordsToShow.map((word, index) => {
+            const { direction, startX, startY, word: wordText } = word;
 
-                const colors = [
-                    "bg-red-400/60",
-                    "bg-blue-400/60",
-                    "bg-green-400/60",
-                    "bg-yellow-400/60",
-                    "bg-purple-400/60",
-                    "bg-pink-400/60",
-                    "bg-indigo-400/60",
-                    "bg-teal-400/60",
-                    "bg-orange-400/60",
-                    "bg-emerald-400/60",
-                ];
+            const wordLength = wordText.length;
 
-                // get the color based on the word
-                const colorIndex =
-                    wordText
-                        .split("")
-                        .reduce((acc, char) => acc + char.charCodeAt(0), 0) %
-                    10;
+            const colors = [
+                "bg-red-400/60",
+                "bg-blue-400/60",
+                "bg-green-400/60",
+                "bg-yellow-400/60",
+                "bg-purple-400/60",
+                "bg-pink-400/60",
+                "bg-indigo-400/60",
+                "bg-teal-400/60",
+                "bg-orange-400/60",
+                "bg-emerald-400/60",
+            ];
 
-                const bgColor = colors[colorIndex];
+            // Admin answer colors (more transparent for unfound words)
+            const adminColors = [
+                "bg-red-300/30",
+                "bg-blue-300/30",
+                "bg-green-300/30",
+                "bg-yellow-300/30",
+                "bg-purple-300/30",
+                "bg-pink-300/30",
+                "bg-indigo-300/30",
+                "bg-teal-300/30",
+                "bg-orange-300/30",
+                "bg-emerald-300/30",
+            ];
 
-                // Calculate the center of the starting cell
-                const startCellCenterX = startX * CELL_SIZE + CELL_SIZE / 2;
-                const startCellCenterY = startY * CELL_SIZE + CELL_SIZE / 2;
+            // get the color based on the word
+            const colorIndex =
+                wordText
+                    .split("")
+                    .reduce((acc, char) => acc + char.charCodeAt(0), 0) % 10;
 
-                // Set position and transform properties based on direction
-                let angle, barWidth, top, left, transformOrigin, transform;
+            // Use different colors and opacity based on whether it's found or admin view
+            const bgColor =
+                showAnswers && !word.foundBy
+                    ? adminColors[colorIndex]
+                    : colors[colorIndex];
 
-                switch (direction) {
-                    case "across":
-                        angle = 0;
-                        barWidth = wordLength * CELL_SIZE;
-                        top = startCellCenterY;
-                        left = startCellCenterX - CELL_SIZE / 2;
-                        transformOrigin = "0 50%";
-                        transform = `translate(0, -50%) rotate(${angle}deg)`;
-                        break;
-                    case "down":
-                        angle = 90;
-                        barWidth = wordLength * CELL_SIZE;
-                        top = startCellCenterY - CELL_SIZE;
-                        left = startCellCenterX;
-                        // transformOrigin = "0 0";
-                        transform = `translate(-50%, ${
-                            (wordLength * CELL_SIZE) / 2
-                        }px ) rotate(${angle}deg)`;
-                        break;
-                    case "diag1": // top-left to bottom-right
-                        angle = 45;
-                        barWidth =
-                            wordLength * Math.sqrt(2) * CELL_SIZE -
-                            CELL_SIZE / 2;
-                        top = startCellCenterY - CELL_SIZE / 2;
-                        left = startCellCenterX;
-                        transformOrigin = "0 0";
-                        transform = `rotate(${angle}deg)`;
-                        break;
-                    case "diag2": // top-right to bottom-left
-                        angle = 135;
-                        barWidth =
-                            wordLength * Math.sqrt(2) * CELL_SIZE -
-                            CELL_SIZE / 2;
-                        top = startCellCenterY;
-                        left = startCellCenterX + CELL_SIZE / 2;
-                        transformOrigin = "0 0";
-                        transform = `rotate(${angle}deg)`;
-                        break;
-                }
+            // Calculate the center of the starting cell
+            const startCellCenterX = startX * CELL_SIZE + CELL_SIZE / 2;
+            const startCellCenterY = startY * CELL_SIZE + CELL_SIZE / 2;
 
-                return (
-                    <div
-                        key={`found-word-${index}`}
-                        className={`absolute z-10 rounded-full ${bgColor}`}
-                        style={{
-                            top,
-                            left,
-                            width: barWidth,
-                            height: CELL_SIZE * 0.75,
-                            transformOrigin,
-                            transform,
-                        }}
-                        title={`Found by: ${
-                            word.foundBy?.username || "Unknown user"
-                        }`}
-                    >
-                        <div className=""></div>
-                    </div>
-                );
-            });
+            // Set position and transform properties based on direction
+            let angle, barWidth, top, left, transformOrigin, transform;
+
+            switch (direction) {
+                case "across":
+                    angle = 0;
+                    barWidth = wordLength * CELL_SIZE;
+                    top = startCellCenterY;
+                    left = startCellCenterX - CELL_SIZE / 2;
+                    transformOrigin = "0 50%";
+                    transform = `translate(0, -50%) rotate(${angle}deg)`;
+                    break;
+                case "down":
+                    angle = 90;
+                    barWidth = wordLength * CELL_SIZE;
+                    top = startCellCenterY - CELL_SIZE;
+                    left = startCellCenterX;
+                    // transformOrigin = "0 0";
+                    transform = `translate(-50%, ${
+                        (wordLength * CELL_SIZE) / 2
+                    }px ) rotate(${angle}deg)`;
+                    break;
+                case "diag1": // top-left to bottom-right
+                    angle = 45;
+                    barWidth =
+                        wordLength * Math.sqrt(2) * CELL_SIZE - CELL_SIZE / 2;
+                    top = startCellCenterY - CELL_SIZE / 2;
+                    left = startCellCenterX;
+                    transformOrigin = "0 0";
+                    transform = `rotate(${angle}deg)`;
+                    break;
+                case "diag2": // top-right to bottom-left
+                    angle = 135;
+                    barWidth =
+                        wordLength * Math.sqrt(2) * CELL_SIZE - CELL_SIZE / 2;
+                    top = startCellCenterY;
+                    left = startCellCenterX + CELL_SIZE / 2;
+                    transformOrigin = "0 0";
+                    transform = `rotate(${angle}deg)`;
+                    break;
+            }
+
+            return (
+                <div
+                    key={`found-word-${index}`}
+                    className={`absolute z-10 rounded-full ${bgColor}`}
+                    style={{
+                        top,
+                        left,
+                        width: barWidth,
+                        height: CELL_SIZE * 0.75,
+                        transformOrigin,
+                        transform,
+                    }}
+                    title={
+                        showAnswers && !word.foundBy
+                            ? `Answer: ${wordText} (Not found yet)`
+                            : `Found by: ${
+                                  word.foundBy?.username || "Unknown user"
+                              }`
+                    }
+                >
+                    <div className=""></div>
+                </div>
+            );
+        });
     };
 
     return (
