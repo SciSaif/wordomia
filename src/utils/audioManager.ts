@@ -5,7 +5,7 @@ class AudioManager {
     private audioBuffer: AudioBuffer | null = null;
     private isInitialized = false;
     private playbackRate = 2.0; // Speed up the sound by 100% (2x faster)
-    private gainValue = 3.0; // Amplify the sound by 3x (can go beyond 1.0 with Web Audio API)
+    private gainValue = 1.0; // Amplify the sound by 3x (can go beyond 1.0 with Web Audio API)
     private isMuted = false; // Mute state
 
     private constructor() {

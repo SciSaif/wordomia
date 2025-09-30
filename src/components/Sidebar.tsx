@@ -44,7 +44,7 @@ const Sidebar = ({
                 </div>
                 <div className="flex flex-col gap-4 w-full">
                     {/* Sound Control */}
-                    <div className="flex flex-col items-center gap-2">
+                    <div className="flex flex-col gap-2 items-center">
                         <Button
                             variant="outline"
                             size="icon"
