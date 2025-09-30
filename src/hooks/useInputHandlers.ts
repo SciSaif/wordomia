@@ -14,7 +14,8 @@ export const useInputHandlers = (
     resetSelection: ResetSelectionFn,
     getSelectedLetters: GetSelectedLettersFn,
     chunks: Chunk[],
-    onWordFound?: (chunkId: string, word: string) => void
+    onWordFound?: (chunkId: string, word: string) => void,
+    onWordFoundNotLoggedIn?: (word: string) => void
 ) => {
     const { wordSelectMode } = useAppSelector((state) => state.main);
     const { user } = useAppSelector((state) => state.user);
@@ -61,6 +62,16 @@ export const useInputHandlers = (
                     return;
                 }
 
+                // Check if user is logged in
+                if (!user) {
+                    // User is not logged in, show popup
+                    if (onWordFoundNotLoggedIn) {
+                        onWordFoundNotLoggedIn(word);
+                    }
+                    return;
+                }
+
+                // User is logged in, proceed with normal flow
                 // Optimistically update local state first
                 if (onWordFound) {
                     onWordFound(chunk._id, word);

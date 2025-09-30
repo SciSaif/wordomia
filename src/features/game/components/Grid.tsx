@@ -15,9 +15,15 @@ interface GridProps {
     chunks: Chunk[];
     onViewChange: (ref: ReactZoomPanPinchRef) => void;
     onWordFound?: (chunkId: string, word: string) => void;
+    onWordFoundNotLoggedIn?: (word: string) => void;
 }
 
-const Grid: React.FC<GridProps> = ({ chunks, onViewChange, onWordFound }) => {
+const Grid: React.FC<GridProps> = ({
+    chunks,
+    onViewChange,
+    onWordFound,
+    onWordFoundNotLoggedIn,
+}) => {
     const { wordSelectMode } = useAppSelector((state) => state.main);
 
     const {
@@ -42,7 +48,8 @@ const Grid: React.FC<GridProps> = ({ chunks, onViewChange, onWordFound }) => {
         resetSelection,
         getSelectedLetters,
         chunks,
-        onWordFound
+        onWordFound,
+        onWordFoundNotLoggedIn
     );
 
     const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();

@@ -22,6 +22,9 @@ import {
 } from "../../redux/features/apis/mapApi";
 import { useParams } from "react-router-dom";
 import WordSelectModeBorders from "./components/WordSelectModeBorders";
+import WordFoundPopup from "../../components/WordFoundPopup";
+import AuthDialog from "../../components/AuthDialog";
+import { audioManager } from "../../utils/audioManager";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -42,6 +45,11 @@ const Game = () => {
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
 
+    // State for word found popup
+    const [isWordFoundPopupOpen, setIsWordFoundPopupOpen] = useState(false);
+    const [foundWord, setFoundWord] = useState("");
+    const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+
     // State to store the visible grid boundaries (in cell coordinates)
     const [visibleBounds, setVisibleBounds] = useState<VisibleBounds>({
         left: 0,
@@ -58,6 +66,36 @@ const Game = () => {
 
     // Use the lazy query hook for fetching chunks on demand
     const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
+
+    // Enable audio on first user interaction to handle browser autoplay restrictions
+    useEffect(() => {
+        const enableAudioOnFirstInteraction = () => {
+            audioManager.enableAudio();
+            // Remove the listeners after first interaction
+            document.removeEventListener(
+                "click",
+                enableAudioOnFirstInteraction
+            );
+            document.removeEventListener(
+                "touchstart",
+                enableAudioOnFirstInteraction
+            );
+        };
+
+        document.addEventListener("click", enableAudioOnFirstInteraction);
+        document.addEventListener("touchstart", enableAudioOnFirstInteraction);
+
+        return () => {
+            document.removeEventListener(
+                "click",
+                enableAudioOnFirstInteraction
+            );
+            document.removeEventListener(
+                "touchstart",
+                enableAudioOnFirstInteraction
+            );
+        };
+    }, []);
 
     // Removed useEffect for generateGrid
 
@@ -331,6 +369,24 @@ const Game = () => {
         [user]
     );
 
+    // Handle word found for non-logged-in users
+    const handleWordFoundNotLoggedIn = useCallback((word: string) => {
+        setFoundWord(word);
+        setIsWordFoundPopupOpen(true);
+    }, []);
+
+    // Handle login button click in popup
+    const handleLoginClick = useCallback(() => {
+        setIsWordFoundPopupOpen(false);
+        setIsAuthDialogOpen(true);
+    }, []);
+
+    // Handle popup close
+    const handlePopupClose = useCallback(() => {
+        setIsWordFoundPopupOpen(false);
+        setFoundWord("");
+    }, []);
+
     return (
         <div className="flex overflow-hidden justify-center w-screen h-screen">
             <TransformWrapper
@@ -358,12 +414,29 @@ const Game = () => {
                                 chunks={chunks}
                                 onViewChange={handleViewChange}
                                 onWordFound={handleWordFound}
+                                onWordFoundNotLoggedIn={
+                                    handleWordFoundNotLoggedIn
+                                }
                             />
                         </TransformComponent>
                     </>
                 )}
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
+
+            {/* Word Found Popup for non-logged-in users */}
+            <WordFoundPopup
+                isOpen={isWordFoundPopupOpen}
+                onClose={handlePopupClose}
+                foundWord={foundWord}
+                onLoginClick={handleLoginClick}
+            />
+
+            {/* Auth Dialog that can be triggered from popup */}
+            <AuthDialog
+                isOpen={isAuthDialogOpen}
+                onClose={() => setIsAuthDialogOpen(false)}
+            />
         </div>
     );
 };

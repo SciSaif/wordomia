@@ -181,7 +181,7 @@ const AuthButton = () => {
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="flex justify-center w-full mb-4">
+                <div className="flex justify-center mb-4 w-full">
                     <GoogleLogin
                         onSuccess={handleGoogleLoginSuccess}
                         onError={() =>

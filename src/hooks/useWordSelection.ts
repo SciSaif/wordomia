@@ -4,6 +4,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { CELL_SIZE, CHUNK_SIZE } from "@/settings";
 import { Chunk } from "@/types";
 import { useState } from "react";
+import { audioManager } from "@/utils/audioManager";
 
 interface Position {
     x: number;
@@ -137,6 +138,9 @@ export const useWordSelection = (chunks: Chunk[]) => {
         const cellData = getCellDataAtPoint(clientX, clientY);
         if (!cellData) return false;
 
+        // Play click sound when starting selection
+        audioManager.playClickSound();
+
         setIsSelecting(true);
         setStartCell({ x: cellData.x, y: cellData.y });
         setSelectedCells([
@@ -161,6 +165,11 @@ export const useWordSelection = (chunks: Chunk[]) => {
             x: cellData.x,
             y: cellData.y,
         });
+
+        // Only play sound if the selection actually changed (new cells were added)
+        if (newSelectedCells.length > selectedCells.length) {
+            audioManager.playClickSound();
+        }
 
         setSelectedCells(newSelectedCells);
         setCurrentPosition({
