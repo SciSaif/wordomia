@@ -20,6 +20,7 @@ interface AutoPanOptions {
     ) => void; // Function to set transform
     onViewChange?: () => void; // Callback to trigger view change (for chunk fetching)
     onPanUpdate?: (clientX: number, clientY: number) => void; // Callback to update selection during panning
+    footerHeight?: number; // Height of footer to exclude from bottom edge detection
 }
 
 /**
@@ -38,6 +39,7 @@ export const useAutoPan = ({
     setTransform,
     onViewChange,
     onPanUpdate,
+    footerHeight = 0,
 }: AutoPanOptions) => {
     const animationFrameRef = useRef<number | null>(null);
     const currentPositionRef = useRef<{ x: number; y: number } | null>(null);
@@ -60,7 +62,8 @@ export const useAutoPan = ({
             const distanceFromLeft = clientX;
             const distanceFromRight = viewportWidth - clientX;
             const distanceFromTop = clientY;
-            const distanceFromBottom = viewportHeight - clientY;
+            // Account for footer at the bottom by reducing effective viewport height
+            const distanceFromBottom = viewportHeight - footerHeight - clientY;
 
             // Left edge
             if (distanceFromLeft < edgeThreshold) {
@@ -78,15 +81,18 @@ export const useAutoPan = ({
                 const intensity = 1 - distanceFromTop / edgeThreshold;
                 dy = panSpeed * intensity;
             }
-            // Bottom edge
-            else if (distanceFromBottom < edgeThreshold) {
+            // Bottom edge (excluding footer area)
+            else if (
+                distanceFromBottom < edgeThreshold &&
+                clientY < viewportHeight - footerHeight
+            ) {
                 const intensity = 1 - distanceFromBottom / edgeThreshold;
                 dy = -panSpeed * intensity;
             }
 
             return { dx, dy };
         },
-        [edgeThreshold, panSpeed]
+        [edgeThreshold, panSpeed, footerHeight]
     );
 
     /**

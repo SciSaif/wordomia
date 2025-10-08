@@ -27,7 +27,12 @@ const Grid: React.FC<GridProps> = ({
     onWordFoundNotLoggedIn,
     showAnswers = false,
 }) => {
-    const { wordSelectMode } = useAppSelector((state) => state.main);
+    const { wordSelectMode, nearbyWordsExpanded } = useAppSelector(
+        (state) => state.main
+    );
+
+    // Footer height changes based on nearbyWords expansion
+    const FOOTER_HEIGHT = nearbyWordsExpanded ? 200 : 75;
 
     const {
         isSelecting,
@@ -46,6 +51,7 @@ const Grid: React.FC<GridProps> = ({
         isActive: isSelecting,
         edgeThreshold: 80,
         panSpeed: 5,
+        footerHeight: FOOTER_HEIGHT,
         getTransformState: () => ({
             positionX: instance?.transformState?.positionX || 0,
             positionY: instance?.transformState?.positionY || 0,
