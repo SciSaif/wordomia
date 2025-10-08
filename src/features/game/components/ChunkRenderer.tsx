@@ -165,11 +165,31 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
             {chunk.cells.map((cell) => {
                 const absoluteX = chunk.x + cell.x;
                 const absoluteY = chunk.y + cell.y;
-                const isSelected = selectedCells.some(
+                const selectedIndex = selectedCells.findIndex(
                     (selectedCell) =>
                         selectedCell.x === absoluteX &&
                         selectedCell.y === absoluteY
                 );
+                const isSelected = selectedIndex !== -1;
+
+                // Vibrant colors for each letter
+                const letterColors = [
+                    "#FF6B6B", // Vibrant red
+                    "#4ECDC4", // Turquoise
+                    "#45B7D1", // Sky blue
+                    "#FFA07A", // Light salmon
+                    "#98D8C8", // Mint
+                    "#F7DC6F", // Yellow
+                    "#BB8FCE", // Purple
+                    "#F8B739", // Orange
+                    "#52C1E8", // Cyan
+                    "#FF8B94", // Pink
+                ];
+
+                const letterColor = isSelected
+                    ? letterColors[selectedIndex % letterColors.length]
+                    : "";
+
                 return (
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
@@ -185,9 +205,17 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                         data-chunk-id={chunk.id}
                     >
                         <div
-                            className={`transition-all select-none  ${
-                                isSelected ? "z-50 text-black scale-125" : ""
+                            className={`select-none ${
+                                isSelected
+                                    ? "z-50 font-bold warp-effect"
+                                    : "transition-all"
                             }`}
+                            style={{
+                                color: isSelected ? letterColor : "",
+                                animationDelay: isSelected
+                                    ? `${selectedIndex * 0.1}s`
+                                    : "",
+                            }}
                         >
                             {cell.letter}
                         </div>

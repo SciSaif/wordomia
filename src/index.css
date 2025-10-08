@@ -66,4 +66,22 @@
     }
 }
 
+@keyframes warp-effect {
+    0%, 100% {
+        transform: scale(1.2, 1.2) rotate(0deg);
+    }
+    25% {
+        transform: scale(1.3, 1.1) rotate(2deg);
+    }
+    50% {
+        transform: scale(1.1, 1.3) rotate(-2deg);
+    }
+    75% {
+        transform: scale(1.3, 1.1) rotate(1deg);
+    }
+}
+
+.warp-effect {
+    animation: warp-effect 1s ease-in-out infinite;
+}
 
