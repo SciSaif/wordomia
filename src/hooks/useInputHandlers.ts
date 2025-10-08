@@ -7,6 +7,8 @@ type StartSelectionFn = (clientX: number, clientY: number) => boolean;
 type UpdateSelectionFn = (clientX: number, clientY: number) => boolean;
 type ResetSelectionFn = () => void;
 type GetSelectedLettersFn = () => string[];
+type UpdateCursorPositionFn = (clientX: number, clientY: number) => void;
+type StopAutoPanFn = () => void;
 
 export const useInputHandlers = (
     startSelection: StartSelectionFn,
@@ -15,7 +17,9 @@ export const useInputHandlers = (
     getSelectedLetters: GetSelectedLettersFn,
     chunks: Chunk[],
     onWordFound?: (chunkId: string, word: string) => void,
-    onWordFoundNotLoggedIn?: (word: string) => void
+    onWordFoundNotLoggedIn?: (word: string) => void,
+    updateCursorPosition?: UpdateCursorPositionFn,
+    stopAutoPan?: StopAutoPanFn
 ) => {
     const { wordSelectMode } = useAppSelector((state) => state.main);
     const { user } = useAppSelector((state) => state.user);
@@ -29,10 +33,23 @@ export const useInputHandlers = (
 
     const handleMouseMove = (event: React.MouseEvent): void => {
         event.preventDefault();
-        updateSelection(event.clientX, event.clientY);
+        const clientX = event.clientX;
+        const clientY = event.clientY;
+
+        updateSelection(clientX, clientY);
+
+        // Update cursor position for auto-panning
+        if (updateCursorPosition) {
+            updateCursorPosition(clientX, clientY);
+        }
     };
 
     const handleMouseUp = (): void => {
+        // Stop auto-panning when mouse is released
+        if (stopAutoPan) {
+            stopAutoPan();
+        }
+
         const selectedLetters = getSelectedLetters();
         const word = selectedLetters.join("").toUpperCase();
 
@@ -105,11 +122,15 @@ export const useInputHandlers = (
         const touch = event.touches[0];
         if (!touch) return;
         updateSelection(touch.clientX, touch.clientY);
+        // Update cursor position for auto-panning
+        if (updateCursorPosition) {
+            updateCursorPosition(touch.clientX, touch.clientY);
+        }
     };
 
     const handleTouchEnd = (): void => {
         if (!wordSelectMode) return;
-        handleMouseUp(); // Reuse the same logic
+        handleMouseUp(); // Reuse the same logic (includes stopAutoPan)
     };
 
     return {

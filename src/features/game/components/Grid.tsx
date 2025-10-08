@@ -10,6 +10,7 @@ import {
     KeyboardControlsOptions,
 } from "@/hooks/useKeyboardControls";
 import { useAppSelector } from "@/redux/hooks";
+import { useAutoPan } from "@/hooks/useAutoPan";
 
 interface GridProps {
     chunks: Chunk[];
@@ -29,6 +30,7 @@ const Grid: React.FC<GridProps> = ({
     const { wordSelectMode } = useAppSelector((state) => state.main);
 
     const {
+        isSelecting,
         selectedCells,
         startSelection,
         updateSelection,
@@ -36,6 +38,41 @@ const Grid: React.FC<GridProps> = ({
         getSelectedLetters,
         getSelectionBarProps,
     } = useWordSelection(chunks);
+
+    const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
+
+    // Auto-pan hook for edge panning during word selection
+    const { updateCursorPosition, stopAutoPan } = useAutoPan({
+        isActive: isSelecting,
+        edgeThreshold: 80,
+        panSpeed: 5,
+        getTransformState: () => ({
+            positionX: instance?.transformState?.positionX || 0,
+            positionY: instance?.transformState?.positionY || 0,
+            scale: instance?.transformState?.scale || 1,
+        }),
+        setTransform,
+        onViewChange: () => {
+            if (instance) {
+                // Create a mock ref object with the current state for chunk fetching
+                const mockRef: ReactZoomPanPinchRef = {
+                    state: {
+                        positionX: instance.transformState.positionX,
+                        positionY: instance.transformState.positionY,
+                        scale: instance.transformState.scale,
+                        previousScale:
+                            instance.transformState.previousScale ||
+                            instance.transformState.scale,
+                    },
+                } as ReactZoomPanPinchRef;
+                onViewChange(mockRef);
+            }
+        },
+        onPanUpdate: (clientX: number, clientY: number) => {
+            // Update selection with current cursor position during auto-panning
+            updateSelection(clientX, clientY);
+        },
+    });
 
     const {
         handleMouseDown,
@@ -51,10 +88,10 @@ const Grid: React.FC<GridProps> = ({
         getSelectedLetters,
         chunks,
         onWordFound,
-        onWordFoundNotLoggedIn
+        onWordFoundNotLoggedIn,
+        updateCursorPosition,
+        stopAutoPan
     );
-
-    const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
 
     // Enable keyboard controls - disabled when in word selection mode
     useKeyboardControls({
