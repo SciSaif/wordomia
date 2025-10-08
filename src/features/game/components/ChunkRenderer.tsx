@@ -79,16 +79,16 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
             switch (direction) {
                 case "across":
                     angle = 0;
-                    barWidth = wordLength * CELL_SIZE;
+                    barWidth = wordLength * CELL_SIZE - 5;
                     top = startCellCenterY;
-                    left = startCellCenterX - CELL_SIZE / 2;
+                    left = startCellCenterX - CELL_SIZE / 2 + 2;
                     transformOrigin = "0 50%";
                     transform = `translate(0, -50%) rotate(${angle}deg)`;
                     break;
                 case "down":
                     angle = 90;
-                    barWidth = wordLength * CELL_SIZE;
-                    top = startCellCenterY - CELL_SIZE;
+                    barWidth = wordLength * CELL_SIZE - 5;
+                    top = startCellCenterY - CELL_SIZE + 5;
                     left = startCellCenterX;
                     // transformOrigin = "0 0";
                     transform = `translate(-50%, ${
@@ -98,7 +98,9 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 case "diag1": // top-left to bottom-right
                     angle = 45;
                     barWidth =
-                        wordLength * Math.sqrt(2) * CELL_SIZE - CELL_SIZE / 2;
+                        wordLength * Math.sqrt(2) * CELL_SIZE -
+                        CELL_SIZE / 2 -
+                        5;
                     top = startCellCenterY - CELL_SIZE / 2;
                     left = startCellCenterX;
                     transformOrigin = "0 0";
@@ -107,7 +109,9 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 case "diag2": // top-right to bottom-left
                     angle = 135;
                     barWidth =
-                        wordLength * Math.sqrt(2) * CELL_SIZE - CELL_SIZE / 2;
+                        wordLength * Math.sqrt(2) * CELL_SIZE -
+                        CELL_SIZE / 2 -
+                        5;
                     top = startCellCenterY;
                     left = startCellCenterX + CELL_SIZE / 2;
                     transformOrigin = "0 0";
@@ -181,8 +185,8 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                         data-chunk-id={chunk.id}
                     >
                         <div
-                            className={`transition-all select-none ${
-                                isSelected ? "text-blue-800 scale-125" : ""
+                            className={`transition-all select-none  ${
+                                isSelected ? "z-50 text-black scale-125" : ""
                             }`}
                         >
                             {cell.letter}
