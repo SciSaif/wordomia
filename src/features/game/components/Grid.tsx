@@ -18,6 +18,7 @@ interface GridProps {
     onWordFound?: (chunkId: string, word: string) => void;
     onWordFoundNotLoggedIn?: (word: string) => void;
     showAnswers?: boolean;
+    showGrid?: boolean;
 }
 
 const Grid: React.FC<GridProps> = ({
@@ -26,6 +27,7 @@ const Grid: React.FC<GridProps> = ({
     onWordFound,
     onWordFoundNotLoggedIn,
     showAnswers = false,
+    showGrid = true,
 }) => {
     const { wordSelectMode, nearbyWordsExpanded } = useAppSelector(
         (state) => state.main
@@ -158,6 +160,7 @@ const Grid: React.FC<GridProps> = ({
                     chunk={chunk}
                     selectedCells={selectedCells}
                     showAnswers={showAnswers}
+                    showGrid={showGrid}
                 />
             ))}
         </div>

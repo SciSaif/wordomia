@@ -7,12 +7,14 @@ interface ChunkRendererProps {
     chunk: Chunk;
     selectedCells: { x: number; y: number; chunkId: string }[];
     showAnswers?: boolean;
+    showGrid?: boolean;
 }
 
 export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
     chunk,
     selectedCells,
     showAnswers = false,
+    showGrid = true,
 }) => {
     // Track newly found words for animation
     const [newlyFoundWords, setNewlyFoundWords] = useState<Set<string>>(
@@ -191,7 +193,8 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""}`}
+                            isNewlyFound ? "word-found-animation" : ""
+                        }`}
                         style={{
                             transformOrigin: "center center",
                         }}
@@ -203,7 +206,7 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
 
     return (
         <div
-            className="absolute border border-accent/75"
+            className={`absolute ${showGrid ? "border border-accent/75" : ""}`}
             style={{
                 top: chunkTop,
                 left: chunkLeft,
@@ -211,9 +214,11 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 height: chunkHeight,
             }}
         >
-            <div className="absolute left-0 z-10 text-[10px] py-0 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-[1px]">
-                {chunk.id}
-            </div>
+            {showGrid && (
+                <div className="absolute left-0 z-10 text-[10px] py-0 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-[1px]">
+                    {chunk.id}
+                </div>
+            )}
 
             {/* Render the found words highlights */}
             {renderFoundWords()}
@@ -249,7 +254,9 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                 return (
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
-                        className={`flex absolute justify-center items-center text-lg font-semibold capitalize border cell`}
+                        className={`flex absolute justify-center items-center text-lg font-semibold capitalize ${
+                            showGrid ? "border" : ""
+                        } cell`}
                         style={{
                             top: cell.y * CELL_SIZE,
                             left: cell.x * CELL_SIZE,

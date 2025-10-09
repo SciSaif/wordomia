@@ -21,6 +21,7 @@ interface initialStateProps {
     };
     wordsNearby: NearbyWord[];
     nearbyWordsExpanded: boolean;
+    showGrid: boolean;
 }
 
 const initialState: initialStateProps = {
@@ -40,6 +41,7 @@ const initialState: initialStateProps = {
     },
     wordsNearby: [],
     nearbyWordsExpanded: false,
+    showGrid: true,
 };
 
 export const mainSlice = createSlice({
@@ -68,6 +70,9 @@ export const mainSlice = createSlice({
         setNearbyExpanded: (state, action: PayloadAction<boolean>) => {
             state.nearbyWordsExpanded = action.payload;
         },
+        setShowGrid: (state, action: PayloadAction<boolean>) => {
+            state.showGrid = action.payload;
+        },
         resetState: () => initialState,
     },
 });
@@ -80,5 +85,6 @@ export const {
     updateThemeColor,
     setWordsNearby,
     setNearbyExpanded,
+    setShowGrid,
 } = mainSlice.actions;
 export default mainSlice.reducer;

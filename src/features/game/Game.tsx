@@ -47,7 +47,9 @@ const MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS = 200;
 
 const Game = () => {
     const dispatch = useAppDispatch();
-    const { wordSelectMode, viewport } = useAppSelector((state) => state.main);
+    const { wordSelectMode, viewport, showGrid } = useAppSelector(
+        (state) => state.main
+    );
     const { user } = useAppSelector((state) => state.user);
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
@@ -439,6 +441,7 @@ const Game = () => {
                                     handleWordFoundNotLoggedIn
                                 }
                                 showAnswers={showAnswers}
+                                showGrid={showGrid}
                             />
                         </TransformComponent>
                     </>
