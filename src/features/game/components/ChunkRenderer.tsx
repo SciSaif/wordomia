@@ -1,5 +1,5 @@
 // components/ChunkRenderer.tsx
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk, Cell } from "../../../types";
 
@@ -14,10 +14,56 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
     selectedCells,
     showAnswers = false,
 }) => {
+    // Track newly found words for animation
+    const [newlyFoundWords, setNewlyFoundWords] = useState<Set<string>>(
+        new Set()
+    );
+    const previousFoundWordsRef = useRef<Set<string>>(new Set());
+    const isInitialMount = useRef(true);
     const chunkWidth = CELL_SIZE * CHUNK_SIZE;
     const chunkHeight = CELL_SIZE * CHUNK_SIZE;
     const chunkTop = chunk.y * CELL_SIZE;
     const chunkLeft = chunk.x * CELL_SIZE;
+
+    // Detect newly found words
+    useEffect(() => {
+        const currentFoundWords = new Set<string>(
+            chunk.nearby_words
+                .filter((word) => word.foundBy)
+                .map(
+                    (word) =>
+                        `${word.word}-${word.startX}-${word.startY}-${word.direction}`
+                )
+        );
+
+        // On initial mount, just set the reference without triggering animations
+        if (isInitialMount.current) {
+            previousFoundWordsRef.current = currentFoundWords;
+            isInitialMount.current = false;
+            return;
+        }
+
+        const newWords = new Set<string>();
+        currentFoundWords.forEach((wordKey) => {
+            if (!previousFoundWordsRef.current.has(wordKey)) {
+                newWords.add(wordKey);
+            }
+        });
+
+        if (newWords.size > 0) {
+            setNewlyFoundWords(newWords);
+            // Remove animation class after animation completes (1.4s = 0.6s bounce + 0.8s warp)
+            const timer = setTimeout(() => {
+                setNewlyFoundWords(new Set());
+            }, 1400);
+
+            previousFoundWordsRef.current = currentFoundWords;
+
+            return () => clearTimeout(timer);
+        } else {
+            previousFoundWordsRef.current = currentFoundWords;
+        }
+    }, [chunk.nearby_words]);
 
     const renderFoundWords = () => {
         // If showAnswers is true, show all words; otherwise show only found words
@@ -119,10 +165,14 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                     break;
             }
 
+            // Check if this word is newly found
+            const wordKey = `${wordText}-${startX}-${startY}-${direction}`;
+            const isNewlyFound = word.foundBy && newlyFoundWords.has(wordKey);
+
             return (
                 <div
                     key={`found-word-${index}`}
-                    className={`absolute z-10 rounded-full ${bgColor}`}
+                    className={`absolute z-10`}
                     style={{
                         top,
                         left,
@@ -139,7 +189,13 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
                               }`
                     }
                 >
-                    <div className=""></div>
+                    <div
+                        className={`w-full h-full rounded-full ${bgColor} ${
+                            isNewlyFound ? "word-found-animation" : ""}`}
+                        style={{
+                            transformOrigin: "center center",
+                        }}
+                    />
                 </div>
             );
         });
