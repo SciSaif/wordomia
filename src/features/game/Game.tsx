@@ -34,9 +34,16 @@ type VisibleBounds = {
     bottom: number;
 };
 
-// set a maximum zoom threshold after which the visible region will be padded
-const MAX_ZOOM_THRESHOLD = 1.8; // adjust as needed
-const PADDING_CELLS = 5; // number of extra cells to pad on each side
+// Margins for nearby words visibility check (in grid cells)
+// Words too close to viewport edges won't be shown in nearby words
+const NEARBY_WORDS_MARGIN_LEFT = 1;
+const NEARBY_WORDS_MARGIN_RIGHT = 1;
+const NEARBY_WORDS_MARGIN_TOP = 1;
+const NEARBY_WORDS_MARGIN_BOTTOM = 2;
+
+// Minimum number of visible letters required to show nearby words
+// If fewer letters are visible, shows "Zoom out to see nearby words" instead
+const MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS = 200;
 
 const Game = () => {
     const dispatch = useAppDispatch();
@@ -191,8 +198,6 @@ const Game = () => {
         word: NearbyWord,
         bounds: VisibleBounds
     ) => {
-        // Here, we assume Direction is represented as one of:
-        // "right", "down", "diagonalDown", or "diagonalUp". Adjust as needed.
         const directionMap: Record<string, { dx: number; dy: number }> = {
             across: { dx: 1, dy: 0 },
             down: { dx: 0, dy: 1 },
@@ -201,36 +206,41 @@ const Game = () => {
         };
 
         const vector = directionMap[word.direction];
-        if (!vector) return false; // if direction isn’t recognized, hide it
+        if (!vector) return false;
 
         // Compute the absolute starting point of the word
         const startX = chunk.x + word.startX;
         const startY = chunk.y + word.startY;
-        const wordLength = 3;
 
-        // Compute the bounds (min and max) of the word.
-        let minX = startX;
-        let maxX = startX;
-        let minY = startY;
-        let maxY = startY;
-        for (let i = 0; i < wordLength; i++) {
-            const x = startX + vector.dx * i;
-            const y = startY + vector.dy * i;
-            minX = Math.min(minX, x);
-            maxX = Math.max(maxX, x);
-            minY = Math.min(minY, y);
-            maxY = Math.max(maxY, y);
+        // Apply margins to bounds to exclude words too close to edges
+        const adjustedBounds = {
+            left: bounds.left + NEARBY_WORDS_MARGIN_LEFT,
+            right: bounds.right - NEARBY_WORDS_MARGIN_RIGHT,
+            top: bounds.top + NEARBY_WORDS_MARGIN_TOP,
+            bottom: bounds.bottom - NEARBY_WORDS_MARGIN_BOTTOM,
+        };
+
+        // Check if first 4 letters are visible within the adjusted bounds
+        const lettersToCheck = Math.min(4, word.word.length);
+
+        for (let i = 0; i < lettersToCheck; i++) {
+            const letterX = startX + vector.dx * i;
+            const letterY = startY + vector.dy * i;
+
+            // Check if this letter is within adjusted visible bounds
+            const isXVisible =
+                letterX >= adjustedBounds.left &&
+                letterX <= adjustedBounds.right;
+            const isYVisible =
+                letterY >= adjustedBounds.top &&
+                letterY <= adjustedBounds.bottom;
+
+            if (!isXVisible || !isYVisible) {
+                return false;
+            }
         }
 
-        // Check if the word’s bounding box intersects the visible bounds.
-
-        const horizontalOverlap = maxX >= bounds.left && minX <= bounds.right;
-        const yAxisPadding = 3;
-        const xAxisPadding = 3;
-        const verticalOverlap =
-            maxY >= bounds.top + 1 && minY <= bounds.bottom - yAxisPadding;
-
-        return horizontalOverlap && verticalOverlap;
+        return true;
     };
     // Function to fetch a chunk from the backend
     const fetchChunk = useCallback(
@@ -305,22 +315,22 @@ const Game = () => {
     useEffect(() => {
         if (chunks.length === 0) return;
 
-        // Compute effective bounds; if zoomed in too much, pad the bounds so that words
-        // around the visible area are still shown.
-        let effectiveBounds = { ...visibleBounds };
-        if (viewport.scale > MAX_ZOOM_THRESHOLD) {
-            effectiveBounds = {
-                left: visibleBounds.left - PADDING_CELLS,
-                top: visibleBounds.top - PADDING_CELLS,
-                right: visibleBounds.right + PADDING_CELLS,
-                bottom: visibleBounds.bottom + PADDING_CELLS,
-            };
+        // Calculate the number of visible letters (cells) in the viewport
+        const visibleWidth = visibleBounds.right - visibleBounds.left;
+        const visibleHeight = visibleBounds.bottom - visibleBounds.top;
+        const visibleLettersCount = Math.floor(visibleWidth * visibleHeight);
+
+        // If too few letters are visible, clear nearby words (will show zoom message)
+        if (visibleLettersCount < MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS) {
+            dispatch(setWordsNearby([]));
+            return;
         }
 
+        // Filter nearby words based on visibility
         const visibleNearbyWords = chunks.flatMap((chunk) =>
             chunk.nearby_words.filter(
                 (word) =>
-                    isWordVisible(chunk, word, effectiveBounds) && !word.foundBy
+                    isWordVisible(chunk, word, visibleBounds) && !word.foundBy
             )
         );
         dispatch(setWordsNearby(visibleNearbyWords));
