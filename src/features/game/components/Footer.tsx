@@ -1,6 +1,6 @@
 import { updateWordSelectMode } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { HandIcon, Move, Keyboard } from "lucide-react";
+import { HandIcon, Move, Info } from "lucide-react";
 import NearbyWords from "./NearbyWords";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -80,61 +80,102 @@ const Footer = () => {
                         ({coordinates.x}, {coordinates.y})
                     </motion.span>
 
-                    {/* Keyboard help button - Desktop only */}
+                    {/* Controls info button - Desktop only */}
                     <motion.button
                         className="hidden relative p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 md:block"
                         onClick={() => setShowKeyboardHelp(!showKeyboardHelp)}
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.9 }}
                     >
-                        <Keyboard size={14} />
+                        <Info size={16} />
                     </motion.button>
 
-                    {/* Keyboard help popup */}
+                    {/* Controls info popup */}
                     <AnimatePresence>
                         {showKeyboardHelp && (
                             <motion.div
-                                className="absolute bottom-full right-0 mb-2 p-3 bg-black/90 dark:bg-white/90 text-white dark:text-black rounded-lg shadow-lg min-w-[200px]"
+                                className="absolute bottom-full right-0 mb-2 p-4 bg-black/95 dark:bg-white/95 text-white dark:text-black rounded-xl shadow-2xl min-w-[280px] border border-white/10 dark:border-black/10"
                                 initial={{ opacity: 0, y: 10, scale: 0.9 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
                                 exit={{ opacity: 0, y: 10, scale: 0.9 }}
                                 transition={{ duration: 0.2 }}
                             >
-                                <div className="space-y-1 text-xs">
-                                    <div className="mb-2 font-semibold tracking-tight">
-                                        Keyboard Controls:
-                                    </div>
-                                    {!wordSelectMode ? (
-                                        <>
-                                            <div className="tracking-tight">
-                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
-                                                    WASD
-                                                </span>{" "}
-                                                or{" "}
-                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
-                                                    Arrow Keys
-                                                </span>{" "}
-                                                - Move
-                                            </div>
-                                            <div className="tracking-tight">
-                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
-                                                    +/-
-                                                </span>{" "}
-                                                - Zoom in/out
-                                            </div>
-                                            <div className="tracking-tight">
-                                                <span className="px-1 font-mono bg-gray-200 rounded dark:bg-gray-700">
-                                                    R
-                                                </span>{" "}
-                                                - Reset view
-                                            </div>
-                                        </>
-                                    ) : (
-                                        <div className="tracking-tight text-yellow-200 dark:text-yellow-600">
-                                            Keyboard controls disabled in word
-                                            selection mode
+                                <div className="space-y-3 text-xs">
+                                    {/* Keyboard Controls Section */}
+                                    <div>
+                                        <div className="mb-2 text-sm font-bold tracking-tight">
+                                            ⌨️ Keyboard Controls
                                         </div>
-                                    )}
+                                        {!wordSelectMode ? (
+                                            <div className="space-y-1.5">
+                                                <div className="flex gap-2 items-center tracking-tight">
+                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
+                                                        WASD
+                                                    </span>
+                                                    <span className="text-white/80 dark:text-black/70">
+                                                        Move around
+                                                    </span>
+                                                </div>
+                                                <div className="flex gap-2 items-center tracking-tight">
+                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
+                                                        Arrows
+                                                    </span>
+                                                    <span className="text-white/80 dark:text-black/70">
+                                                        Move around
+                                                    </span>
+                                                </div>
+                                                <div className="flex gap-2 items-center tracking-tight">
+                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
+                                                        +/-
+                                                    </span>
+                                                    <span className="text-white/80 dark:text-black/70">
+                                                        Zoom in/out
+                                                    </span>
+                                                </div>
+                                                <div className="flex gap-2 items-center tracking-tight">
+                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
+                                                        R
+                                                    </span>
+                                                    <span className="text-white/80 dark:text-black/70">
+                                                        Reset view
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ) : (
+                                            <div className="tracking-tight text-yellow-300 dark:text-yellow-600 text-[11px] italic">
+                                                Keyboard controls disabled in
+                                                word selection mode
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {/* Divider */}
+                                    <div className="border-t border-white/20 dark:border-black/20"></div>
+
+                                    {/* Mouse Controls Section */}
+                                    <div>
+                                        <div className="mb-2 text-sm font-bold tracking-tight">
+                                            🖱️ Mouse Controls
+                                        </div>
+                                        <div className="space-y-1.5">
+                                            <div className="flex gap-2 items-center tracking-tight">
+                                                <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
+                                                    Right Drag
+                                                </span>
+                                                <span className="text-white/80 dark:text-black/70">
+                                                    Pan around
+                                                </span>
+                                            </div>
+                                            <div className="flex gap-2 items-center tracking-tight">
+                                                <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
+                                                    Wheel
+                                                </span>
+                                                <span className="text-white/80 dark:text-black/70">
+                                                    Zoom in/out
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </motion.div>
                         )}
