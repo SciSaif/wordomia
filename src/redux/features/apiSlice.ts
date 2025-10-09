@@ -11,13 +11,11 @@ export const apiSlice = createApi({
             const token = user?.token;
 
             // If we have a token set in state, let's assume that we should be passing it.
-            // only set the header if the header authorization is not already set
+            // Only set the header if the header authorization is not already set
+            // All users (Google and local) now use JWT tokens with 30-day expiry
 
             if (token && !headers.get("authorization")) {
-                headers.set(
-                    "authorization",
-                    `Bearer ${token} ${user.signup_mode}`
-                );
+                headers.set("authorization", `Bearer ${token}`);
             }
 
             return headers;
