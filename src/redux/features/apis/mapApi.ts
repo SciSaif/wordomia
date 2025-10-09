@@ -27,6 +27,26 @@ export type MapChunk = {
     nearby_words: NearbyWord[];
 };
 
+export type LeaderboardEntry = {
+    _id: string;
+    username: string;
+    avatar: string;
+    email: string;
+    wordsFound: number;
+};
+
+export type UserMapStats = {
+    position: number | null;
+    wordsFound: number;
+    totalPlayers: number;
+};
+
+export type MapProgress = {
+    totalWords: number;
+    foundWords: number;
+    progress: number;
+};
+
 export const mapApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getMapChunk: build.query<
@@ -74,7 +94,34 @@ export const mapApi = apiSlice.injectEndpoints({
             invalidatesTags: (result, error, arg) => [
                 { type: "MapChunk", id: arg.chunk_id },
                 "MapChunk", // Invalidate all MapChunk entries
+                "MapLeaderboard", // Invalidate leaderboard when a word is found
+                "UserMapStats", // Invalidate user stats
+                "MapProgress", // Invalidate map progress
             ],
+        }),
+        getMapLeaderboard: build.query<
+            { leaderboard: LeaderboardEntry[] },
+            { map_id: string; limit?: number }
+        >({
+            query: (data) => ({
+                url: constructUrlWithQueryParams("map/leaderboard", data),
+                method: "GET",
+            }),
+            providesTags: ["MapLeaderboard"],
+        }),
+        getUserMapStats: build.query<UserMapStats, { map_id: string }>({
+            query: (data) => ({
+                url: constructUrlWithQueryParams("map/user-stats", data),
+                method: "GET",
+            }),
+            providesTags: ["UserMapStats"],
+        }),
+        getMapProgress: build.query<MapProgress, { map_id: string }>({
+            query: (data) => ({
+                url: constructUrlWithQueryParams("map/progress", data),
+                method: "GET",
+            }),
+            providesTags: ["MapProgress"],
         }),
     }),
 
@@ -85,4 +132,7 @@ export const {
     useGetMapChunkQuery,
     useLazyGetMapChunkQuery,
     useMarkWordFoundMutation,
+    useGetMapLeaderboardQuery,
+    useGetUserMapStatsQuery,
+    useGetMapProgressQuery,
 } = mapApi;

@@ -1,5 +1,10 @@
 import React, { useEffect } from "react";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import {
+    BrowserRouter as Router,
+    Route,
+    Routes,
+    useParams,
+} from "react-router-dom";
 import Header from "./features/game/components/Header";
 import Footer from "./features/game/components/Footer";
 import Home from "./features/home/Home";
@@ -12,6 +17,17 @@ import { CredentialResponse, useGoogleOneTapLogin } from "@react-oauth/google";
 import { decodeJwt } from "jose";
 import { useSignUpMutation } from "./redux/features/apis/userApi";
 import { setUser } from "./redux/features/slices/userSlice";
+
+const GameRoute = () => {
+    const { map_id } = useParams<{ map_id: string }>();
+    return (
+        <>
+            <Header mapId={map_id} />
+            <Game />
+            <Footer />
+        </>
+    );
+};
 
 const THEME_COLORS = [
     { hsl: "0 100% 50%", hex: "#FF0000" },
@@ -88,16 +104,7 @@ const App: React.FC = () => {
             <div onContextMenu={handleContextMenu}>
                 <div onContextMenu={handleContextMenu}>
                     <Routes>
-                        <Route
-                            path="/game/:map_id"
-                            element={
-                                <>
-                                    <Header />
-                                    <Game />
-                                    <Footer />
-                                </>
-                            }
-                        />
+                        <Route path="/game/:map_id" element={<GameRoute />} />
                         <Route
                             path="/"
                             element={
