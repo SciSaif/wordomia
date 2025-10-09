@@ -43,7 +43,7 @@ const NEARBY_WORDS_MARGIN_BOTTOM = 2;
 
 // Minimum number of visible letters required to show nearby words
 // If fewer letters are visible, shows "Zoom out to see nearby words" instead
-const MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS = 180;
+const MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS = 145;
 
 const Game = () => {
     const dispatch = useAppDispatch();
