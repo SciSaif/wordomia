@@ -339,6 +339,9 @@ const Game = () => {
     // Handle optimistic word found update
     const handleWordFound = useCallback(
         (chunkId: string, word: string) => {
+            // Play word found sound
+            audioManager.playWordFoundSound();
+
             setChunks((prevChunks) => {
                 return prevChunks.map((chunk) => {
                     if (chunk._id === chunkId) {
@@ -386,6 +389,9 @@ const Game = () => {
 
     // Handle word found for non-logged-in users
     const handleWordFoundNotLoggedIn = useCallback((word: string) => {
+        // Play word found sound
+        audioManager.playWordFoundSound();
+
         setFoundWord(word);
         setIsWordFoundPopupOpen(true);
     }, []);

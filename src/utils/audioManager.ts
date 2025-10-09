@@ -2,10 +2,14 @@
 class AudioManager {
     private static instance: AudioManager;
     private audioContext: AudioContext | null = null;
-    private audioBuffer: AudioBuffer | null = null;
-    private isInitialized = false;
-    private playbackRate = 2.0; // Speed up the sound by 100% (2x faster)
-    private gainValue = 1.0; // Amplify the sound by 3x (can go beyond 1.0 with Web Audio API)
+    private clickBuffer: AudioBuffer | null = null;
+    private bubblePopBuffer: AudioBuffer | null = null;
+    private isClickInitialized = false;
+    private isBubblePopInitialized = false;
+    private clickPlaybackRate = 2.0; // Speed up the click sound by 100% (2x faster)
+    private clickGainValue = 1.0; // Volume for click sound
+    private bubblePopPlaybackRate = 1.0; // Normal speed for bubble-pop
+    private bubblePopGainValue = 1.0; // Volume for bubble-pop sound
     private isMuted = false; // Mute state
 
     private constructor() {
@@ -25,25 +29,57 @@ class AudioManager {
             this.audioContext = new (window.AudioContext ||
                 (window as any).webkitAudioContext)();
 
-            // Fetch and decode the audio file
+            // Initialize both sounds in parallel
+            await Promise.all([
+                this.loadClickSound(),
+                this.loadBubblePopSound(),
+            ]);
+        } catch (error) {
+            console.warn("Failed to initialize audio:", error);
+        }
+    }
+
+    private async loadClickSound(): Promise<void> {
+        try {
+            if (!this.audioContext) return;
+
+            // Fetch and decode the click audio file
             const response = await fetch("/click.mp3");
             const arrayBuffer = await response.arrayBuffer();
-            this.audioBuffer = await this.audioContext.decodeAudioData(
+            this.clickBuffer = await this.audioContext.decodeAudioData(
                 arrayBuffer
             );
 
-            this.isInitialized = true;
+            this.isClickInitialized = true;
         } catch (error) {
             console.warn("Failed to initialize click sound:", error);
-            this.isInitialized = false;
+            this.isClickInitialized = false;
+        }
+    }
+
+    private async loadBubblePopSound(): Promise<void> {
+        try {
+            if (!this.audioContext) return;
+
+            // Fetch and decode the bubble-pop audio file
+            const response = await fetch("/bubble-pop.mp3");
+            const arrayBuffer = await response.arrayBuffer();
+            this.bubblePopBuffer = await this.audioContext.decodeAudioData(
+                arrayBuffer
+            );
+
+            this.isBubblePopInitialized = true;
+        } catch (error) {
+            console.warn("Failed to initialize bubble-pop sound:", error);
+            this.isBubblePopInitialized = false;
         }
     }
 
     public playClickSound(): void {
         if (
-            !this.isInitialized ||
+            !this.isClickInitialized ||
             !this.audioContext ||
-            !this.audioBuffer ||
+            !this.clickBuffer ||
             this.isMuted
         ) {
             return;
@@ -52,12 +88,12 @@ class AudioManager {
         try {
             // Create a new source for each play (Web Audio API requirement)
             const source = this.audioContext.createBufferSource();
-            source.buffer = this.audioBuffer;
-            source.playbackRate.value = this.playbackRate;
+            source.buffer = this.clickBuffer;
+            source.playbackRate.value = this.clickPlaybackRate;
 
             // Create a gain node to control volume (can amplify beyond 1.0)
             const gainNode = this.audioContext.createGain();
-            gainNode.gain.value = this.gainValue;
+            gainNode.gain.value = this.clickGainValue;
 
             // Connect: source -> gain -> destination (speakers)
             source.connect(gainNode);
@@ -70,6 +106,37 @@ class AudioManager {
         }
     }
 
+    public playWordFoundSound(): void {
+        if (
+            !this.isBubblePopInitialized ||
+            !this.audioContext ||
+            !this.bubblePopBuffer ||
+            this.isMuted
+        ) {
+            return;
+        }
+
+        try {
+            // Create a new source for each play (Web Audio API requirement)
+            const source = this.audioContext.createBufferSource();
+            source.buffer = this.bubblePopBuffer;
+            source.playbackRate.value = this.bubblePopPlaybackRate;
+
+            // Create a gain node to control volume
+            const gainNode = this.audioContext.createGain();
+            gainNode.gain.value = this.bubblePopGainValue;
+
+            // Connect: source -> gain -> destination (speakers)
+            source.connect(gainNode);
+            gainNode.connect(this.audioContext.destination);
+
+            // Play the sound
+            source.start(0);
+        } catch (error) {
+            console.warn("Error playing word found sound:", error);
+        }
+    }
+
     // Method to enable audio after user interaction (to handle autoplay restrictions)
     public enableAudio(): void {
         if (this.audioContext && this.audioContext.state === "suspended") {
@@ -79,15 +146,26 @@ class AudioManager {
         }
     }
 
-    // Optional: Method to change playback speed if needed
-    public setPlaybackRate(rate: number): void {
-        this.playbackRate = Math.max(0.5, Math.min(4.0, rate)); // Clamp between 0.5x and 4.0x
+    // Optional: Method to change playback speed for click sound
+    public setClickPlaybackRate(rate: number): void {
+        this.clickPlaybackRate = Math.max(0.5, Math.min(4.0, rate)); // Clamp between 0.5x and 4.0x
     }
 
-    // Optional: Method to change volume/gain if needed
-    public setVolume(volume: number): void {
+    // Optional: Method to change playback speed for bubble-pop sound
+    public setBubblePopPlaybackRate(rate: number): void {
+        this.bubblePopPlaybackRate = Math.max(0.5, Math.min(4.0, rate)); // Clamp between 0.5x and 4.0x
+    }
+
+    // Optional: Method to change volume/gain for click sound
+    public setClickVolume(volume: number): void {
         // With Web Audio API, we can go beyond 1.0 to amplify
-        this.gainValue = Math.max(0, Math.min(5.0, volume)); // Allow up to 5x amplification
+        this.clickGainValue = Math.max(0, Math.min(5.0, volume)); // Allow up to 5x amplification
+    }
+
+    // Optional: Method to change volume/gain for bubble-pop sound
+    public setBubblePopVolume(volume: number): void {
+        // With Web Audio API, we can go beyond 1.0 to amplify
+        this.bubblePopGainValue = Math.max(0, Math.min(5.0, volume)); // Allow up to 5x amplification
     }
 
     // Mute/unmute methods
