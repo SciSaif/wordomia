@@ -51,7 +51,7 @@ const Grid: React.FC<GridProps> = ({
     // Auto-pan hook for edge panning during word selection
     const { updateCursorPosition, stopAutoPan } = useAutoPan({
         isActive: isSelecting,
-        edgeThreshold: 80,
+        edgeThreshold: 40,
         panSpeed: 5,
         footerHeight: FOOTER_HEIGHT,
         getTransformState: () => ({
