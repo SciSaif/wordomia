@@ -118,7 +118,6 @@ const Game = () => {
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
             const { positionX, positionY, scale } = ref.state;
-            console.log("positionX", positionX);
 
             const viewportWidth = window.innerWidth;
             const viewportHeight = window.innerHeight;
