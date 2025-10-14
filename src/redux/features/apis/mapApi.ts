@@ -47,6 +47,12 @@ export type MapProgress = {
     progress: number;
 };
 
+export type ChunkWithWords = {
+    x: number | null;
+    y: number | null;
+    isMapComplete: boolean;
+};
+
 export const mapApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getMapChunk: build.query<
@@ -78,7 +84,6 @@ export const mapApi = apiSlice.injectEndpoints({
                     return word;
                 });
 
-                console.log("response", response);
                 return response;
             },
         }),
@@ -123,6 +128,15 @@ export const mapApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["MapProgress"],
         }),
+        getChunkWithUnfoundWords: build.query<
+            ChunkWithWords,
+            { map_id: string }
+        >({
+            query: (data) => ({
+                url: constructUrlWithQueryParams("map/chunk-with-words", data),
+                method: "GET",
+            }),
+        }),
     }),
 
     overrideExisting: false,
@@ -135,4 +149,5 @@ export const {
     useGetMapLeaderboardQuery,
     useGetUserMapStatsQuery,
     useGetMapProgressQuery,
+    useLazyGetChunkWithUnfoundWordsQuery,
 } = mapApi;

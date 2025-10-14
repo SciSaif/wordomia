@@ -1,12 +1,5 @@
 import React, { useEffect } from "react";
-import {
-    BrowserRouter as Router,
-    Route,
-    Routes,
-    useParams,
-} from "react-router-dom";
-import Header from "./features/game/components/Header";
-import Footer from "./features/game/components/Footer";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "./features/home/Home";
 import Game from "./features/game/Game";
 import HomeHeader from "./features/home/components/HomeHeader";
@@ -19,14 +12,7 @@ import { useSignUpMutation } from "./redux/features/apis/userApi";
 import { setUser } from "./redux/features/slices/userSlice";
 
 const GameRoute = () => {
-    const { map_id } = useParams<{ map_id: string }>();
-    return (
-        <>
-            <Header mapId={map_id} />
-            <Game />
-            <Footer />
-        </>
-    );
+    return <Game />;
 };
 
 const THEME_COLORS = [

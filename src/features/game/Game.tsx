@@ -2,7 +2,6 @@ import {
     TransformWrapper,
     TransformComponent,
     ReactZoomPanPinchRef,
-    useControls,
 } from "react-zoom-pan-pinch";
 import {
     CELL_SIZE,
@@ -29,6 +28,8 @@ import WordSelectModeBorders from "./components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
 import AuthDialog from "../../components/AuthDialog";
 import { audioManager } from "../../utils/audioManager";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -53,6 +54,7 @@ const Game = () => {
     const { user } = useAppSelector((state) => state.user);
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
+    const transformRef = useRef<ReactZoomPanPinchRef>(null);
 
     // State for word found popup
     const [isWordFoundPopupOpen, setIsWordFoundPopupOpen] = useState(false);
@@ -116,6 +118,7 @@ const Game = () => {
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
             const { positionX, positionY, scale } = ref.state;
+            console.log("positionX", positionX);
 
             const viewportWidth = window.innerWidth;
             const viewportHeight = window.innerHeight;
@@ -410,9 +413,54 @@ const Game = () => {
         setFoundWord("");
     }, []);
 
+    // Handle navigation to chunk
+    const handleNavigateToChunk = useCallback(
+        (x: number, y: number) => {
+            if (!transformRef.current) return;
+
+            console.log("Navigating to chunk:", x, y);
+
+            // Convert chunk coordinates to pixel coordinates
+            const targetX = x * CELL_SIZE;
+            const targetY = y * CELL_SIZE;
+
+            console.log("Target pixel position:", targetX, targetY);
+
+            // Calculate the center offset
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+
+            // Set scale to a comfortable viewing level
+            const scale = 1.5;
+
+            // Calculate position to center the chunk
+            const positionX = -targetX * scale + viewportWidth / 2;
+            const positionY = -targetY * scale + viewportHeight / 2;
+
+            console.log("Setting transform to:", positionX, positionY, scale);
+
+            transformRef.current.setTransform(positionX, positionY, scale, 500);
+
+            // Immediately trigger chunk fetching with the new position
+            // This will fetch chunks for the destination before animation completes
+            const newState = {
+                state: {
+                    positionX,
+                    positionY,
+                    scale,
+                },
+            } as ReactZoomPanPinchRef;
+
+            console.log("Triggering chunk fetch for navigation");
+            handleViewChange(newState);
+        },
+        [handleViewChange]
+    );
+
     return (
         <div className="flex overflow-hidden justify-center w-screen h-screen">
             <TransformWrapper
+                ref={transformRef}
                 initialScale={1}
                 minScale={0.8}
                 centerOnInit={true}
@@ -448,6 +496,8 @@ const Game = () => {
                 )}
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
+            <Header mapId={map_id} />
+            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} />
 
             {/* Word Found Popup for non-logged-in users */}
             <WordFoundPopup

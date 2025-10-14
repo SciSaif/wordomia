@@ -6,7 +6,12 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 
-const Footer = () => {
+type FooterProps = {
+    mapId: string;
+    onNavigateToChunk: (x: number, y: number) => void;
+};
+
+const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
     const dispatch = useAppDispatch();
     const { wordSelectMode, coordinates, wordsNearby, nearbyWordsExpanded } =
         useAppSelector((state) => state.main);
@@ -182,7 +187,11 @@ const Footer = () => {
                     </AnimatePresence>
                 </motion.div>
 
-                <NearbyWords wordsNearby={wordsNearby} />
+                <NearbyWords
+                    wordsNearby={wordsNearby}
+                    mapId={mapId}
+                    onNavigateToChunk={onNavigateToChunk}
+                />
             </div>
         </footer>
     );

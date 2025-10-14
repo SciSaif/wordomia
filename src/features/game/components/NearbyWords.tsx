@@ -1,20 +1,35 @@
 import { cn } from "@/lib/utils";
-import { NearbyWord } from "@/redux/features/apis/mapApi";
+import {
+    NearbyWord,
+    useLazyGetChunkWithUnfoundWordsQuery,
+} from "@/redux/features/apis/mapApi";
 import { setNearbyExpanded } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { motion, AnimatePresence } from "framer-motion";
 import { CELL_SIZE, MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS } from "@/settings";
+import { useState } from "react";
+import { Loader2 } from "lucide-react";
 
 type NearbyWordsProps = {
     wordsNearby: NearbyWord[];
+    mapId: string;
+    onNavigateToChunk: (x: number, y: number) => void;
 };
 
-const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
+const NearbyWords = ({
+    wordsNearby,
+    mapId,
+    onNavigateToChunk,
+}: NearbyWordsProps) => {
     const dispatch = useAppDispatch();
+    const [isLoadingChunk, setIsLoadingChunk] = useState(false);
+    const [isMapComplete, setIsMapComplete] = useState(false);
 
     const { nearbyWordsExpanded, wordSelectMode, viewport } = useAppSelector(
         (state) => state.main
     );
+
+    const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWordsQuery();
 
     // Calculate visible letters to determine if we should show zoom message
     const viewportWidth = window.innerWidth;
@@ -32,27 +47,95 @@ const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
         dispatch(setNearbyExpanded(!nearbyWordsExpanded));
     };
 
+    const handleGoToNearbyWords = async (e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent parent div click handler
+
+        console.log("Button clicked! MapId:", mapId);
+
+        setIsLoadingChunk(true);
+        console.log("Fetching chunk with unfound words...");
+        try {
+            const result = await triggerGetChunkWithWords({
+                map_id: mapId,
+            }).unwrap();
+
+            console.log("Result:", result);
+
+            if (result.isMapComplete) {
+                setIsMapComplete(true);
+            } else if (result.x !== null && result.y !== null) {
+                console.log("Navigating to chunk:", result.x, result.y);
+                onNavigateToChunk(result.x, result.y);
+            }
+        } catch (error) {
+            console.error("Error fetching chunk with unfound words:", error);
+        } finally {
+            setIsLoadingChunk(false);
+        }
+    };
+
     return (
         <div
             className={` pl-[70px] h-full flex-col flex 
                         justify-center  text-black w-full 
-                         ${isTooZoomedIn ? "":"cursor-pointer"}`}
-            onClick={isTooZoomedIn ? undefined : toggleExpand}
+                         ${
+                             isTooZoomedIn || wordsNearby.length === 0
+                                 ? ""
+                                 : "cursor-pointer"
+                         }`}
+            onClick={
+                isTooZoomedIn || wordsNearby.length === 0
+                    ? undefined
+                    : toggleExpand
+            }
         >
             {isTooZoomedIn ? (
                 <p
                     className={cn(
-                        "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap",
+                        "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap tracking-tight",
                         wordSelectMode && "opacity-0"
                     )}
                 >
                     Zoom out to see nearby words
                 </p>
+            ) : isMapComplete ? (
+                <motion.p
+                    className={cn(
+                        "p-2 text-sm font-semibold rounded-lg dark:text-white text-black bg-green-500/20 dark:bg-green-400/20 w-fit whitespace-nowrap tracking-tight",
+                        wordSelectMode && "opacity-0"
+                    )}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3 }}
+                >
+                    🎉 This map is solved! Congratulations!
+                </motion.p>
+            ) : wordsNearby.length === 0 ? (
+                <motion.button
+                    className={cn(
+                        "p-2 text-xs rounded-lg dark:text-white text-black/75 bg-accent/10 hover:bg-accent/20 transition-colors w-fit whitespace-nowrap tracking-tight flex items-center gap-2",
+                        wordSelectMode && "opacity-0",
+                        isLoadingChunk && "cursor-wait"
+                    )}
+                    onClick={handleGoToNearbyWords}
+                    disabled={isLoadingChunk}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                >
+                    {isLoadingChunk ? (
+                        <>
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                            Finding words...
+                        </>
+                    ) : (
+                        "No words nearby → Click to go to words"
+                    )}
+                </motion.button>
             ) : (
                 <>
                     <p
                         className={cn(
-                            "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap",
+                            "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap tracking-tight",
                             wordSelectMode && "opacity-0"
                         )}
                     >
@@ -97,7 +180,7 @@ const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
                                 animate="animate"
                                 exit="exit"
                                 layout
-                                className="flex-shrink-0 text-xs rounded-full dark:text-white text-black/75 w-fit"
+                                className="flex-shrink-0 text-xs tracking-tight rounded-full dark:text-white text-black/75 w-fit"
                             >
                                 {data.word}
                             </motion.div>

@@ -230,8 +230,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""
-                        }`}
+                            isNewlyFound ? "word-found-animation" : ""}`}
                         style={{
                             transformOrigin: "center center",
                         }}
@@ -292,8 +291,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
                         className={`flex absolute justify-center items-center text-lg font-semibold capitalize ${
-                            showGrid ? "border" : ""
-                        } cell`}
+                            showGrid ? "border" : ""} cell`}
                         style={{
                             top: cell.y * CELL_SIZE,
                             left: cell.x * CELL_SIZE,
