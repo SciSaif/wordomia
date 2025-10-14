@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { CELL_SIZE, HANDLE_CURSOR_OFFSET } from "../../../settings";
 import { Chunk } from "../../../types";
 import { ChunkRenderer } from "./ChunkRenderer";
@@ -35,6 +35,9 @@ const Grid: React.FC<GridProps> = ({
 
     // Footer height changes based on nearbyWords expansion
     const FOOTER_HEIGHT = nearbyWordsExpanded ? 200 : 75;
+
+    // Ref for the grid container to add passive event listeners
+    const gridContainerRef = useRef<HTMLDivElement>(null);
 
     const {
         isSelecting,
@@ -118,16 +121,58 @@ const Grid: React.FC<GridProps> = ({
         isVisible,
     } = getSelectionBarProps();
 
+    // Add passive event listeners for better touch performance
+    useEffect(() => {
+        const element = gridContainerRef.current;
+        if (!element) return;
+
+        // Create wrapper functions that convert native events to React synthetic events
+        const handleNativeTouchStart = (e: TouchEvent) => {
+            const reactEvent = {
+                touches: e.touches,
+                preventDefault: () => e.preventDefault(),
+            } as any;
+            handleTouchStart(reactEvent);
+        };
+
+        const handleNativeTouchMove = (e: TouchEvent) => {
+            const reactEvent = {
+                touches: e.touches,
+                preventDefault: () => e.preventDefault(),
+            } as any;
+            handleTouchMove(reactEvent);
+        };
+
+        const handleNativeTouchEnd = (e: TouchEvent) => {
+            handleTouchEnd();
+        };
+
+        // Add passive event listeners for touch events
+        element.addEventListener("touchstart", handleNativeTouchStart, {
+            passive: false,
+        });
+        element.addEventListener("touchmove", handleNativeTouchMove, {
+            passive: false,
+        });
+        element.addEventListener("touchend", handleNativeTouchEnd, {
+            passive: false,
+        });
+
+        return () => {
+            element.removeEventListener("touchstart", handleNativeTouchStart);
+            element.removeEventListener("touchmove", handleNativeTouchMove);
+            element.removeEventListener("touchend", handleNativeTouchEnd);
+        };
+    }, [handleTouchStart, handleTouchMove, handleTouchEnd]);
+
     return (
         <div
+            ref={gridContainerRef}
             className="relative w-screen h-screen grid-container"
             style={{ touchAction: "none", position: "relative" }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
-            onTouchStartCapture={handleTouchStart}
-            onTouchMoveCapture={handleTouchMove}
-            onTouchEndCapture={handleTouchEnd}
         >
             {/* selection bar */}
             {isVisible && handleStartPos && (

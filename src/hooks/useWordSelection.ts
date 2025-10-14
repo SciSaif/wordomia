@@ -103,36 +103,41 @@ export const useWordSelection = (chunks: Chunk[]) => {
         return selectedCells;
     };
 
+    // Optimized version using direct coordinate calculation instead of elementsFromPoint
     const getCellDataAtPoint = (
         clientX: number,
         clientY: number
     ): CellData | null => {
-        const elements = document.elementsFromPoint(clientX, clientY);
-        const cellElement = elements.find(
-            (element) =>
-                element instanceof HTMLElement &&
-                element.classList.contains("cell")
-        ) as HTMLElement | undefined;
+        // Convert client coordinates to grid coordinates
+        const gridX = clientX / viewport.scale - viewport.x;
+        const gridY = clientY / viewport.scale - viewport.y;
 
-        if (!cellElement) {
+        // Calculate cell coordinates
+        const cellX = Math.floor(gridX / CELL_SIZE);
+        const cellY = Math.floor(gridY / CELL_SIZE);
+
+        // Get chunk ID
+        const chunkId = getChunkIdFromCoordinates(cellX, cellY);
+
+        // Verify that this chunk exists in our loaded chunks
+        const chunk = chunks.find((ch) => ch.id === chunkId);
+        if (!chunk) {
             return null;
         }
 
-        const x = parseInt(
-            cellElement.getAttribute("data-absolute-x") || "",
-            10
-        );
-        const y = parseInt(
-            cellElement.getAttribute("data-absolute-y") || "",
-            10
-        );
-        const chunkId = cellElement.getAttribute("data-chunk-id") || "";
+        // Verify the cell exists within the chunk
+        const relativeX = cellX - chunk.x;
+        const relativeY = cellY - chunk.y;
 
-        if (isNaN(x) || isNaN(y) || !chunkId) {
+        const cellExists = chunk.cells.some(
+            (c) => c.x === relativeX && c.y === relativeY
+        );
+
+        if (!cellExists) {
             return null;
         }
 
-        return { x, y, chunkId };
+        return { x: cellX, y: cellY, chunkId };
     };
 
     const getSelectedLetters = (): string[] => {

@@ -1,5 +1,5 @@
 // components/ChunkRenderer.tsx
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, memo } from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk, Cell } from "../../../types";
 
@@ -10,7 +10,44 @@ interface ChunkRendererProps {
     showGrid?: boolean;
 }
 
-export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
+// Custom comparison function for memo to optimize re-renders
+const arePropsEqual = (
+    prevProps: ChunkRendererProps,
+    nextProps: ChunkRendererProps
+): boolean => {
+    // Check if chunk has changed (compare by id and nearby_words)
+    if (prevProps.chunk.id !== nextProps.chunk.id) return false;
+    if (prevProps.chunk.nearby_words !== nextProps.chunk.nearby_words)
+        return false;
+
+    // Check if showAnswers or showGrid changed
+    if (prevProps.showAnswers !== nextProps.showAnswers) return false;
+    if (prevProps.showGrid !== nextProps.showGrid) return false;
+
+    // Check if selectedCells affecting this chunk changed
+    const prevSelected = prevProps.selectedCells.filter(
+        (cell) => cell.chunkId === prevProps.chunk.id
+    );
+    const nextSelected = nextProps.selectedCells.filter(
+        (cell) => cell.chunkId === nextProps.chunk.id
+    );
+
+    if (prevSelected.length !== nextSelected.length) return false;
+
+    // Check if the actual selected cells are the same
+    for (let i = 0; i < prevSelected.length; i++) {
+        if (
+            prevSelected[i].x !== nextSelected[i].x ||
+            prevSelected[i].y !== nextSelected[i].y
+        ) {
+            return false;
+        }
+    }
+
+    return true;
+};
+
+const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
     chunk,
     selectedCells,
     showAnswers = false,
@@ -288,3 +325,6 @@ export const ChunkRenderer: React.FC<ChunkRendererProps> = ({
         </div>
     );
 };
+
+// Export memoized version for better performance
+export const ChunkRenderer = memo(ChunkRendererComponent, arePropsEqual);

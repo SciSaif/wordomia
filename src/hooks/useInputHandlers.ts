@@ -2,6 +2,7 @@
 import { useMarkWordFoundMutation } from "@/redux/features/apis/mapApi";
 import { useAppSelector } from "@/redux/hooks";
 import { Chunk } from "@/types";
+import { useRef, useCallback } from "react";
 
 type StartSelectionFn = (clientX: number, clientY: number) => boolean;
 type UpdateSelectionFn = (clientX: number, clientY: number) => boolean;
@@ -9,6 +10,9 @@ type ResetSelectionFn = () => void;
 type GetSelectedLettersFn = () => string[];
 type UpdateCursorPositionFn = (clientX: number, clientY: number) => void;
 type StopAutoPanFn = () => void;
+
+// Throttle time for touch move events (ms)
+const TOUCH_MOVE_THROTTLE = 16; // ~60fps
 
 export const useInputHandlers = (
     startSelection: StartSelectionFn,
@@ -24,6 +28,10 @@ export const useInputHandlers = (
     const { wordSelectMode } = useAppSelector((state) => state.main);
     const { user } = useAppSelector((state) => state.user);
     const [markWordFound] = useMarkWordFoundMutation();
+
+    // Refs for throttling touch move events
+    const lastTouchMoveTime = useRef(0);
+    const touchMoveRafId = useRef<number | null>(null);
 
     const handleMouseDown = (event: React.MouseEvent): void => {
         if (event.button !== 0) return;
@@ -110,28 +118,71 @@ export const useInputHandlers = (
         resetSelection();
     };
 
-    const handleTouchStart = (event: React.TouchEvent): void => {
-        if (!wordSelectMode) return;
-        const touch = event.touches[0];
-        if (!touch) return;
-        startSelection(touch.clientX, touch.clientY);
-    };
+    const handleTouchStart = useCallback(
+        (event: React.TouchEvent): void => {
+            if (!wordSelectMode) return;
+            const touch = event.touches[0];
+            if (!touch) return;
 
-    const handleTouchMove = (event: React.TouchEvent): void => {
+            // Cancel any pending touch move RAF
+            if (touchMoveRafId.current) {
+                cancelAnimationFrame(touchMoveRafId.current);
+                touchMoveRafId.current = null;
+            }
+
+            startSelection(touch.clientX, touch.clientY);
+        },
+        [wordSelectMode, startSelection]
+    );
+
+    const handleTouchMove = useCallback(
+        (event: React.TouchEvent): void => {
+            if (!wordSelectMode) return;
+            const touch = event.touches[0];
+            if (!touch) return;
+
+            const now = performance.now();
+            const timeSinceLastMove = now - lastTouchMoveTime.current;
+
+            // Throttle using requestAnimationFrame for smoother updates
+            if (timeSinceLastMove >= TOUCH_MOVE_THROTTLE) {
+                lastTouchMoveTime.current = now;
+
+                // Cancel any pending RAF before scheduling a new one
+                if (touchMoveRafId.current) {
+                    cancelAnimationFrame(touchMoveRafId.current);
+                }
+
+                const clientX = touch.clientX;
+                const clientY = touch.clientY;
+
+                touchMoveRafId.current = requestAnimationFrame(() => {
+                    updateSelection(clientX, clientY);
+                    // Update cursor position for auto-panning
+                    if (updateCursorPosition) {
+                        updateCursorPosition(clientX, clientY);
+                    }
+                    touchMoveRafId.current = null;
+                });
+            }
+        },
+        [wordSelectMode, updateSelection, updateCursorPosition]
+    );
+
+    const handleTouchEnd = useCallback((): void => {
         if (!wordSelectMode) return;
-        const touch = event.touches[0];
-        if (!touch) return;
-        updateSelection(touch.clientX, touch.clientY);
-        // Update cursor position for auto-panning
-        if (updateCursorPosition) {
-            updateCursorPosition(touch.clientX, touch.clientY);
+
+        // Cancel any pending touch move RAF
+        if (touchMoveRafId.current) {
+            cancelAnimationFrame(touchMoveRafId.current);
+            touchMoveRafId.current = null;
         }
-    };
 
-    const handleTouchEnd = (): void => {
-        if (!wordSelectMode) return;
+        // Reset throttle timer
+        lastTouchMoveTime.current = 0;
+
         handleMouseUp(); // Reuse the same logic (includes stopAutoPan)
-    };
+    }, [wordSelectMode]);
 
     return {
         handleMouseDown,

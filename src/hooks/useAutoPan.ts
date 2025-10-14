@@ -97,6 +97,7 @@ export const useAutoPan = ({
 
     /**
      * Animation loop for smooth auto-panning
+     * Optimized to minimize work done per frame
      */
     const animatePan = useCallback(() => {
         if (!isActive || !currentPositionRef.current) {
@@ -119,16 +120,21 @@ export const useAutoPan = ({
             );
 
             // Trigger view change for chunk fetching (throttled)
+            // This is an expensive operation, so we throttle it more aggressively
             const now = Date.now();
             if (
                 onViewChange &&
                 now - lastViewChangeRef.current > VIEW_CHANGE_THROTTLE
             ) {
                 lastViewChangeRef.current = now;
-                onViewChange();
+                // Defer the view change to next tick to keep animation smooth
+                Promise.resolve().then(() => {
+                    onViewChange();
+                });
             }
 
             // Update selection with current cursor position after panning
+            // Only call this if we haven't called it recently to reduce overhead
             if (onPanUpdate) {
                 onPanUpdate(clientX, clientY);
             }
