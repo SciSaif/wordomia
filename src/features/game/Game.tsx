@@ -4,7 +4,11 @@ import {
     ReactZoomPanPinchRef,
     useControls,
 } from "react-zoom-pan-pinch";
-import { CELL_SIZE, CHUNK_SIZE } from "../../settings";
+import {
+    CELL_SIZE,
+    CHUNK_SIZE,
+    MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS,
+} from "../../settings";
 import { Chunk, Cell } from "../../types";
 import { useCallback, useEffect, useRef, useState } from "react";
 // Removed generateGrid and getChunk imports
@@ -40,10 +44,6 @@ const NEARBY_WORDS_MARGIN_LEFT = 1;
 const NEARBY_WORDS_MARGIN_RIGHT = 1;
 const NEARBY_WORDS_MARGIN_TOP = 1;
 const NEARBY_WORDS_MARGIN_BOTTOM = 2;
-
-// Minimum number of visible letters required to show nearby words
-// If fewer letters are visible, shows "Zoom out to see nearby words" instead
-const MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS = 100;
 
 const Game = () => {
     const dispatch = useAppDispatch();

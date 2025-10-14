@@ -3,14 +3,11 @@ import { NearbyWord } from "@/redux/features/apis/mapApi";
 import { setNearbyExpanded } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { motion, AnimatePresence } from "framer-motion";
-import { CELL_SIZE } from "@/settings";
+import { CELL_SIZE, MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS } from "@/settings";
 
 type NearbyWordsProps = {
     wordsNearby: NearbyWord[];
 };
-
-// Minimum visible letters threshold (should match Game.tsx constant)
-const MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS = 200;
 
 const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
     const dispatch = useAppDispatch();
@@ -39,8 +36,7 @@ const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
         <div
             className={` pl-[70px] h-full flex-col flex 
                         justify-center  text-black w-full 
-                         ${isTooZoomedIn ? "" : "cursor-pointer"}
-                     `}
+                         ${isTooZoomedIn ? "":"cursor-pointer"}`}
             onClick={isTooZoomedIn ? undefined : toggleExpand}
         >
             {isTooZoomedIn ? (
@@ -70,8 +66,8 @@ const NearbyWords = ({ wordsNearby }: NearbyWordsProps) => {
                         className={`transition-all duration-300 ease-in-out 
                            ${
                                nearbyWordsExpanded
-                                   ? "flex flex-wrap gap-2 p-2 overflow-y-auto max-h-[160px]"
-                                   : "flex gap-2 p-1 overflow-hidden whitespace-nowrap "
+                                   ? "flex overflow-y-auto flex-wrap gap-2 p-2 max-h-[160px]"
+                                   : "flex overflow-hidden gap-2 p-1 whitespace-nowrap"
                            }`}
                     >
                         {/* <AnimatePresence mode="popLayout"> */}
