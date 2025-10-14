@@ -25,6 +25,7 @@ export const useInputHandlers = (
     updateCursorPosition?: UpdateCursorPositionFn,
     stopAutoPan?: StopAutoPanFn
 ) => {
+    const { wordSelectMode } = useAppSelector((state) => state.main);
     const { user } = useAppSelector((state) => state.user);
     const [markWordFound] = useMarkWordFoundMutation();
 
@@ -32,24 +33,30 @@ export const useInputHandlers = (
     const lastTouchMoveTime = useRef(0);
     const touchMoveRafId = useRef<number | null>(null);
 
-    const handleMouseDown = (event: React.MouseEvent): void => {
-        if (event.button !== 0) return;
-        event.preventDefault();
-        startSelection(event.clientX, event.clientY);
-    };
+    const handleMouseDown = useCallback(
+        (event: React.MouseEvent): void => {
+            if (event.button !== 0) return;
+            event.preventDefault();
+            startSelection(event.clientX, event.clientY);
+        },
+        [startSelection]
+    );
 
-    const handleMouseMove = (event: React.MouseEvent): void => {
-        event.preventDefault();
-        const clientX = event.clientX;
-        const clientY = event.clientY;
+    const handleMouseMove = useCallback(
+        (event: React.MouseEvent): void => {
+            event.preventDefault();
+            const clientX = event.clientX;
+            const clientY = event.clientY;
 
-        updateSelection(clientX, clientY);
+            updateSelection(clientX, clientY);
 
-        // Update cursor position for auto-panning
-        if (updateCursorPosition) {
-            updateCursorPosition(clientX, clientY);
-        }
-    };
+            // Update cursor position for auto-panning
+            if (updateCursorPosition) {
+                updateCursorPosition(clientX, clientY);
+            }
+        },
+        [updateSelection, updateCursorPosition]
+    );
 
     const handleMouseUp = useCallback((): void => {
         // Stop auto-panning when mouse is released
@@ -130,8 +137,14 @@ export const useInputHandlers = (
 
     const handleTouchStart = useCallback(
         (event: React.TouchEvent): void => {
+            if (!wordSelectMode) {
+                console.log("Touch start ignored - word select mode is off");
+                return;
+            }
             const touch = event.touches[0];
             if (!touch) return;
+
+            console.log("Touch start - word select mode is ON");
 
             // Cancel any pending touch move RAF
             if (touchMoveRafId.current) {
@@ -141,11 +154,12 @@ export const useInputHandlers = (
 
             startSelection(touch.clientX, touch.clientY);
         },
-        [startSelection]
+        [wordSelectMode, startSelection]
     );
 
     const handleTouchMove = useCallback(
         (event: React.TouchEvent): void => {
+            if (!wordSelectMode) return;
             const touch = event.touches[0];
             if (!touch) return;
 
@@ -174,10 +188,12 @@ export const useInputHandlers = (
                 });
             }
         },
-        [updateSelection, updateCursorPosition]
+        [wordSelectMode, updateSelection, updateCursorPosition]
     );
 
     const handleTouchEnd = useCallback((): void => {
+        if (!wordSelectMode) return;
+
         // Cancel any pending touch move RAF
         if (touchMoveRafId.current) {
             cancelAnimationFrame(touchMoveRafId.current);
@@ -188,7 +204,7 @@ export const useInputHandlers = (
         lastTouchMoveTime.current = 0;
 
         handleMouseUp(); // Reuse the same logic (includes stopAutoPan)
-    }, [handleMouseUp]);
+    }, [wordSelectMode, handleMouseUp]);
 
     return {
         handleMouseDown,

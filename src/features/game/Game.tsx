@@ -117,7 +117,12 @@ const Game = () => {
 
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
+            if (!ref.state) {
+                console.error("ref.state is undefined");
+                return;
+            }
             const { positionX, positionY, scale } = ref.state;
+            console.log("positionX", positionX);
 
             const viewportWidth = window.innerWidth;
             const viewportHeight = window.innerHeight;
@@ -417,41 +422,51 @@ const Game = () => {
         (x: number, y: number) => {
             if (!transformRef.current) return;
 
-            console.log("Navigating to chunk:", x, y);
+            console.log("Navigating to chunk at cell coordinates:", { x, y });
 
-            // Convert chunk coordinates to pixel coordinates
+            // Backend returns cell coordinates (e.g., x=0, y=20, x=40...)
+            // These are the top-left cell coordinates of the chunk
+            // Convert cell coordinates to pixel coordinates
             const targetX = x * CELL_SIZE;
             const targetY = y * CELL_SIZE;
 
-            console.log("Target pixel position:", targetX, targetY);
+            console.log("Target pixel coordinates:", { targetX, targetY });
 
             // Calculate the center offset
             const viewportWidth = window.innerWidth;
             const viewportHeight = window.innerHeight;
 
-            // Set scale to a comfortable viewing level
-            const scale = 1.5;
+            // Set scale to be more zoomed out for better word visibility
+            const scale = 0.9;
 
             // Calculate position to center the chunk
             const positionX = -targetX * scale + viewportWidth / 2;
             const positionY = -targetY * scale + viewportHeight / 2;
 
-            console.log("Setting transform to:", positionX, positionY, scale);
+            console.log("Setting transform to:", {
+                positionX,
+                positionY,
+                scale,
+            });
 
             transformRef.current.setTransform(positionX, positionY, scale, 500);
 
-            // Immediately trigger chunk fetching with the new position
-            // This will fetch chunks for the destination before animation completes
-            const newState = {
-                state: {
-                    positionX,
-                    positionY,
-                    scale,
-                },
-            } as ReactZoomPanPinchRef;
+            // Manually trigger chunk fetching after animation completes
+            // We create a mock ref object with the expected state after transform
+            setTimeout(() => {
+                console.log("Manually triggering chunk fetch after navigation");
 
-            console.log("Triggering chunk fetch for navigation");
-            handleViewChange(newState);
+                // Create a ref-like object with the new state
+                const mockRef = {
+                    state: {
+                        positionX,
+                        positionY,
+                        scale,
+                    },
+                } as ReactZoomPanPinchRef;
+
+                handleViewChange(mockRef);
+            }, 600); // Slightly longer than animation duration
         },
         [handleViewChange]
     );
