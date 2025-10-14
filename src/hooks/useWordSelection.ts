@@ -3,7 +3,7 @@ import { ViewPort } from "@/redux/features/slices/mainSlice";
 import { useAppSelector } from "@/redux/hooks";
 import { CELL_SIZE, CHUNK_SIZE } from "@/settings";
 import { Chunk } from "@/types";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { audioManager } from "@/utils/audioManager";
 
 interface Position {
@@ -24,6 +24,9 @@ interface SelectionBarProps {
     isVisible: boolean;
 }
 
+// Minimum time between audio plays (in milliseconds)
+const AUDIO_THROTTLE_MS = 50;
+
 export const useWordSelection = (chunks: Chunk[]) => {
     const [isSelecting, setIsSelecting] = useState<boolean>(false);
     const [startCell, setStartCell] = useState<Position | null>(null);
@@ -32,6 +35,23 @@ export const useWordSelection = (chunks: Chunk[]) => {
         null
     );
     const { viewport } = useAppSelector((state) => state.main);
+
+    // Ref to track last audio play time for throttling
+    const lastAudioPlayTimeRef = useRef<number>(0);
+
+    /**
+     * Play click sound with throttling to prevent rapid audio playback
+     * during auto-panning or fast selection changes
+     */
+    const playThrottledClickSound = (): void => {
+        const now = Date.now();
+        const timeSinceLastPlay = now - lastAudioPlayTimeRef.current;
+
+        if (timeSinceLastPlay >= AUDIO_THROTTLE_MS) {
+            audioManager.playClickSound();
+            lastAudioPlayTimeRef.current = now;
+        }
+    };
 
     const getChunkIdFromCoordinates = (x: number, y: number): string => {
         const chunkX = Math.floor(x / CHUNK_SIZE) * CHUNK_SIZE;
@@ -132,14 +152,16 @@ export const useWordSelection = (chunks: Chunk[]) => {
         setSelectedCells([]);
         setCurrentPosition(null);
         setIsSelecting(false);
+        // Reset audio throttle timer for clean state on next selection
+        lastAudioPlayTimeRef.current = 0;
     };
 
     const startSelection = (clientX: number, clientY: number): boolean => {
         const cellData = getCellDataAtPoint(clientX, clientY);
         if (!cellData) return false;
 
-        // Play click sound when starting selection
-        audioManager.playClickSound();
+        // Play click sound when starting selection (with throttling)
+        playThrottledClickSound();
 
         setIsSelecting(true);
         setStartCell({ x: cellData.x, y: cellData.y });
@@ -257,8 +279,9 @@ export const useWordSelection = (chunks: Chunk[]) => {
         });
 
         // Play sound if the selection changed (cells added OR removed)
+        // Using throttled playback to prevent rapid audio during auto-panning
         if (newSelectedCells.length !== selectedCells.length) {
-            audioManager.playClickSound();
+            playThrottledClickSound();
         }
 
         setSelectedCells(newSelectedCells);
