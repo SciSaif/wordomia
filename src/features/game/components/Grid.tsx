@@ -39,6 +39,8 @@ const Grid: React.FC<GridProps> = ({
     // Ref for the grid container to add passive event listeners
     const gridContainerRef = useRef<HTMLDivElement>(null);
 
+    const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
+
     const {
         isSelecting,
         selectedCells,
@@ -47,9 +49,17 @@ const Grid: React.FC<GridProps> = ({
         resetSelection,
         getSelectedLetters,
         getSelectionBarProps,
-    } = useWordSelection(chunks);
+    } = useWordSelection(chunks, () => {
+        const positionX = instance?.transformState?.positionX || 0;
+        const positionY = instance?.transformState?.positionY || 0;
+        const scale = instance?.transformState?.scale || 1;
 
-    const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
+        return {
+            x: positionX / scale,
+            y: positionY / scale,
+            scale,
+        };
+    });
 
     // Auto-pan hook for edge panning during word selection
     const { updateCursorPosition, stopAutoPan } = useAutoPan({

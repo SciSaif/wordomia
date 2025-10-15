@@ -1,6 +1,5 @@
 // hooks/useWordSelection.ts
 import { ViewPort } from "@/redux/features/slices/mainSlice";
-import { useAppSelector } from "@/redux/hooks";
 import { CELL_SIZE, CHUNK_SIZE } from "@/settings";
 import { Chunk } from "@/types";
 import { useState, useRef } from "react";
@@ -27,14 +26,16 @@ interface SelectionBarProps {
 // Minimum time between audio plays (in milliseconds)
 const AUDIO_THROTTLE_MS = 50;
 
-export const useWordSelection = (chunks: Chunk[]) => {
+export const useWordSelection = (
+    chunks: Chunk[],
+    getTransformState: () => ViewPort
+) => {
     const [isSelecting, setIsSelecting] = useState<boolean>(false);
     const [startCell, setStartCell] = useState<Position | null>(null);
     const [selectedCells, setSelectedCells] = useState<CellData[]>([]);
     const [currentPosition, setCurrentPosition] = useState<Position | null>(
         null
     );
-    const { viewport } = useAppSelector((state) => state.main);
 
     // Ref to track last audio play time for throttling
     const lastAudioPlayTimeRef = useRef<number>(0);
@@ -108,6 +109,9 @@ export const useWordSelection = (chunks: Chunk[]) => {
         clientX: number,
         clientY: number
     ): CellData | null => {
+        // Get real-time transform state instead of stale Redux state
+        const viewport = getTransformState();
+
         // Convert client coordinates to grid coordinates
         const gridX = clientX / viewport.scale - viewport.x;
         const gridY = clientY / viewport.scale - viewport.y;
@@ -173,6 +177,9 @@ export const useWordSelection = (chunks: Chunk[]) => {
         setSelectedCells([
             { x: cellData.x, y: cellData.y, chunkId: cellData.chunkId },
         ]);
+
+        // Get real-time viewport for position calculation
+        const viewport = getTransformState();
 
         setCurrentPosition({
             x: clientX / viewport.scale - viewport.x,
@@ -254,6 +261,9 @@ export const useWordSelection = (chunks: Chunk[]) => {
 
         const cellData = getCellDataAtPoint(clientX, clientY);
         if (!cellData) return false;
+
+        // Get real-time viewport
+        const viewport = getTransformState();
 
         // Get the raw mouse position in grid coordinates
         const rawMousePos = {
