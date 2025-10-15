@@ -158,7 +158,7 @@ const Game = () => {
             });
 
             // Determine which chunks are in view (including any buffer you wish)
-            const bufferChunks = 1; // Adjustable
+            const bufferChunks = 0; // Adjustable
             const chunk_x_min =
                 Math.floor(x_grid_left / CHUNK_SIZE) - bufferChunks;
             const chunk_x_max =
