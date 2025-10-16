@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState, useCallback } from "react";
 import { CELL_SIZE, HANDLE_CURSOR_OFFSET } from "../../../settings";
 import { Chunk } from "../../../types";
 import { ChunkRenderer } from "./ChunkRenderer";
@@ -11,6 +11,7 @@ import {
 } from "@/hooks/useKeyboardControls";
 import { useAppSelector } from "@/redux/hooks";
 import { useAutoPan } from "@/hooks/useAutoPan";
+import { FoundWordPopup } from "./FoundWordPopup";
 
 interface GridProps {
     chunks: Chunk[];
@@ -39,7 +40,108 @@ const Grid: React.FC<GridProps> = ({
     // Ref for the grid container to add passive event listeners
     const gridContainerRef = useRef<HTMLDivElement>(null);
 
+    // Popup state for found words
+    const [hoveredWord, setHoveredWord] = useState<{
+        word: string;
+        user: {
+            _id: string;
+            email: string;
+            username: string;
+            avatar: string;
+        };
+    } | null>(null);
+    const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+    const [showPopup, setShowPopup] = useState(false);
+
+    // Touch device detection
+    const isTouchDevice = useRef(false);
+    useEffect(() => {
+        isTouchDevice.current =
+            typeof window !== "undefined" &&
+            ("ontouchstart" in window ||
+                navigator.maxTouchPoints > 0 ||
+                /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                    navigator.userAgent
+                ));
+    }, []);
+
+    // Click outside handler for touch devices
+    useEffect(() => {
+        if (!isTouchDevice.current || !showPopup) return;
+
+        const handleClickOutside = (e: Event) => {
+            const target = e.target as HTMLElement;
+            // Check if the click is outside the found word bar
+            if (!target.closest(".found-word-bar")) {
+                setShowPopup(false);
+                setHoveredWord(null);
+            }
+        };
+
+        // Use a slight delay to avoid immediately closing when opened
+        const timeoutId = setTimeout(() => {
+            document.addEventListener("click", handleClickOutside, true);
+            document.addEventListener("touchend", handleClickOutside, true);
+        }, 100);
+
+        return () => {
+            clearTimeout(timeoutId);
+            document.removeEventListener("click", handleClickOutside, true);
+            document.removeEventListener("touchend", handleClickOutside, true);
+        };
+    }, [showPopup]);
+
     const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
+
+    // Convert viewport coordinates to board coordinates considering transform
+    const viewportToBoard = useCallback(
+        (viewportX: number, viewportY: number) => {
+            if (!instance?.transformState) {
+                return { x: viewportX, y: viewportY };
+            }
+            const { positionX, positionY, scale } = instance.transformState;
+            return {
+                x: (viewportX - positionX) / scale,
+                y: (viewportY - positionY) / scale,
+            };
+        },
+        [instance]
+    );
+
+    // Handlers for word hover
+    const handleWordHover = useCallback(
+        (
+            word: string,
+            user: {
+                _id: string;
+                email: string;
+                username: string;
+                avatar: string;
+            },
+            mouseX: number,
+            mouseY: number,
+            visible: boolean
+        ) => {
+            if (visible) {
+                const boardCoords = viewportToBoard(mouseX, mouseY);
+                setHoveredWord({ word, user });
+                setMousePosition(boardCoords);
+                setShowPopup(true);
+            } else {
+                setShowPopup(false);
+                setHoveredWord(null);
+            }
+        },
+        [viewportToBoard]
+    );
+
+    const handlePopupMouseMove = useCallback(
+        (mouseX: number, mouseY: number) => {
+            const boardCoords = viewportToBoard(mouseX, mouseY);
+            setMousePosition(boardCoords);
+        },
+        [viewportToBoard]
+    );
 
     const {
         isSelecting,
@@ -216,8 +318,21 @@ const Grid: React.FC<GridProps> = ({
                     selectedCells={selectedCells}
                     showAnswers={showAnswers}
                     showGrid={showGrid}
+                    onWordHover={handleWordHover}
+                    onMouseMove={handlePopupMouseMove}
                 />
             ))}
+
+            {/* Popup for found word information */}
+            {hoveredWord && (
+                <FoundWordPopup
+                    user={hoveredWord.user}
+                    word={hoveredWord.word}
+                    mouseX={mousePosition.x}
+                    mouseY={mousePosition.y}
+                    visible={showPopup}
+                />
+            )}
         </div>
     );
 };

@@ -8,6 +8,19 @@ interface ChunkRendererProps {
     selectedCells: { x: number; y: number; chunkId: string }[];
     showAnswers?: boolean;
     showGrid?: boolean;
+    onWordHover?: (
+        word: string,
+        user: {
+            _id: string;
+            email: string;
+            username: string;
+            avatar: string;
+        },
+        mouseX: number,
+        mouseY: number,
+        visible: boolean
+    ) => void;
+    onMouseMove?: (mouseX: number, mouseY: number) => void;
 }
 
 // Custom comparison function for memo to optimize re-renders
@@ -52,6 +65,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
     selectedCells,
     showAnswers = false,
     showGrid = true,
+    onWordHover,
+    onMouseMove,
 }) => {
     // Track newly found words for animation
     const [newlyFoundWords, setNewlyFoundWords] = useState<Set<string>>(
@@ -63,6 +78,23 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
     const chunkHeight = CELL_SIZE * CHUNK_SIZE;
     const chunkTop = chunk.y * CELL_SIZE;
     const chunkLeft = chunk.x * CELL_SIZE;
+
+    const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+    // Better touch device detection
+    const isTouchDevice = useRef(false);
+    useEffect(() => {
+        const checkTouchDevice = () => {
+            isTouchDevice.current =
+                typeof window !== "undefined" &&
+                ("ontouchstart" in window ||
+                    navigator.maxTouchPoints > 0 ||
+                    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
+                        navigator.userAgent
+                    ));
+        };
+        checkTouchDevice();
+    }, []);
 
     // Detect newly found words
     useEffect(() => {
@@ -103,6 +135,90 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             previousFoundWordsRef.current = currentFoundWords;
         }
     }, [chunk.nearby_words]);
+
+    // Cleanup timeout on unmount
+    useEffect(() => {
+        return () => {
+            if (hoverTimeoutRef.current) {
+                clearTimeout(hoverTimeoutRef.current);
+            }
+        };
+    }, []);
+
+    const handleWordMouseEnter = (
+        e: React.MouseEvent,
+        wordText: string,
+        user: {
+            _id: string;
+            email: string;
+            username: string;
+            avatar: string;
+        }
+    ) => {
+        if (isTouchDevice.current || !onWordHover) return;
+
+        // Clear any existing timeout
+        if (hoverTimeoutRef.current) {
+            clearTimeout(hoverTimeoutRef.current);
+        }
+
+        // Set a delay before showing the popup
+        hoverTimeoutRef.current = setTimeout(() => {
+            onWordHover(wordText, user, e.clientX, e.clientY, true);
+        }, 300); // 300ms delay
+    };
+
+    const handleWordMouseMove = (e: React.MouseEvent) => {
+        if (isTouchDevice.current || !onMouseMove) return;
+        onMouseMove(e.clientX, e.clientY);
+    };
+
+    const handleWordMouseLeave = () => {
+        if (isTouchDevice.current || !onWordHover) return;
+
+        // Clear the timeout if mouse leaves before popup shows
+        if (hoverTimeoutRef.current) {
+            clearTimeout(hoverTimeoutRef.current);
+        }
+
+        onWordHover(
+            "",
+            { _id: "", email: "", username: "", avatar: "" },
+            0,
+            0,
+            false
+        );
+    };
+
+    const handleWordClick = (
+        e: React.MouseEvent | React.TouchEvent,
+        wordText: string,
+        user: {
+            _id: string;
+            email: string;
+            username: string;
+            avatar: string;
+        }
+    ) => {
+        // Only handle clicks on touch devices
+        if (!isTouchDevice.current || !onWordHover) return;
+
+        e.stopPropagation();
+
+        // Get position from touch or mouse event
+        let x: number, y: number;
+        if ("touches" in e && e.touches.length > 0) {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+        } else if ("clientX" in e) {
+            x = e.clientX;
+            y = e.clientY;
+        } else {
+            return;
+        }
+
+        onWordHover(wordText, user, x, y, true);
+    };
 
     const renderFoundWords = () => {
         // If showAnswers is true, show all words; otherwise show only found words
@@ -208,10 +324,15 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             const wordKey = `${wordText}-${startX}-${startY}-${direction}`;
             const isNewlyFound = word.foundBy && newlyFoundWords.has(wordKey);
 
+            // Only show popup for actually found words (not admin preview words)
+            const shouldShowPopup = word.foundBy && !showAnswers;
+
             return (
                 <div
                     key={`found-word-${index}`}
-                    className={`absolute z-10`}
+                    className={`absolute z-10 ${
+                        shouldShowPopup ? "found-word-bar cursor-pointer" : ""
+                    }`}
                     style={{
                         top,
                         left,
@@ -223,14 +344,34 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                     title={
                         showAnswers && !word.foundBy
                             ? `Answer: ${wordText} (Not found yet)`
-                            : `Found by: ${
-                                  word.foundBy?.username || "Unknown user"
-                              }`
+                            : undefined
+                    }
+                    onMouseEnter={
+                        shouldShowPopup && word.foundBy
+                            ? (e) =>
+                                  handleWordMouseEnter(
+                                      e,
+                                      wordText,
+                                      word.foundBy!
+                                  )
+                            : undefined
+                    }
+                    onMouseMove={
+                        shouldShowPopup ? handleWordMouseMove : undefined
+                    }
+                    onMouseLeave={
+                        shouldShowPopup ? handleWordMouseLeave : undefined
+                    }
+                    onClick={
+                        shouldShowPopup && word.foundBy
+                            ? (e) => handleWordClick(e, wordText, word.foundBy!)
+                            : undefined
                     }
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""}`}
+                            isNewlyFound ? "word-found-animation" : ""
+                        }`}
                         style={{
                             transformOrigin: "center center",
                         }}
@@ -291,7 +432,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
                         className={`flex absolute justify-center items-center text-xl font-game font-medium capitalize ${
-                            showGrid ? "border" : ""} cell`}
+                            showGrid ? "border" : ""
+                        } cell pointer-events-none`}
                         style={{
                             top: cell.y * CELL_SIZE,
                             left: cell.x * CELL_SIZE,
