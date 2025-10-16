@@ -290,7 +290,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 return (
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
-                        className={`flex absolute justify-center items-center text-lg font-semibold capitalize ${
+                        className={`flex absolute justify-center items-center text-xl font-game font-medium capitalize ${
                             showGrid ? "border" : ""} cell`}
                         style={{
                             top: cell.y * CELL_SIZE,
@@ -303,10 +303,10 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                         data-chunk-id={chunk.id}
                     >
                         <div
-                            className={`select-none ${
+                            className={`select-none font-game ${
                                 isSelected
                                     ? "z-50 font-bold warp-effect"
-                                    : "transition-all"
+                                    : "transition-all text-slate-600 dark:text-slate-100"
                             }`}
                             style={{
                                 color: isSelected ? letterColor : "",
