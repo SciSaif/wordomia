@@ -8,6 +8,7 @@ import {
     CHUNK_SIZE,
     MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS,
 } from "../../settings";
+import { BACKGROUND_IMAGES } from "../../config/backgroundImages";
 import { Chunk, Cell } from "../../types";
 import { useCallback, useEffect, useRef, useState } from "react";
 // Removed generateGrid and getChunk imports
@@ -30,6 +31,7 @@ import AuthDialog from "../../components/AuthDialog";
 import { audioManager } from "../../utils/audioManager";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import BackgroundImages from "./components/BackgroundImages";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -495,6 +497,7 @@ const Game = () => {
                 {() => (
                     <>
                         <TransformComponent>
+                            <BackgroundImages images={BACKGROUND_IMAGES} />
                             <Grid
                                 chunks={chunks}
                                 onViewChange={handleViewChange}

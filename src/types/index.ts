@@ -16,3 +16,12 @@ export type Chunk = {
     nearby_words: NearbyWord[];
 };
 export type Direction = "across" | "down" | "diag1" | "diag2"; // diag1: \ , diag2: /
+
+export type BackgroundImage = {
+    url: string;
+    x: number; // X position in cell coordinates
+    y: number; // Y position in cell coordinates
+    width?: number; // Width in pixels (default: 800)
+    height?: number; // Height in pixels (default: 600)
+    opacity?: number; // Base opacity (default: 0.15)
+};

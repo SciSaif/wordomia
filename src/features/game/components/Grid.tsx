@@ -108,33 +108,6 @@ const Grid: React.FC<GridProps> = ({
         [instance]
     );
 
-    // Handlers for word hover
-    const handleWordHover = useCallback(
-        (
-            word: string,
-            user: {
-                _id: string;
-                email: string;
-                username: string;
-                avatar: string;
-            },
-            mouseX: number,
-            mouseY: number,
-            visible: boolean
-        ) => {
-            if (visible) {
-                const boardCoords = viewportToBoard(mouseX, mouseY);
-                setHoveredWord({ word, user });
-                setMousePosition(boardCoords);
-                setShowPopup(true);
-            } else {
-                setShowPopup(false);
-                setHoveredWord(null);
-            }
-        },
-        [viewportToBoard]
-    );
-
     const handlePopupMouseMove = useCallback(
         (mouseX: number, mouseY: number) => {
             const boardCoords = viewportToBoard(mouseX, mouseY);
@@ -162,6 +135,48 @@ const Grid: React.FC<GridProps> = ({
             scale,
         };
     });
+
+    // Handlers for word hover
+    const handleWordHover = useCallback(
+        (
+            word: string,
+            user: {
+                _id: string;
+                email: string;
+                username: string;
+                avatar: string;
+            },
+            mouseX: number,
+            mouseY: number,
+            visible: boolean
+        ) => {
+            // Don't show popup if word select mode is on or we're currently selecting
+            if (wordSelectMode || isSelecting) {
+                setShowPopup(false);
+                setHoveredWord(null);
+                return;
+            }
+
+            if (visible) {
+                const boardCoords = viewportToBoard(mouseX, mouseY);
+                setHoveredWord({ word, user });
+                setMousePosition(boardCoords);
+                setShowPopup(true);
+            } else {
+                setShowPopup(false);
+                setHoveredWord(null);
+            }
+        },
+        [viewportToBoard, wordSelectMode, isSelecting]
+    );
+
+    // Hide popup when word select mode is on or when selecting
+    useEffect(() => {
+        if (wordSelectMode || isSelecting) {
+            setShowPopup(false);
+            setHoveredWord(null);
+        }
+    }, [wordSelectMode, isSelecting]);
 
     // Auto-pan hook for edge panning during word selection
     const { updateCursorPosition, stopAutoPan } = useAutoPan({
