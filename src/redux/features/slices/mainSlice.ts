@@ -24,6 +24,15 @@ interface initialStateProps {
     showGrid: boolean;
 }
 
+// Load showGrid from localStorage, default to false
+const loadShowGridFromStorage = (): boolean => {
+    const saved = localStorage.getItem("showGrid");
+    if (saved === null) {
+        return false; // Default value
+    }
+    return saved === "true";
+};
+
 const initialState: initialStateProps = {
     coordinates: {
         x: 0,
@@ -41,7 +50,7 @@ const initialState: initialStateProps = {
     },
     wordsNearby: [],
     nearbyWordsExpanded: false,
-    showGrid: true,
+    showGrid: loadShowGridFromStorage(),
 };
 
 export const mainSlice = createSlice({
@@ -72,6 +81,7 @@ export const mainSlice = createSlice({
         },
         setShowGrid: (state, action: PayloadAction<boolean>) => {
             state.showGrid = action.payload;
+            localStorage.setItem("showGrid", action.payload.toString());
         },
         resetState: () => initialState,
     },

@@ -13,6 +13,7 @@ class AudioManager {
     private isMuted = false; // Mute state
 
     private constructor() {
+        this.loadMutePreference();
         this.initializeAudio();
     }
 
@@ -196,8 +197,11 @@ class AudioManager {
     // Load mute preference from localStorage
     public loadMutePreference(): void {
         const saved = localStorage.getItem("audioMuted");
-        if (saved === "true") {
-            this.isMuted = true;
+        if (saved === null) {
+            // Default: sound is ON (not muted)
+            this.isMuted = false;
+        } else {
+            this.isMuted = saved === "true";
         }
     }
 }
