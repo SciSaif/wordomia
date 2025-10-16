@@ -189,7 +189,7 @@ export const useWordSelection = (
         return true;
     };
 
-    // Snap-to-line utility function
+    // Snap-to-line utility function - always snaps to the nearest valid direction
     const snapToLine = (startPos: Position, endPos: Position): Position => {
         const deltaX = endPos.x - startPos.x;
         const deltaY = endPos.y - startPos.y;
@@ -198,58 +198,32 @@ export const useWordSelection = (
         // If distance is too small, don't snap
         if (distance < 2) return endPos;
 
-        // Calculate angle in degrees
+        // Calculate angle in degrees (0° is right, 90° is down, counterclockwise)
         const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
         const normalizedAngle = ((angle % 360) + 360) % 360;
 
-        // Define snap zones for different directions
-        const snapThreshold = 15; // degrees
+        // Define all valid directions (in degrees)
+        const validDirections = [0, 45, 90, 135, 180, 225, 270, 315];
 
-        let snappedAngle = angle;
+        // Find the nearest valid direction
+        let nearestDirection = validDirections[0];
+        let smallestDifference = Infinity;
 
-        // Check for horizontal lines (0° and 180°)
-        if (
-            normalizedAngle <= snapThreshold ||
-            normalizedAngle >= 360 - snapThreshold ||
-            (normalizedAngle >= 180 - snapThreshold &&
-                normalizedAngle <= 180 + snapThreshold)
-        ) {
-            snappedAngle = deltaX >= 0 ? 0 : 180;
-        }
-        // Check for vertical lines (90° and 270°)
-        else if (
-            (normalizedAngle >= 90 - snapThreshold &&
-                normalizedAngle <= 90 + snapThreshold) ||
-            (normalizedAngle >= 270 - snapThreshold &&
-                normalizedAngle <= 270 + snapThreshold)
-        ) {
-            snappedAngle = deltaY >= 0 ? 90 : 270;
-        }
-        // Check for diagonal lines (45°, 135°, 225°, 315°)
-        else if (
-            normalizedAngle >= 45 - snapThreshold &&
-            normalizedAngle <= 45 + snapThreshold
-        ) {
-            snappedAngle = 45;
-        } else if (
-            normalizedAngle >= 135 - snapThreshold &&
-            normalizedAngle <= 135 + snapThreshold
-        ) {
-            snappedAngle = 135;
-        } else if (
-            normalizedAngle >= 225 - snapThreshold &&
-            normalizedAngle <= 225 + snapThreshold
-        ) {
-            snappedAngle = 225;
-        } else if (
-            normalizedAngle >= 315 - snapThreshold &&
-            normalizedAngle <= 315 + snapThreshold
-        ) {
-            snappedAngle = 315;
+        for (const direction of validDirections) {
+            // Calculate the difference, accounting for circular nature (360° = 0°)
+            let diff = Math.abs(normalizedAngle - direction);
+            if (diff > 180) {
+                diff = 360 - diff;
+            }
+
+            if (diff < smallestDifference) {
+                smallestDifference = diff;
+                nearestDirection = direction;
+            }
         }
 
-        // Calculate snapped end position
-        const snappedRadians = snappedAngle * (Math.PI / 180);
+        // Calculate snapped end position using the nearest valid direction
+        const snappedRadians = nearestDirection * (Math.PI / 180);
         const snappedEndX = startPos.x + Math.cos(snappedRadians) * distance;
         const snappedEndY = startPos.y + Math.sin(snappedRadians) * distance;
 
