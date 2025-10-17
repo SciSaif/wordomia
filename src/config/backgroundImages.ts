@@ -16,7 +16,7 @@ export const BACKGROUND_IMAGE_URLS = [
 
 // Configuration for background image generation
 const CONFIG = {
-    spacing: 25, // Distance between images in cell coordinates (must be >= width/40 to prevent overlap)
+    spacing: 18, // Distance between images in cell coordinates (must be >= width/40 to prevent overlap)
     gridSize: 20, // Number of images in each direction from center
     width: 800, // Image width in pixels (800px / 40px per cell = 20 cells)
     height: 600, // Image height in pixels (600px / 40px per cell = 15 cells)

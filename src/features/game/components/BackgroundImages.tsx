@@ -57,9 +57,9 @@ const BackgroundImageItem: React.FC<{ image: BackgroundImage }> = ({
                 style={{
                     backgroundImage: `url(${image.url})`,
                     maskImage:
-                        "linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%)",
+                        "linear-gradient(to right, transparent 0%, black 25%, black 75%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)",
                     WebkitMaskImage:
-                        "linear-gradient(to right, transparent 0%, black 20%, black 80%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 20%, black 80%, transparent 100%)",
+                        "linear-gradient(to right, transparent 0%, black 25%, black 75%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)",
                     maskComposite: "intersect",
                     WebkitMaskComposite: "source-in",
                 }}
