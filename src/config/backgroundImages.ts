@@ -2,16 +2,16 @@ import { BackgroundImage } from "../types";
 
 // Array of background image URLs to scatter across the map
 export const BACKGROUND_IMAGE_URLS = [
-    "https://img.freepik.com/free-photo/landscape-with-lake-sunset_395237-259.jpg?semt=ais_hybrid&w=740&q=80",
-    "https://img.freepik.com/free-photo/landscape-with-lake-sunset_395237-259.jpg?semt=ais_hybrid&w=740&q=80",
+    "https://images.hdqwalls.com/wallpapers/nature-night-space.jpg",
+    "https://www.captureatrip.com/_next/image?url=https%3A%2F%2Fd1zvcmhypeawxj.cloudfront.net%2Flocation%2FSpiti%20valley%2Fblogs%2Fnight-spiti-valley-4fb613b2ff-l2szle-webp-864842890f-1752060066187.webp&w=3840&q=50",
     "https://png.pngtree.com/thumb_back/fh260/background/20230411/pngtree-nature-forest-sun-ecology-image_2256183.jpg",
     "https://static.vecteezy.com/system/resources/thumbnails/053/003/435/small_2x/glowing-red-succulent-plant-in-dark-nature-photo.jpg",
     "https://cdn.pixabay.com/photo/2018/01/14/23/12/nature-3082832_1280.jpg",
-    "https://d150u0abw3r906.cloudfront.net/wp-content/uploads/2022/04/image27-1.png",
-    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNAHF8cNnDl53kJVFR929xfxNQqk0jhoumyA&s",
-    "https://thumbs.dreamstime.com/b/landscape-sky-full-moon-seascape-to-night-serenity-nature-beautiful-view-sea-many-stars-attractive-dark-cloud-141554532.jpg",
-    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT0vu_WWxUxRpt096KbJhBmeICtnAVnhvSong&s",
-    "https://rukminim2.flixcart.com/image/480/480/jltrl3k0/poster/z/c/n/large-nature-in-night-wallpaper-ieie003-original-imaeg64fppg8frch.jpeg?q=90",
+    "https://i.natgeofe.com/n/cddbeec0-8cd7-4d70-876a-fa51ce714867/night-vision-2.jpg",
+    "https://www.hdwallpapers.in/download/minimal_night_pink_aurora_long_exposure_4k_hd_nature-3840x2160.jpg",
+    "https://finlandnaturally.com/wp-content/uploads/2019/12/jasontiilikainentrees.jpg",
+    "https://c.ndtvimg.com/2025-01/74acfi4g_night-safari_625x300_08_January_25.jpg?im=FeatureCrop,algorithm=dnn,width=1200,height=738",
+    "https://xx.bstatic.com/xdata/images/xphoto/max2000/554746707.jpg?k=381e7f89f835a637fc85e52d551ed23ddcfd4aea24745c6ca456ca654cd6b58d&o=",
 ];
 
 // Configuration for background image generation
@@ -20,7 +20,7 @@ const CONFIG = {
     gridSize: 20, // Number of images in each direction from center
     width: 800, // Image width in pixels (800px / 40px per cell = 20 cells)
     height: 600, // Image height in pixels (600px / 40px per cell = 15 cells)
-    opacity: 0.25, // Fixed opacity for all images
+    opacity: 0.45, // Fixed opacity for all images
 };
 
 /**
