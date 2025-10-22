@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState, memo } from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk, Cell } from "../../../types";
+import { cn } from "@/lib/utils";
 
 interface ChunkRendererProps {
     chunk: Chunk;
@@ -296,7 +297,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                         (wordLength * CELL_SIZE) / 2
                     }px ) rotate(${angle}deg)`;
                     break;
-                case "diag1": // top-left to bottom-right
+                case "diag1": // SE (down-right)
                     angle = 45;
                     barWidth =
                         wordLength * Math.sqrt(2) * CELL_SIZE -
@@ -307,7 +308,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                     transformOrigin = "0 0";
                     transform = `rotate(${angle}deg)`;
                     break;
-                case "diag2": // top-right to bottom-left
+                case "diag2": // SW (down-left)
                     angle = 135;
                     barWidth =
                         wordLength * Math.sqrt(2) * CELL_SIZE -
@@ -315,6 +316,28 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                         5;
                     top = startCellCenterY;
                     left = startCellCenterX + CELL_SIZE / 2;
+                    transformOrigin = "0 0";
+                    transform = `rotate(${angle}deg)`;
+                    break;
+                case "diag3": // NE (up-right)
+                    angle = -45;
+                    barWidth =
+                        wordLength * Math.sqrt(2) * CELL_SIZE -
+                        CELL_SIZE / 2 -
+                        5;
+                    top = startCellCenterY;
+                    left = startCellCenterX - CELL_SIZE / 2;
+                    transformOrigin = "0 0";
+                    transform = `rotate(${angle}deg)`;
+                    break;
+                case "diag4": // NW (up-left)
+                    angle = -135;
+                    barWidth =
+                        wordLength * Math.sqrt(2) * CELL_SIZE -
+                        CELL_SIZE / 2 -
+                        5;
+                    top = startCellCenterY + CELL_SIZE / 2;
+                    left = startCellCenterX - 2;
                     transformOrigin = "0 0";
                     transform = `rotate(${angle}deg)`;
                     break;
@@ -331,7 +354,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 <div
                     key={`found-word-${index}`}
                     className={`absolute z-10 ${
-                        shouldShowPopup ? "found-word-bar cursor-pointer" : ""
+                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""
                     }`}
                     style={{
                         top,
@@ -431,9 +454,10 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 return (
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
-                        className={`flex absolute justify-center items-center text-xl font-game font-medium capitalize ${
-                            showGrid ? "border" : ""
-                        } cell pointer-events-none`}
+                        className={cn(
+                            "flex absolute justify-center items-center text-xl font-game font-medium capitalize pointer-events-none cell",
+                            showGrid && "border"
+                        )}
                         style={{
                             top: cell.y * CELL_SIZE,
                             left: cell.x * CELL_SIZE,

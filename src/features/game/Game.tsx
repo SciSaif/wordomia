@@ -212,8 +212,10 @@ const Game = () => {
         const directionMap: Record<string, { dx: number; dy: number }> = {
             across: { dx: 1, dy: 0 },
             down: { dx: 0, dy: 1 },
-            diag1: { dx: 1, dy: 1 },
-            diag2: { dx: -1, dy: +1 },
+            diag1: { dx: 1, dy: 1 }, // SE
+            diag2: { dx: -1, dy: 1 }, // SW
+            diag3: { dx: 1, dy: -1 }, // NE
+            diag4: { dx: -1, dy: -1 }, // NW
         };
 
         const vector = directionMap[word.direction];

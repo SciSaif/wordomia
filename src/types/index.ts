@@ -15,7 +15,13 @@ export type Chunk = {
     cells: Cell[];
     nearby_words: NearbyWord[];
 };
-export type Direction = "across" | "down" | "diag1" | "diag2"; // diag1: \ , diag2: /
+export type Direction =
+    | "across"
+    | "down"
+    | "diag1"
+    | "diag2"
+    | "diag3"
+    | "diag4"; // diag1: SE, diag2: SW, diag3: NE, diag4: NW
 
 export type BackgroundImage = {
     url: string;

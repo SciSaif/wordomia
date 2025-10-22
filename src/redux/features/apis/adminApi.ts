@@ -28,6 +28,14 @@ export type CreateMapRequest = {
     category?: string;
     no_help?: boolean;
     words_to_place?: number;
+    direction_percentages?: {
+        across?: number;
+        down?: number;
+        diag1?: number;
+        diag2?: number;
+        diag3?: number;
+        diag4?: number;
+    };
 };
 
 export const adminApi = apiSlice.injectEndpoints({
