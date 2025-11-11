@@ -27,7 +27,7 @@ export type BackgroundImage = {
     url: string;
     x: number; // X position in cell coordinates
     y: number; // Y position in cell coordinates
-    width?: number; // Width in pixels (default: 800)
-    height?: number; // Height in pixels (default: 600)
+    maxWidth?: number; // Maximum width in pixels (default: 800)
+    maxHeight?: number; // Maximum height in pixels (default: 600)
     opacity?: number; // Base opacity (default: 0.15)
 };

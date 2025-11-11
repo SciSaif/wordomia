@@ -12,14 +12,17 @@ export const BACKGROUND_IMAGE_URLS = [
     "https://finlandnaturally.com/wp-content/uploads/2019/12/jasontiilikainentrees.jpg",
     "https://c.ndtvimg.com/2025-01/74acfi4g_night-safari_625x300_08_January_25.jpg?im=FeatureCrop,algorithm=dnn,width=1200,height=738",
     "https://xx.bstatic.com/xdata/images/xphoto/max2000/554746707.jpg?k=381e7f89f835a637fc85e52d551ed23ddcfd4aea24745c6ca456ca654cd6b58d&o=",
+    "https://cdn.pixabay.com/photo/2022/10/07/09/06/bridge-7504605_1280.jpg",
+    "https://images2.alphacoders.com/128/1289176.jpg",
 ];
 
 // Configuration for background image generation
 const CONFIG = {
-    spacing: 18, // Distance between images in cell coordinates (reduced for less vertical gap)
+    horizontalSpacing: 25, // Horizontal distance between images in cell coordinates (30 cells * 40px = 1200px)
+    verticalSpacing: 15, // Vertical distance between images in cell coordinates (30 cells * 40px = 1200px)
     gridSize: 20, // Number of images in each direction from center
-    width: 800, // Image width in pixels (800px / 40px per cell = 20 cells)
-    height: 500, // Image height in pixels (600px / 40px per cell = 15 cells)
+    maxWidth: 1200, // Maximum image width in pixels (1200px / 40px per cell = 30 cells)
+    maxHeight: 1000, // Maximum image height in pixels (1000px / 40px per cell = 25 cells)
     opacity: 0.45, // Fixed opacity for all images
 };
 
@@ -44,10 +47,10 @@ export const generateScatteredImages = (): BackgroundImage[] => {
 
             images.push({
                 url: imageUrl,
-                x: i * CONFIG.spacing,
-                y: j * CONFIG.spacing,
-                width: CONFIG.width,
-                height: CONFIG.height,
+                x: i * CONFIG.horizontalSpacing,
+                y: j * CONFIG.verticalSpacing,
+                maxWidth: CONFIG.maxWidth,
+                maxHeight: CONFIG.maxHeight,
                 opacity: CONFIG.opacity,
             });
         }

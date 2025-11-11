@@ -31,8 +31,8 @@ const BackgroundImageItem: React.FC<{ image: BackgroundImage }> = ({
         };
     }, [image.url]);
 
-    const width = image.width || 800;
-    const height = image.height || 600;
+    const maxWidth = image.maxWidth || 800;
+    const maxHeight = image.maxHeight || 600;
     const opacity = image.opacity || 0.15;
 
     // Convert cell coordinates to pixel coordinates
@@ -45,17 +45,21 @@ const BackgroundImageItem: React.FC<{ image: BackgroundImage }> = ({
             style={{
                 left,
                 top,
-                width,
-                height,
                 opacity: isLoaded ? opacity : 0,
                 transition: "opacity 2s ease-in-out",
                 zIndex: 0,
+                // border: "2px solid red",
             }}
         >
-            <div
-                className="w-full h-full bg-center bg-cover"
+            <img
+                src={image.url}
+                alt=""
                 style={{
-                    backgroundImage: `url(${image.url})`,
+                    maxWidth,
+                    maxHeight,
+                    width: "auto",
+                    height: "auto",
+                    display: "block",
                     maskImage:
                         "linear-gradient(to right, transparent 0%, black 25%, black 75%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 25%, black 75%, transparent 100%)",
                     WebkitMaskImage:
