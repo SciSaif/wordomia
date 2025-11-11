@@ -176,6 +176,8 @@ const Sidebar = ({
         }
     };
 
+    console.log(user);
+
     return (
         <Sheet
             onOpenChange={(open) => {

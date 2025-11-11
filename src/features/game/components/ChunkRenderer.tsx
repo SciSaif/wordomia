@@ -336,8 +336,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                         wordLength * Math.sqrt(2) * CELL_SIZE -
                         CELL_SIZE / 2 -
                         5;
-                    top = startCellCenterY + CELL_SIZE / 2;
-                    left = startCellCenterX - 2;
+                    top = startCellCenterY + CELL_SIZE / 2 - 1;
+                    left = startCellCenterX - 2 + 1;
                     transformOrigin = "0 0";
                     transform = `rotate(${angle}deg)`;
                     break;
@@ -354,13 +354,12 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 <div
                     key={`found-word-${index}`}
                     className={`absolute z-10 ${
-                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""
-                    }`}
+                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""}`}
                     style={{
                         top,
                         left,
                         width: barWidth,
-                        height: CELL_SIZE * 0.75,
+                        height: CELL_SIZE * 0.7,
                         transformOrigin,
                         transform,
                     }}
@@ -393,8 +392,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""
-                        }`}
+                            isNewlyFound ? "word-found-animation" : ""}`}
                         style={{
                             transformOrigin: "center center",
                         }}
