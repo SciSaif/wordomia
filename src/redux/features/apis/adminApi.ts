@@ -15,6 +15,8 @@ export type AdminMap = {
     size: number;
     no_help: boolean;
     category?: string;
+    is_draft: boolean;
+    is_main: boolean;
     createdAt: string;
     updatedAt: string;
     stats: MapStats;
@@ -38,6 +40,29 @@ export type CreateMapRequest = {
     };
 };
 
+export type UpdateMapRequest = {
+    map_id: string;
+    map_name?: string;
+    map_description?: string;
+    category?: string;
+    no_help?: boolean;
+    is_draft?: boolean;
+    is_main?: boolean;
+};
+
+export type PublishedMap = {
+    map_id: string;
+    map_name?: string;
+    map_description?: string;
+    category?: string;
+    size: number;
+    is_main: boolean;
+    stats: {
+        totalWords: number;
+        foundWords: number;
+    };
+};
+
 export const adminApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getAllMaps: build.query<{ maps: AdminMap[] }, void>({
@@ -47,10 +72,24 @@ export const adminApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["AdminMaps"],
         }),
+        getPublishedMaps: build.query<{ maps: PublishedMap[] }, void>({
+            query: () => ({
+                url: "map/published",
+                method: "GET",
+            }),
+        }),
         createMap: build.mutation<{ message: string }, CreateMapRequest>({
             query: (data) => ({
                 url: "admin/maps",
                 method: "POST",
+                body: data,
+            }),
+            invalidatesTags: ["AdminMaps"],
+        }),
+        updateMap: build.mutation<{ message: string }, UpdateMapRequest>({
+            query: (data) => ({
+                url: "admin/maps",
+                method: "PUT",
                 body: data,
             }),
             invalidatesTags: ["AdminMaps"],
@@ -69,6 +108,8 @@ export const adminApi = apiSlice.injectEndpoints({
 
 export const {
     useGetAllMapsQuery,
+    useGetPublishedMapsQuery,
     useCreateMapMutation,
+    useUpdateMapMutation,
     useDeleteMapMutation,
 } = adminApi;

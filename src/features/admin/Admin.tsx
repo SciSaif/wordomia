@@ -3,6 +3,7 @@ import {
     useGetAllMapsQuery,
     useCreateMapMutation,
     useDeleteMapMutation,
+    useUpdateMapMutation,
     AdminMap,
 } from "../../redux/features/apis/adminApi";
 import { Button } from "../../components/ui/button";
@@ -25,15 +26,20 @@ import {
     Calendar,
     ExternalLink,
     Eye,
+    Edit,
+    FileText,
 } from "lucide-react";
+import { Switch } from "../../components/ui/switch";
 
 const Admin: React.FC = () => {
     const { data, isLoading, error } = useGetAllMapsQuery();
     const [createMap] = useCreateMapMutation();
     const [deleteMap] = useDeleteMapMutation();
+    const [updateMap] = useUpdateMapMutation();
     const { toast } = useToast();
 
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [newMap, setNewMap] = useState({
         map_id: "",
         size: 200,
@@ -51,6 +57,15 @@ const Admin: React.FC = () => {
             diag4: 12.5,
         },
     });
+    const [editMap, setEditMap] = useState<{
+        map_id: string;
+        map_name?: string;
+        map_description?: string;
+        category?: string;
+        no_help?: boolean;
+        is_draft?: boolean;
+        is_main?: boolean;
+    } | null>(null);
 
     const handleCreateMap = async () => {
         try {
@@ -105,6 +120,57 @@ const Admin: React.FC = () => {
                     variant: "destructive",
                 });
             }
+        }
+    };
+
+    const handleEditMapClick = (map: AdminMap) => {
+        setEditMap({
+            map_id: map.map_id,
+            map_name: map.map_name,
+            map_description: map.map_description,
+            category: map.category,
+            no_help: map.no_help,
+            is_draft: map.is_draft,
+            is_main: map.is_main,
+        });
+        setIsEditDialogOpen(true);
+    };
+
+    const handleUpdateMap = async () => {
+        if (!editMap) return;
+        try {
+            await updateMap(editMap).unwrap();
+            toast({
+                title: "Success",
+                description: "Map updated successfully!",
+            });
+            setIsEditDialogOpen(false);
+            setEditMap(null);
+        } catch (error: any) {
+            toast({
+                title: "Error",
+                description: error?.data?.error || "Failed to update map",
+                variant: "destructive",
+            });
+        }
+    };
+
+    const handleToggleDraft = async (mapId: string, currentDraft: boolean) => {
+        try {
+            await updateMap({
+                map_id: mapId,
+                is_draft: !currentDraft,
+            }).unwrap();
+            toast({
+                title: "Success",
+                description: `Map ${!currentDraft ? "moved to draft" : "published"} successfully!`,
+            });
+        } catch (error: any) {
+            toast({
+                title: "Error",
+                description: error?.data?.error || "Failed to update map",
+                variant: "destructive",
+            });
         }
     };
 
@@ -568,6 +634,160 @@ const Admin: React.FC = () => {
                     </Dialog>
                 </div>
 
+                {/* Edit Map Dialog */}
+                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                    <DialogContent className="max-w-2xl text-white bg-slate-800 border-slate-700">
+                        <DialogHeader>
+                            <DialogTitle className="text-white">
+                                Edit Map
+                            </DialogTitle>
+                        </DialogHeader>
+                        {editMap && (
+                            <div className="space-y-4">
+                                <div>
+                                    <Label htmlFor="edit_map_name" className="text-slate-300">
+                                        Map Name
+                                    </Label>
+                                    <Input
+                                        id="edit_map_name"
+                                        value={editMap.map_name || ""}
+                                        onChange={(e) =>
+                                            setEditMap({
+                                                ...editMap,
+                                                map_name: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="e.g., Beginner Level"
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="edit_map_description" className="text-slate-300">
+                                        Description
+                                    </Label>
+                                    <Input
+                                        id="edit_map_description"
+                                        value={editMap.map_description || ""}
+                                        onChange={(e) =>
+                                            setEditMap({
+                                                ...editMap,
+                                                map_description: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="A fun word search for beginners"
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="edit_category" className="text-slate-300">
+                                        Category
+                                    </Label>
+                                    <Input
+                                        id="edit_category"
+                                        value={editMap.category || ""}
+                                        onChange={(e) =>
+                                            setEditMap({
+                                                ...editMap,
+                                                category: e.target.value,
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                        placeholder="e.g., Animals, Food, etc."
+                                    />
+                                </div>
+                                <div className="flex items-center justify-between p-4 rounded-lg bg-slate-700/50">
+                                    <div className="space-y-0.5">
+                                        <Label htmlFor="edit_no_help" className="text-slate-300">
+                                            No Help Mode
+                                        </Label>
+                                        <p className="text-xs text-slate-400">
+                                            Disable help features for this map
+                                        </p>
+                                    </div>
+                                    <Switch
+                                        id="edit_no_help"
+                                        checked={editMap.no_help || false}
+                                        onCheckedChange={(checked) =>
+                                            setEditMap({
+                                                ...editMap,
+                                                no_help: checked,
+                                            })
+                                        }
+                                    />
+                                </div>
+                                <div className="flex items-center justify-between p-4 rounded-lg bg-slate-700/50">
+                                    <div className="space-y-0.5">
+                                        <Label htmlFor="edit_is_draft" className="text-slate-300">
+                                            Draft Status
+                                        </Label>
+                                        <p className="text-xs text-slate-400">
+                                            Published maps are visible to all users
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm text-slate-400">
+                                            {editMap.is_draft ? "Draft" : "Published"}
+                                        </span>
+                                        <Switch
+                                            id="edit_is_draft"
+                                            checked={!editMap.is_draft}
+                                            onCheckedChange={(checked) =>
+                                                setEditMap({
+                                                    ...editMap,
+                                                    is_draft: !checked,
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex items-center justify-between p-4 rounded-lg bg-purple-900/30 border border-purple-500/50">
+                                    <div className="space-y-0.5">
+                                        <Label htmlFor="edit_is_main" className="text-slate-300 font-semibold">
+                                            Main Map
+                                        </Label>
+                                        <p className="text-xs text-slate-400 tracking-tight">
+                                            Only one map can be the main map. It appears on the home page.
+                                        </p>
+                                    </div>
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-sm text-slate-400">
+                                            {editMap.is_main ? "Main" : "Regular"}
+                                        </span>
+                                        <Switch
+                                            id="edit_is_main"
+                                            checked={editMap.is_main || false}
+                                            onCheckedChange={(checked) =>
+                                                setEditMap({
+                                                    ...editMap,
+                                                    is_main: checked,
+                                                })
+                                            }
+                                        />
+                                    </div>
+                                </div>
+                                <div className="flex justify-end pt-4 space-x-2">
+                                    <Button
+                                        variant="outline"
+                                        onClick={() => {
+                                            setIsEditDialogOpen(false);
+                                            setEditMap(null);
+                                        }}
+                                        className="border-slate-600 text-slate-300 hover:bg-slate-700"
+                                    >
+                                        Cancel
+                                    </Button>
+                                    <Button
+                                        onClick={handleUpdateMap}
+                                        className="tracking-tight text-white bg-purple-600 hover:bg-purple-700"
+                                    >
+                                        Update Map
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
+                    </DialogContent>
+                </Dialog>
+
                 {/* Maps Grid */}
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {maps.map((map: AdminMap) => (
@@ -581,9 +801,26 @@ const Admin: React.FC = () => {
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex items-center space-x-2">
                                     <div>
-                                        <h3 className="mb-1 text-xl font-semibold text-white">
-                                            {map.map_name || map.map_id}
-                                        </h3>
+                                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                            <h3 className="text-xl font-semibold text-white">
+                                                {map.map_name || map.map_id}
+                                            </h3>
+                                            {map.is_main && (
+                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-purple-700 bg-purple-200 rounded">
+                                                    Main Map
+                                                </span>
+                                            )}
+                                            {map.is_draft && (
+                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-amber-700 bg-amber-200 rounded">
+                                                    Draft
+                                                </span>
+                                            )}
+                                            {!map.is_draft && (
+                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-green-700 bg-green-200 rounded">
+                                                    Published
+                                                </span>
+                                            )}
+                                        </div>
                                         <p className="text-sm text-slate-400">
                                             {map.map_id}
                                         </p>
@@ -591,6 +828,18 @@ const Admin: React.FC = () => {
                                     <ExternalLink className="w-4 h-4 text-slate-500" />
                                 </div>
                                 <div className="flex space-x-1">
+                                    <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            handleEditMapClick(map);
+                                        }}
+                                        className="text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                                        title="Edit map"
+                                    >
+                                        <Edit className="w-4 h-4" />
+                                    </Button>
                                     <Button
                                         variant="ghost"
                                         size="sm"
