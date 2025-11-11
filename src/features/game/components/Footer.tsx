@@ -131,7 +131,7 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
                                                 </div>
                                                 <div className="flex gap-2 items-center tracking-tight">
                                                     <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                        +/-
+                                                        E/Q
                                                     </span>
                                                     <span className="text-white/80 dark:text-black/70">
                                                         Zoom in/out

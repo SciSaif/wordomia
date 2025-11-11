@@ -25,8 +25,8 @@ interface UseKeyboardControlsReturn {
  *
  * Controls:
  * - WASD or Arrow Keys: Move around the grid
- * - Plus (+) or Equals (=): Zoom in
- * - Minus (-): Zoom out
+ * - E: Zoom in
+ * - Q: Zoom out
  * - R: Reset view to center
  *
  * @param options - Configuration object with transform functions and instance
@@ -172,9 +172,8 @@ export const useKeyboardControls = ({
                 "ArrowDown",
                 "ArrowLeft",
                 "ArrowRight",
-                "+",
-                "=",
-                "-",
+                "e",
+                "q",
                 "r",
             ];
             if (controlledKeys.includes(event.key.toLowerCase())) {
@@ -201,11 +200,10 @@ export const useKeyboardControls = ({
                     break;
 
                 // Zoom controls
-                case "+":
-                case "=": // Plus key without shift
+                case "e":
                     handleZoom("in");
                     break;
-                case "-":
+                case "q":
                     handleZoom("out");
                     break;
 

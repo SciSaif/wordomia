@@ -404,7 +404,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
 
     return (
         <div
-            className={`absolute ${showGrid ? "border border-accent/75" : ""}`}
+            className={`absolute ${showGrid ? "border border-white/10" : ""}`}
             style={{
                 top: chunkTop,
                 left: chunkLeft,
@@ -454,7 +454,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
                         className={cn(
                             "flex absolute justify-center items-center text-xl font-game font-medium capitalize pointer-events-none cell",
-                            showGrid && "border"
+                            showGrid && "border border-white/5"
                         )}
                         style={{
                             top: cell.y * CELL_SIZE,
