@@ -35,6 +35,9 @@ export const useAudioInitialization = () => {
         document.addEventListener("click", enableAudioOnFirstInteraction);
         document.addEventListener("touchstart", enableAudioOnFirstInteraction);
 
+        // Initialize visibility detection for automatic pause/resume on tab/app switch
+        backgroundMusicManager.initializeVisibilityDetection();
+
         // Cleanup function to remove listeners if component unmounts
         return () => {
             document.removeEventListener(
@@ -45,6 +48,7 @@ export const useAudioInitialization = () => {
                 "touchstart",
                 enableAudioOnFirstInteraction
             );
+            backgroundMusicManager.cleanup();
         };
     }, []);
 };

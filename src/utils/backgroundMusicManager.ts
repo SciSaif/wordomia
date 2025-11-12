@@ -4,12 +4,14 @@ class BackgroundMusicManager {
     private isEnabled = true;
     private isInitialized = false;
     private currentTrackIndex = -1;
+    private wasPlayingBeforeHidden = false;
 
     // List of background music URLs
     // You can add local files (place them in the public/music folder) or external URLs
     private readonly musicTracks = [
         "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/Sonder(chosic.com).mp3",
         "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/Wildflowers-chosic.com_.mp3",
+        "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/Magical-Moments-chosic.com_.mp3",
     ];
 
     private constructor() {
@@ -249,6 +251,63 @@ class BackgroundMusicManager {
         if (this.isEnabled && this.isInitialized && !this.isPlaying()) {
             this.start();
         }
+    }
+
+    /**
+     * Handle visibility change (tab switch, app switch)
+     * Pauses music when tab/app is hidden, resumes when visible again
+     */
+    private handleVisibilityChange = (): void => {
+        if (document.hidden) {
+            // Tab/app is now hidden - pause music if it's playing
+            if (this.isPlaying()) {
+                this.wasPlayingBeforeHidden = true;
+                this.pause();
+            }
+        } else {
+            // Tab/app is now visible - resume music if it was playing before
+            if (this.wasPlayingBeforeHidden && this.isEnabled) {
+                this.resume();
+                this.wasPlayingBeforeHidden = false;
+            }
+        }
+    };
+
+    /**
+     * Initialize visibility change detection
+     * Call this once to set up automatic pause/resume on tab/app switch
+     */
+    public initializeVisibilityDetection(): void {
+        // Handle visibility change (works for tab switching and app switching on mobile)
+        document.addEventListener(
+            "visibilitychange",
+            this.handleVisibilityChange
+        );
+
+        // Additional events for better mobile support
+        window.addEventListener("blur", () => {
+            if (this.isPlaying()) {
+                this.wasPlayingBeforeHidden = true;
+                this.pause();
+            }
+        });
+
+        window.addEventListener("focus", () => {
+            if (this.wasPlayingBeforeHidden && this.isEnabled) {
+                this.resume();
+                this.wasPlayingBeforeHidden = false;
+            }
+        });
+    }
+
+    /**
+     * Clean up event listeners (call when needed for cleanup)
+     */
+    public cleanup(): void {
+        document.removeEventListener(
+            "visibilitychange",
+            this.handleVisibilityChange
+        );
     }
 }
 
