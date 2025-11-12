@@ -5,10 +5,14 @@ import HomeFooter from "./components/HomeFooter";
 import { useAppSelector } from "../../redux/hooks";
 import { Shield, MapPin, Target, TrendingUp } from "lucide-react";
 import { useGetPublishedMapsQuery } from "../../redux/features/apis/adminApi";
+import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 
 const Home = () => {
     const { user } = useAppSelector((state) => state.user);
     const { data, isLoading } = useGetPublishedMapsQuery();
+
+    // Enable audio on first user interaction to handle browser autoplay restrictions
+    useAudioInitialization();
 
     const publishedMaps = data?.maps || [];
     const mainMap = publishedMaps.find((map) => map.is_main);

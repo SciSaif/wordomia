@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
     useGetAllMapsQuery,
     useCreateMapMutation,
@@ -30,6 +30,7 @@ import {
     FileText,
 } from "lucide-react";
 import { Switch } from "../../components/ui/switch";
+import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 
 const Admin: React.FC = () => {
     const { data, isLoading, error } = useGetAllMapsQuery();
@@ -37,6 +38,9 @@ const Admin: React.FC = () => {
     const [deleteMap] = useDeleteMapMutation();
     const [updateMap] = useUpdateMapMutation();
     const { toast } = useToast();
+
+    // Enable audio on first user interaction to handle browser autoplay restrictions
+    useAudioInitialization();
 
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -163,7 +167,9 @@ const Admin: React.FC = () => {
             }).unwrap();
             toast({
                 title: "Success",
-                description: `Map ${!currentDraft ? "moved to draft" : "published"} successfully!`,
+                description: `Map ${
+                    !currentDraft ? "moved to draft" : "published"
+                } successfully!`,
             });
         } catch (error: any) {
             toast({
@@ -635,7 +641,10 @@ const Admin: React.FC = () => {
                 </div>
 
                 {/* Edit Map Dialog */}
-                <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+                <Dialog
+                    open={isEditDialogOpen}
+                    onOpenChange={setIsEditDialogOpen}
+                >
                     <DialogContent className="max-w-2xl text-white bg-slate-800 border-slate-700">
                         <DialogHeader>
                             <DialogTitle className="text-white">
@@ -645,7 +654,10 @@ const Admin: React.FC = () => {
                         {editMap && (
                             <div className="space-y-4">
                                 <div>
-                                    <Label htmlFor="edit_map_name" className="text-slate-300">
+                                    <Label
+                                        htmlFor="edit_map_name"
+                                        className="text-slate-300"
+                                    >
                                         Map Name
                                     </Label>
                                     <Input
@@ -662,7 +674,10 @@ const Admin: React.FC = () => {
                                     />
                                 </div>
                                 <div>
-                                    <Label htmlFor="edit_map_description" className="text-slate-300">
+                                    <Label
+                                        htmlFor="edit_map_description"
+                                        className="text-slate-300"
+                                    >
                                         Description
                                     </Label>
                                     <Input
@@ -679,7 +694,10 @@ const Admin: React.FC = () => {
                                     />
                                 </div>
                                 <div>
-                                    <Label htmlFor="edit_category" className="text-slate-300">
+                                    <Label
+                                        htmlFor="edit_category"
+                                        className="text-slate-300"
+                                    >
                                         Category
                                     </Label>
                                     <Input
@@ -695,9 +713,12 @@ const Admin: React.FC = () => {
                                         placeholder="e.g., Animals, Food, etc."
                                     />
                                 </div>
-                                <div className="flex items-center justify-between p-4 rounded-lg bg-slate-700/50">
+                                <div className="flex justify-between items-center p-4 rounded-lg bg-slate-700/50">
                                     <div className="space-y-0.5">
-                                        <Label htmlFor="edit_no_help" className="text-slate-300">
+                                        <Label
+                                            htmlFor="edit_no_help"
+                                            className="text-slate-300"
+                                        >
                                             No Help Mode
                                         </Label>
                                         <p className="text-xs text-slate-400">
@@ -715,18 +736,24 @@ const Admin: React.FC = () => {
                                         }
                                     />
                                 </div>
-                                <div className="flex items-center justify-between p-4 rounded-lg bg-slate-700/50">
+                                <div className="flex justify-between items-center p-4 rounded-lg bg-slate-700/50">
                                     <div className="space-y-0.5">
-                                        <Label htmlFor="edit_is_draft" className="text-slate-300">
+                                        <Label
+                                            htmlFor="edit_is_draft"
+                                            className="text-slate-300"
+                                        >
                                             Draft Status
                                         </Label>
                                         <p className="text-xs text-slate-400">
-                                            Published maps are visible to all users
+                                            Published maps are visible to all
+                                            users
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex gap-2 items-center">
                                         <span className="text-sm text-slate-400">
-                                            {editMap.is_draft ? "Draft" : "Published"}
+                                            {editMap.is_draft
+                                                ? "Draft"
+                                                : "Published"}
                                         </span>
                                         <Switch
                                             id="edit_is_draft"
@@ -740,18 +767,24 @@ const Admin: React.FC = () => {
                                         />
                                     </div>
                                 </div>
-                                <div className="flex items-center justify-between p-4 rounded-lg bg-purple-900/30 border border-purple-500/50">
+                                <div className="flex justify-between items-center p-4 rounded-lg border bg-purple-900/30 border-purple-500/50">
                                     <div className="space-y-0.5">
-                                        <Label htmlFor="edit_is_main" className="text-slate-300 font-semibold">
+                                        <Label
+                                            htmlFor="edit_is_main"
+                                            className="font-semibold text-slate-300"
+                                        >
                                             Main Map
                                         </Label>
-                                        <p className="text-xs text-slate-400 tracking-tight">
-                                            Only one map can be the main map. It appears on the home page.
+                                        <p className="text-xs tracking-tight text-slate-400">
+                                            Only one map can be the main map. It
+                                            appears on the home page.
                                         </p>
                                     </div>
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex gap-2 items-center">
                                         <span className="text-sm text-slate-400">
-                                            {editMap.is_main ? "Main" : "Regular"}
+                                            {editMap.is_main
+                                                ? "Main"
+                                                : "Regular"}
                                         </span>
                                         <Switch
                                             id="edit_is_main"
@@ -801,7 +834,7 @@ const Admin: React.FC = () => {
                             <div className="flex justify-between items-start mb-4">
                                 <div className="flex items-center space-x-2">
                                     <div>
-                                        <div className="flex items-center gap-2 mb-1 flex-wrap">
+                                        <div className="flex flex-wrap gap-2 items-center mb-1">
                                             <h3 className="text-xl font-semibold text-white">
                                                 {map.map_name || map.map_id}
                                             </h3>

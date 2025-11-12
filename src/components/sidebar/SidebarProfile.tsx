@@ -1,0 +1,76 @@
+import React from "react";
+import { Button } from "../ui/button";
+import { LogOut } from "lucide-react";
+import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
+import { SheetDescription, SheetTitle } from "../ui/sheet";
+import AuthButton from "../AuthButton";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { logout } from "@/redux/features/slices/userSlice";
+
+const SidebarProfile = () => {
+    const dispatch = useAppDispatch();
+    const { user } = useAppSelector((state) => state.user);
+
+    const handleLogout = () => {
+        dispatch(logout());
+        localStorage.removeItem("user");
+    };
+
+    return (
+        <>
+            {/* Hidden accessibility elements */}
+            <SheetTitle hidden>Settings</SheetTitle>
+            <SheetDescription hidden>
+                This is the settings page
+            </SheetDescription>
+
+            {/* Profile Section - Bottom of Sidebar */}
+            <div className="flex-shrink-0 p-4 border-t bg-muted/10">
+                {user ? (
+                    // Logged In - Show Profile
+                    <div className="flex gap-3 items-center p-3 rounded-xl transition-all bg-muted/30 hover:bg-muted/40">
+                        <Avatar className="w-11 h-11 ring-2 ring-primary/20">
+                            <AvatarImage src={user.avatar} />
+                            <AvatarFallback className="text-sm font-semibold">
+                                {user.username[0]?.toUpperCase()}
+                            </AvatarFallback>
+                        </Avatar>
+                        <div className="flex flex-col flex-1 min-w-0">
+                            <p className="text-sm font-semibold tracking-tight truncate">
+                                {user.username}
+                            </p>
+                            <p className="text-xs truncate tracking-tight text-muted-foreground">
+                                {user.email}
+                            </p>
+                        </div>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="w-9 h-9 transition-all hover:bg-destructive/10 hover:text-destructive shrink-0"
+                            onClick={handleLogout}
+                            title="Logout"
+                        >
+                            <LogOut size={16} />
+                        </Button>
+                    </div>
+                ) : (
+                    // Logged Out - Show Auth Button
+                    <div className="flex flex-col gap-3">
+                        <div className="text-center space-y-2 mb-2">
+                            <p className="text-sm font-medium tracking-tight">
+                                Sign in to save your progress
+                            </p>
+                            <p className="text-xs text-muted-foreground tracking-tight">
+                                Track your found words and compete on leaderboards
+                            </p>
+                        </div>
+                        <AuthButton />
+                    </div>
+                )}
+            </div>
+        </>
+    );
+};
+
+export default SidebarProfile;
+

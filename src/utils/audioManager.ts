@@ -14,6 +14,7 @@ class AudioManager {
 
     private constructor() {
         this.loadMutePreference();
+        this.loadVolumePreference();
         this.initializeAudio();
     }
 
@@ -202,6 +203,18 @@ class AudioManager {
             this.isMuted = false;
         } else {
             this.isMuted = saved === "true";
+        }
+    }
+
+    // Load volume preference from localStorage
+    public loadVolumePreference(): void {
+        const saved = localStorage.getItem("soundEffectsVolume");
+        if (saved !== null) {
+            const volume = parseFloat(saved);
+            // Convert from 0-100 to 0-5 scale for audioManager
+            const normalizedVolume = (volume / 100) * 5;
+            this.clickGainValue = normalizedVolume;
+            this.bubblePopGainValue = normalizedVolume;
         }
     }
 }

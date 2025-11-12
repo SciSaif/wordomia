@@ -1,7 +1,7 @@
 import { AlignJustifyIcon } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 import { Link } from "react-router-dom";
-import Sidebar from "@/components/Sidebar";
+import Sidebar from "@/components/sidebar/Sidebar";
 
 const Header = ({ mapId }: { mapId?: string }) => {
     return (

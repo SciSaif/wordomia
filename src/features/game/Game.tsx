@@ -29,6 +29,7 @@ import WordSelectModeBorders from "./components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
 import AuthDialog from "../../components/AuthDialog";
 import { audioManager } from "../../utils/audioManager";
+import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import BackgroundImages from "./components/BackgroundImages";
@@ -86,34 +87,7 @@ const Game = () => {
     const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
 
     // Enable audio on first user interaction to handle browser autoplay restrictions
-    useEffect(() => {
-        const enableAudioOnFirstInteraction = () => {
-            audioManager.enableAudio();
-            // Remove the listeners after first interaction
-            document.removeEventListener(
-                "click",
-                enableAudioOnFirstInteraction
-            );
-            document.removeEventListener(
-                "touchstart",
-                enableAudioOnFirstInteraction
-            );
-        };
-
-        document.addEventListener("click", enableAudioOnFirstInteraction);
-        document.addEventListener("touchstart", enableAudioOnFirstInteraction);
-
-        return () => {
-            document.removeEventListener(
-                "click",
-                enableAudioOnFirstInteraction
-            );
-            document.removeEventListener(
-                "touchstart",
-                enableAudioOnFirstInteraction
-            );
-        };
-    }, []);
+    useAudioInitialization();
 
     // Removed useEffect for generateGrid
 

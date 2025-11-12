@@ -413,7 +413,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             }}
         >
             {showGrid && (
-                <div className="absolute left-0 z-10 text-[10px] py-0 bg-white/75 dark:bg-black/75 text-black/50 dark:text-white/50 -top-[1px]">
+                <div className="absolute left-0 z-10 text-[10px] py-0 bg-white/75 dark:bg-black/10 text-black/50 dark:text-white/50 -top-[1px]">
                     {chunk.id}
                 </div>
             )}
