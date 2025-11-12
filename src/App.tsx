@@ -87,22 +87,23 @@ const App: React.FC = () => {
 
     return (
         <Router>
-            <div onContextMenu={handleContextMenu}>
-                <div onContextMenu={handleContextMenu}>
-                    <Routes>
-                        <Route path="/game/:map_id" element={<GameRoute />} />
-                        <Route
-                            path="/"
-                            element={
-                                <>
-                                    <HomeHeader />
-                                    <Home />
-                                </>
-                            }
-                        />
-                        <Route path="/admin" element={<AdminRoute />} />
-                    </Routes>
-                </div>
+            <div
+                onContextMenu={handleContextMenu}
+                className="w-full min-h-screen"
+            >
+                <Routes>
+                    <Route path="/game/:map_id" element={<GameRoute />} />
+                    <Route
+                        path="/"
+                        element={
+                            <div className="relative w-full min-h-screen">
+                                <HomeHeader />
+                                <Home />
+                            </div>
+                        }
+                    />
+                    <Route path="/admin" element={<AdminRoute />} />
+                </Routes>
             </div>
         </Router>
     );

@@ -19,24 +19,24 @@ const Home = () => {
     const otherMaps = publishedMaps.filter((map) => !map.is_main);
 
     return (
-        <div className="min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
-            <BackgroundLines className="flex z-10 flex-col justify-center items-center px-4 pt-20 pb-10 w-full">
-                <h1 className="mb-3 text-4xl font-bold text-center text-white">
+        <div className="relative w-full min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
+            <BackgroundLines className="flex flex-col mb-20 justify-center items-center px-4 pt-[320px] sm:pt-[340px] pb-24 w-full min-h-screen">
+                <h1 className="mb-3 text-3xl font-bold text-center text-white sm:text-4xl">
                     Wordomia
                 </h1>
-                <p className="mb-8 max-w-2xl text-lg text-center text-slate-300">
+                <p className="px-2 mb-8 max-w-2xl text-base text-center sm:text-lg text-slate-300">
                     A Massive Multiplayer Word Search Game With A HUGE Map!
                 </p>
-                <div className="flex z-10 justify-center mb-8 space-x-4">
+                <div className="flex flex-wrap gap-3 justify-center mb-8 sm:gap-4">
                     {mainMap && (
-                        <Button asChild size="lg">
+                        <Button asChild size="lg" className="w-full sm:w-auto">
                             <Link to={`/game/${mainMap.map_id}`}>
                                 Play {mainMap.map_name || "Main Map"}
                             </Link>
                         </Button>
                     )}
                     {!mainMap && publishedMaps.length > 0 && (
-                        <Button asChild size="lg">
+                        <Button asChild size="lg" className="w-full sm:w-auto">
                             <Link to={`/game/${publishedMaps[0].map_id}`}>
                                 Play Now
                             </Link>
@@ -47,7 +47,7 @@ const Home = () => {
                             asChild
                             variant="outline"
                             size="lg"
-                            className="tracking-tight text-white border-white/20 hover:bg-white/10"
+                            className="w-full tracking-tight text-white sm:w-auto border-white/20 hover:bg-white/10"
                         >
                             <Link to="/admin">
                                 <Shield className="mr-2 w-4 h-4" />
@@ -59,69 +59,71 @@ const Home = () => {
 
                 {/* Other Maps Section */}
                 {!isLoading && otherMaps.length > 0 && (
-                    <div className="mt-12 w-full max-w-6xl">
-                        <h2 className="mb-6 text-2xl font-bold text-center text-white">
+                    <div className="px-2 mt-8 w-full max-w-6xl sm:mt-12 sm:px-4">
+                        <h2 className="mb-4 text-xl font-bold text-center text-white sm:mb-6 sm:text-2xl">
                             Other Maps
                         </h2>
-                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                            {otherMaps.map((map) => (
-                                <Link
-                                    key={map.map_id}
-                                    to={`/game/${map.map_id}`}
-                                    className="block"
-                                >
-                                    <div className="p-6 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 hover:border-purple-500/50 group">
-                                        <div className="mb-4">
-                                            <h3 className="mb-2 text-xl font-semibold text-white transition-colors group-hover:text-purple-400">
-                                                {map.map_name || map.map_id}
-                                            </h3>
-                                            {map.map_description && (
-                                                <p className="text-sm tracking-tight text-slate-400">
-                                                    {map.map_description}
-                                                </p>
+                        <div className="flex justify-center">
+                            <div className="grid grid-cols-1 gap-4 w-full max-w-sm sm:gap-6 md:grid-cols-2 lg:grid-cols-3 sm:max-w-none">
+                                {otherMaps.map((map) => (
+                                    <Link
+                                        key={map.map_id}
+                                        to={`/game/${map.map_id}`}
+                                        className="block"
+                                    >
+                                        <div className="p-4 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer sm:p-6 bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 hover:border-purple-500/50 group">
+                                            <div className="mb-3 sm:mb-4">
+                                                <h3 className="mb-1 text-lg font-semibold text-white transition-colors sm:mb-2 sm:text-xl group-hover:text-purple-400">
+                                                    {map.map_name || map.map_id}
+                                                </h3>
+                                                {map.map_description && (
+                                                    <p className="text-xs tracking-tight sm:text-sm text-slate-400 line-clamp-2">
+                                                        {map.map_description}
+                                                    </p>
+                                                )}
+                                            </div>
+
+                                            {/* Stats */}
+                                            <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                                                <div className="flex items-center space-x-2">
+                                                    <Target className="flex-shrink-0 w-3 h-3 text-green-400 sm:w-4 sm:h-4" />
+                                                    <div className="min-w-0">
+                                                        <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
+                                                            Total Words
+                                                        </p>
+                                                        <p className="text-xs font-semibold text-white truncate sm:text-sm">
+                                                            {map.stats.totalWords.toLocaleString()}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center space-x-2">
+                                                    <TrendingUp className="flex-shrink-0 w-3 h-3 text-purple-400 sm:w-4 sm:h-4" />
+                                                    <div className="min-w-0">
+                                                        <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
+                                                            Found
+                                                        </p>
+                                                        <p className="text-xs font-semibold text-white truncate sm:text-sm">
+                                                            {map.stats.foundWords.toLocaleString()}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {map.category && (
+                                                <div className="pt-3 mt-3 border-t sm:pt-4 sm:mt-4 border-slate-700">
+                                                    <span className="text-[10px] sm:text-xs tracking-tight text-slate-500">
+                                                        Category: {map.category}
+                                                    </span>
+                                                </div>
                                             )}
-                                        </div>
 
-                                        {/* Stats */}
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div className="flex items-center space-x-2">
-                                                <Target className="w-4 h-4 text-green-400" />
-                                                <div>
-                                                    <p className="text-xs tracking-tight text-slate-400">
-                                                        Total Words
-                                                    </p>
-                                                    <p className="text-sm font-semibold text-white">
-                                                        {map.stats.totalWords.toLocaleString()}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center space-x-2">
-                                                <TrendingUp className="w-4 h-4 text-purple-400" />
-                                                <div>
-                                                    <p className="text-xs tracking-tight text-slate-400">
-                                                        Found
-                                                    </p>
-                                                    <p className="text-sm font-semibold text-white">
-                                                        {map.stats.foundWords.toLocaleString()}
-                                                    </p>
-                                                </div>
+                                            <div className="mt-3 sm:mt-4 text-[10px] sm:text-xs tracking-tight text-center text-purple-400 transition-colors group-hover:text-purple-300">
+                                                Click to play →
                                             </div>
                                         </div>
-
-                                        {map.category && (
-                                            <div className="pt-4 mt-4 border-t border-slate-700">
-                                                <span className="text-xs tracking-tight text-slate-500">
-                                                    Category: {map.category}
-                                                </span>
-                                            </div>
-                                        )}
-
-                                        <div className="mt-4 text-xs tracking-tight text-center text-purple-400 transition-colors group-hover:text-purple-300">
-                                            Click to play →
-                                        </div>
-                                    </div>
-                                </Link>
-                            ))}
+                                    </Link>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 )}

@@ -397,8 +397,8 @@ const HomeHeader = () => {
     }, [barColor]);
 
     return (
-        <header className="absolute top-0 left-0 z-10 flex flex-col items-center w-full gap-3">
-            <div ref={sceneRef} />
+        <header className="flex absolute top-0 left-0 z-50 flex-col gap-3 items-center w-full pointer-events-none">
+            <div ref={sceneRef} className="pointer-events-auto" />
         </header>
     );
 };
