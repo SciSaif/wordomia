@@ -10,6 +10,7 @@ import { CredentialResponse, useGoogleOneTapLogin } from "@react-oauth/google";
 import { decodeJwt } from "jose";
 import { useSignUpMutation } from "./redux/features/apis/userApi";
 import { setUser } from "./redux/features/slices/userSlice";
+import { useTrackVisitMutation } from "./redux/features/apis/analyticsApi";
 
 const GameRoute = () => {
     return <Game />;
@@ -29,17 +30,52 @@ const THEME_COLORS = [
     { hsl: "133 100% 67%", hex: "#56ff7a" },
 ];
 
+// Helper function to generate or retrieve guest_id
+const getOrCreateGuestId = (): string => {
+    let guestId = localStorage.getItem("guest_id");
+    if (!guestId) {
+        guestId = `guest_${Date.now()}_${Math.random()
+            .toString(36)
+            .substring(2, 15)}`;
+        localStorage.setItem("guest_id", guestId);
+    }
+    return guestId;
+};
+
 const App: React.FC = () => {
     const dispatch = useAppDispatch();
 
     const [signUp] = useSignUpMutation();
+    const [trackVisit] = useTrackVisitMutation();
     const { user } = useAppSelector((state) => state.user);
+
     useEffect(() => {
         const randomColor =
             THEME_COLORS[Math.floor(Math.random() * THEME_COLORS.length)];
         document.documentElement.style.setProperty("--accent", randomColor.hsl);
         dispatch(updateThemeColor(randomColor));
     }, []);
+
+    // Track user visit after 5 seconds
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            const guestId = getOrCreateGuestId();
+            const analyticsData: { guest_id: string; user_id?: string } = {
+                guest_id: guestId,
+            };
+
+            // Include user_id if user is logged in
+            if (user?._id) {
+                analyticsData.user_id = user._id;
+            }
+
+            trackVisit(analyticsData).catch((error) => {
+                console.error("Failed to track visit:", error);
+            });
+        }, 5000); // Wait 5 seconds before tracking
+
+        return () => clearTimeout(timer);
+    }, [user, trackVisit]);
 
     const handleContextMenu = (e: React.MouseEvent) => {
         e.preventDefault();

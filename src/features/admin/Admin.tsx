@@ -27,12 +27,17 @@ import {
     ExternalLink,
     Eye,
     Edit,
+    BarChart3,
+    UserCheck,
 } from "lucide-react";
 import { Switch } from "../../components/ui/switch";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
+import { useGetAnalyticsStatsQuery } from "../../redux/features/apis/analyticsApi";
 
 const Admin: React.FC = () => {
     const { data, isLoading, error } = useGetAllMapsQuery();
+    const { data: analyticsData, isLoading: analyticsLoading } =
+        useGetAnalyticsStatsQuery();
     const [createMap] = useCreateMapMutation();
     const [deleteMap] = useDeleteMapMutation();
     const [updateMap] = useUpdateMapMutation();
@@ -819,6 +824,66 @@ const Admin: React.FC = () => {
                         )}
                     </DialogContent>
                 </Dialog>
+
+                {/* Analytics Section */}
+                <div className="grid grid-cols-1 gap-6 mb-8 md:grid-cols-3">
+                    <div className="p-6 rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Total Visits
+                                </p>
+                                <p className="mt-2 text-3xl font-bold text-white">
+                                    {analyticsLoading
+                                        ? "..."
+                                        : analyticsData?.stats.totalVisits.toLocaleString() ||
+                                          "0"}
+                                </p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-purple-600/20">
+                                <BarChart3 className="w-8 h-8 text-purple-400" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6 rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Unique Guests
+                                </p>
+                                <p className="mt-2 text-3xl font-bold text-white">
+                                    {analyticsLoading
+                                        ? "..."
+                                        : analyticsData?.stats.totalUniqueGuests.toLocaleString() ||
+                                          "0"}
+                                </p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-blue-600/20">
+                                <Users className="w-8 h-8 text-blue-400" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="p-6 rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
+                        <div className="flex justify-between items-center">
+                            <div>
+                                <p className="text-sm text-slate-400">
+                                    Logged In Users
+                                </p>
+                                <p className="mt-2 text-3xl font-bold text-white">
+                                    {analyticsLoading
+                                        ? "..."
+                                        : analyticsData?.stats.totalGuestsLoggedIn.toLocaleString() ||
+                                          "0"}
+                                </p>
+                            </div>
+                            <div className="p-3 rounded-lg bg-green-600/20">
+                                <UserCheck className="w-8 h-8 text-green-400" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 {/* Maps Grid */}
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
