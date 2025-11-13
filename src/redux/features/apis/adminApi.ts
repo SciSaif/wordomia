@@ -63,6 +63,31 @@ export type PublishedMap = {
     };
 };
 
+export type PreviewMapRequest = {
+    size: number;
+    map_name?: string;
+    map_description?: string;
+    category?: string;
+    no_help?: boolean;
+    words_to_place?: number;
+    direction_percentages?: {
+        across?: number;
+        down?: number;
+        diag1?: number;
+        diag2?: number;
+        diag3?: number;
+        diag4?: number;
+    };
+};
+
+export type FinalizePreviewMapRequest = {
+    new_map_id: string;
+    map_name?: string;
+    map_description?: string;
+    category?: string;
+    no_help?: boolean;
+};
+
 export const adminApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getAllMaps: build.query<{ maps: AdminMap[] }, void>({
@@ -102,6 +127,33 @@ export const adminApi = apiSlice.injectEndpoints({
             }),
             invalidatesTags: ["AdminMaps"],
         }),
+        generatePreviewMap: build.mutation<
+            { message: string; map_id: string },
+            PreviewMapRequest
+        >({
+            query: (data) => ({
+                url: "admin/maps/preview",
+                method: "POST",
+                body: data,
+            }),
+        }),
+        finalizePreviewMap: build.mutation<
+            { message: string; map_id: string },
+            FinalizePreviewMapRequest
+        >({
+            query: (data) => ({
+                url: "admin/maps/preview/finalize",
+                method: "POST",
+                body: data,
+            }),
+            invalidatesTags: ["AdminMaps"],
+        }),
+        deletePreviewMap: build.mutation<{ message: string }, void>({
+            query: () => ({
+                url: "admin/maps/preview",
+                method: "DELETE",
+            }),
+        }),
     }),
     overrideExisting: false,
 });
@@ -112,4 +164,7 @@ export const {
     useCreateMapMutation,
     useUpdateMapMutation,
     useDeleteMapMutation,
+    useGeneratePreviewMapMutation,
+    useFinalizePreviewMapMutation,
+    useDeletePreviewMapMutation,
 } = adminApi;

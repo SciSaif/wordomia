@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import {
     useGetAllMapsQuery,
-    useCreateMapMutation,
     useDeleteMapMutation,
     useUpdateMapMutation,
     AdminMap,
@@ -33,12 +32,12 @@ import {
 import { Switch } from "../../components/ui/switch";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 import { useGetAnalyticsStatsQuery } from "../../redux/features/apis/analyticsApi";
+import MapCreatorWithPreview from "./components/MapCreatorWithPreview";
 
 const Admin: React.FC = () => {
     const { data, isLoading, error } = useGetAllMapsQuery();
     const { data: analyticsData, isLoading: analyticsLoading } =
         useGetAnalyticsStatsQuery();
-    const [createMap] = useCreateMapMutation();
     const [deleteMap] = useDeleteMapMutation();
     const [updateMap] = useUpdateMapMutation();
     const { toast } = useToast();
@@ -48,23 +47,6 @@ const Admin: React.FC = () => {
 
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
-    const [newMap, setNewMap] = useState({
-        map_id: "",
-        size: 200,
-        map_name: "",
-        map_description: "",
-        category: "",
-        no_help: false,
-        words_to_place: 6000,
-        direction_percentages: {
-            across: 25,
-            down: 25,
-            diag1: 12.5,
-            diag2: 12.5,
-            diag3: 12.5,
-            diag4: 12.5,
-        },
-    });
     const [editMap, setEditMap] = useState<{
         map_id: string;
         map_name?: string;
@@ -74,40 +56,6 @@ const Admin: React.FC = () => {
         is_draft?: boolean;
         is_main?: boolean;
     } | null>(null);
-
-    const handleCreateMap = async () => {
-        try {
-            await createMap(newMap).unwrap();
-            toast({
-                title: "Success",
-                description: "Map created successfully!",
-            });
-            setIsCreateDialogOpen(false);
-            setNewMap({
-                map_id: "",
-                size: 200,
-                map_name: "",
-                map_description: "",
-                category: "",
-                no_help: false,
-                words_to_place: 6000,
-                direction_percentages: {
-                    across: 25,
-                    down: 25,
-                    diag1: 12.5,
-                    diag2: 12.5,
-                    diag3: 12.5,
-                    diag4: 12.5,
-                },
-            });
-        } catch (error: any) {
-            toast({
-                title: "Error",
-                description: error?.data?.error || "Failed to create map",
-                variant: "destructive",
-            });
-        }
-    };
 
     const handleDeleteMap = async (mapId: string) => {
         if (
@@ -163,27 +111,6 @@ const Admin: React.FC = () => {
         }
     };
 
-    const handleToggleDraft = async (mapId: string, currentDraft: boolean) => {
-        try {
-            await updateMap({
-                map_id: mapId,
-                is_draft: !currentDraft,
-            }).unwrap();
-            toast({
-                title: "Success",
-                description: `Map ${
-                    !currentDraft ? "moved to draft" : "published"
-                } successfully!`,
-            });
-        } catch (error: any) {
-            toast({
-                title: "Error",
-                description: error?.data?.error || "Failed to update map",
-                variant: "destructive",
-            });
-        }
-    };
-
     const handleViewWithAnswers = (mapId: string) => {
         window.open(`/game/${mapId}?showAnswers=true`, "_blank");
     };
@@ -230,416 +157,18 @@ const Admin: React.FC = () => {
                                 Create New Map
                             </Button>
                         </DialogTrigger>
-                        <DialogContent className="max-w-5xl text-white bg-slate-800 border-slate-700 max-h-[90vh] overflow-y-auto">
+                        <DialogContent className="max-w-[95vw] text-white bg-slate-800 border-slate-700 max-h-[95vh] p-6">
                             <DialogHeader>
                                 <DialogTitle className="text-white">
-                                    Create New Map
+                                    Create New Map with Preview
                                 </DialogTitle>
                             </DialogHeader>
-                            <div className="space-y-6">
-                                {/* Basic Settings */}
-                                <div>
-                                    <h3 className="mb-3 text-sm font-semibold text-slate-300">
-                                        Basic Settings
-                                    </h3>
-                                    <div className="grid grid-cols-3 gap-4">
-                                        <div>
-                                            <Label
-                                                htmlFor="map_id"
-                                                className="text-slate-300"
-                                            >
-                                                Map ID *
-                                            </Label>
-                                            <Input
-                                                id="map_id"
-                                                value={newMap.map_id}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        map_id: e.target.value,
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                                placeholder="e.g., map_v1"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="size"
-                                                className="text-slate-300"
-                                            >
-                                                Size *
-                                            </Label>
-                                            <Input
-                                                id="size"
-                                                type="number"
-                                                value={newMap.size}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        size: parseInt(
-                                                            e.target.value
-                                                        ),
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                                placeholder="200"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="words_to_place"
-                                                className="text-slate-300"
-                                            >
-                                                Words to place
-                                            </Label>
-                                            <Input
-                                                id="words_to_place"
-                                                type="number"
-                                                value={newMap.words_to_place}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        words_to_place:
-                                                            parseInt(
-                                                                e.target.value
-                                                            ),
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                                placeholder="6000"
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Map Details */}
-                                <div>
-                                    <h3 className="mb-3 text-sm font-semibold text-slate-300">
-                                        Map Details
-                                    </h3>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div>
-                                            <Label
-                                                htmlFor="map_name"
-                                                className="text-slate-300"
-                                            >
-                                                Map Name
-                                            </Label>
-                                            <Input
-                                                id="map_name"
-                                                value={newMap.map_name}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        map_name:
-                                                            e.target.value,
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                                placeholder="e.g., Beginner Level"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="category"
-                                                className="text-slate-300"
-                                            >
-                                                Category
-                                            </Label>
-                                            <Input
-                                                id="category"
-                                                value={newMap.category}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        category:
-                                                            e.target.value,
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                                placeholder="e.g., Animals, Food, etc."
-                                            />
-                                        </div>
-                                        <div className="col-span-2">
-                                            <Label
-                                                htmlFor="map_description"
-                                                className="text-slate-300"
-                                            >
-                                                Description
-                                            </Label>
-                                            <Input
-                                                id="map_description"
-                                                value={newMap.map_description}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        map_description:
-                                                            e.target.value,
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                                placeholder="A fun word search for beginners"
-                                            />
-                                        </div>
-                                        <div className="flex items-center space-x-2">
-                                            <input
-                                                type="checkbox"
-                                                id="no_help"
-                                                checked={newMap.no_help}
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        no_help:
-                                                            e.target.checked,
-                                                    })
-                                                }
-                                                className="rounded"
-                                            />
-                                            <Label
-                                                htmlFor="no_help"
-                                                className="text-slate-300"
-                                            >
-                                                No Help Mode
-                                            </Label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                {/* Direction Percentages Section */}
-                                <div>
-                                    <h3 className="mb-3 text-sm font-semibold text-slate-300">
-                                        Direction Percentages (Optional)
-                                    </h3>
-                                    <p className="mb-3 text-xs text-slate-400">
-                                        Configure the percentage of words placed
-                                        in each direction. Values will be
-                                        normalized to 100%.
-                                    </p>
-                                    <div className="grid grid-cols-3 gap-4">
-                                        <div>
-                                            <Label
-                                                htmlFor="across"
-                                                className="text-xs text-slate-400"
-                                            >
-                                                Across (→)
-                                            </Label>
-                                            <Input
-                                                id="across"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.1"
-                                                value={
-                                                    newMap.direction_percentages
-                                                        .across
-                                                }
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        direction_percentages: {
-                                                            ...newMap.direction_percentages,
-                                                            across: parseFloat(
-                                                                e.target.value
-                                                            ),
-                                                        },
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="down"
-                                                className="text-xs text-slate-400"
-                                            >
-                                                Down (↓)
-                                            </Label>
-                                            <Input
-                                                id="down"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.1"
-                                                value={
-                                                    newMap.direction_percentages
-                                                        .down
-                                                }
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        direction_percentages: {
-                                                            ...newMap.direction_percentages,
-                                                            down: parseFloat(
-                                                                e.target.value
-                                                            ),
-                                                        },
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="diag1"
-                                                className="text-xs text-slate-400"
-                                            >
-                                                Diagonal SE (↘)
-                                            </Label>
-                                            <Input
-                                                id="diag1"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.1"
-                                                value={
-                                                    newMap.direction_percentages
-                                                        .diag1
-                                                }
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        direction_percentages: {
-                                                            ...newMap.direction_percentages,
-                                                            diag1: parseFloat(
-                                                                e.target.value
-                                                            ),
-                                                        },
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="diag2"
-                                                className="text-xs text-slate-400"
-                                            >
-                                                Diagonal SW (↙)
-                                            </Label>
-                                            <Input
-                                                id="diag2"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.1"
-                                                value={
-                                                    newMap.direction_percentages
-                                                        .diag2
-                                                }
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        direction_percentages: {
-                                                            ...newMap.direction_percentages,
-                                                            diag2: parseFloat(
-                                                                e.target.value
-                                                            ),
-                                                        },
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="diag3"
-                                                className="text-xs text-slate-400"
-                                            >
-                                                Diagonal NE (↗)
-                                            </Label>
-                                            <Input
-                                                id="diag3"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.1"
-                                                value={
-                                                    newMap.direction_percentages
-                                                        .diag3
-                                                }
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        direction_percentages: {
-                                                            ...newMap.direction_percentages,
-                                                            diag3: parseFloat(
-                                                                e.target.value
-                                                            ),
-                                                        },
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                            />
-                                        </div>
-                                        <div>
-                                            <Label
-                                                htmlFor="diag4"
-                                                className="text-xs text-slate-400"
-                                            >
-                                                Diagonal NW (↖)
-                                            </Label>
-                                            <Input
-                                                id="diag4"
-                                                type="number"
-                                                min="0"
-                                                max="100"
-                                                step="0.1"
-                                                value={
-                                                    newMap.direction_percentages
-                                                        .diag4
-                                                }
-                                                onChange={(e) =>
-                                                    setNewMap({
-                                                        ...newMap,
-                                                        direction_percentages: {
-                                                            ...newMap.direction_percentages,
-                                                            diag4: parseFloat(
-                                                                e.target.value
-                                                            ),
-                                                        },
-                                                    })
-                                                }
-                                                className="text-white bg-slate-700 border-slate-600"
-                                            />
-                                        </div>
-                                    </div>
-                                    <p className="mt-2 text-xs text-slate-500">
-                                        Total:{" "}
-                                        {(
-                                            newMap.direction_percentages
-                                                .across +
-                                            newMap.direction_percentages.down +
-                                            newMap.direction_percentages.diag1 +
-                                            newMap.direction_percentages.diag2 +
-                                            newMap.direction_percentages.diag3 +
-                                            newMap.direction_percentages.diag4
-                                        ).toFixed(1)}
-                                        %
-                                    </p>
-                                </div>
-
-                                <div className="flex justify-end pt-4 space-x-2">
-                                    <Button
-                                        variant="outline"
-                                        onClick={() =>
-                                            setIsCreateDialogOpen(false)
-                                        }
-                                        className="border-slate-600 text-slate-300 hover:bg-slate-700"
-                                    >
-                                        Cancel
-                                    </Button>
-                                    <Button
-                                        onClick={handleCreateMap}
-                                        disabled={
-                                            !newMap.map_id || !newMap.size
-                                        }
-                                        className="tracking-tight text-white bg-purple-600 hover:bg-purple-700"
-                                    >
-                                        Create Map
-                                    </Button>
-                                </div>
-                            </div>
+                            <MapCreatorWithPreview
+                                onClose={() => setIsCreateDialogOpen(false)}
+                                onSuccess={() => {
+                                    // Map list will automatically refresh due to invalidatesTags
+                                }}
+                            />
                         </DialogContent>
                     </Dialog>
                 </div>
