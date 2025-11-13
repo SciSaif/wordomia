@@ -1,10 +1,10 @@
+import React, { useState } from "react";
 import { updateWordSelectMode } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { HandIcon, Move, Info } from "lucide-react";
 import NearbyWords from "./NearbyWords";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
 
 type FooterProps = {
     mapId: string;
@@ -197,4 +197,4 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
     );
 };
 
-export default Footer;
+export default React.memo(Footer);

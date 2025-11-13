@@ -188,48 +188,43 @@ const Game = () => {
         [dispatch]
     );
 
-    const isWordVisible = (
-        chunk: Chunk,
-        word: NearbyWord,
-        bounds: VisibleBounds
-    ) => {
-        const vector = DIRECTION_MAP[word.direction];
-        if (!vector) return false;
+    const isWordVisible = useCallback(
+        (chunk: Chunk, word: NearbyWord, bounds: VisibleBounds) => {
+            const vector = DIRECTION_MAP[word.direction];
+            if (!vector) return false;
 
-        // Compute the absolute starting point of the word
-        const startX = chunk.x + word.startX;
-        const startY = chunk.y + word.startY;
+            // Compute the absolute starting point of the word
+            const startX = chunk.x + word.startX;
+            const startY = chunk.y + word.startY;
 
-        // Apply margins to bounds to exclude words too close to edges
-        const adjustedBounds = {
-            left: bounds.left + NEARBY_WORDS_MARGIN_LEFT,
-            right: bounds.right - NEARBY_WORDS_MARGIN_RIGHT,
-            top: bounds.top + NEARBY_WORDS_MARGIN_TOP,
-            bottom: bounds.bottom - NEARBY_WORDS_MARGIN_BOTTOM,
-        };
+            // Calculate adjusted bounds inline for better performance
+            const adjustedLeft = bounds.left + NEARBY_WORDS_MARGIN_LEFT;
+            const adjustedRight = bounds.right - NEARBY_WORDS_MARGIN_RIGHT;
+            const adjustedTop = bounds.top + NEARBY_WORDS_MARGIN_TOP;
+            const adjustedBottom = bounds.bottom - NEARBY_WORDS_MARGIN_BOTTOM;
 
-        // Check if first 4 letters are visible within the adjusted bounds
-        const lettersToCheck = Math.min(4, word.word.length);
+            // Check if first 4 letters are visible within the adjusted bounds
+            const lettersToCheck = Math.min(4, word.word.length);
 
-        for (let i = 0; i < lettersToCheck; i++) {
-            const letterX = startX + vector.dx * i;
-            const letterY = startY + vector.dy * i;
+            for (let i = 0; i < lettersToCheck; i++) {
+                const letterX = startX + vector.dx * i;
+                const letterY = startY + vector.dy * i;
 
-            // Check if this letter is within adjusted visible bounds
-            const isXVisible =
-                letterX >= adjustedBounds.left &&
-                letterX <= adjustedBounds.right;
-            const isYVisible =
-                letterY >= adjustedBounds.top &&
-                letterY <= adjustedBounds.bottom;
-
-            if (!isXVisible || !isYVisible) {
-                return false;
+                // Early exit if any letter is outside bounds
+                if (
+                    letterX < adjustedLeft ||
+                    letterX > adjustedRight ||
+                    letterY < adjustedTop ||
+                    letterY > adjustedBottom
+                ) {
+                    return false;
+                }
             }
-        }
 
-        return true;
-    };
+            return true;
+        },
+        []
+    );
     // Function to fetch a chunk from the backend
     const fetchChunk = useCallback(
         async (x: number, y: number, chunkId: string) => {

@@ -1,3 +1,4 @@
+import React, { useState, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import {
     NearbyWord,
@@ -7,8 +8,28 @@ import { setNearbyExpanded } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { motion, AnimatePresence } from "framer-motion";
 import { CELL_SIZE, MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS } from "@/settings";
-import { useState, useMemo } from "react";
 import { Loader2 } from "lucide-react";
+
+// Animation variants for word badges (moved outside to avoid recreating on every render)
+const WORD_ANIMATION_VARIANTS = {
+    initial: { opacity: 0, scale: 0.8, y: 10 },
+    animate: {
+        opacity: 1,
+        scale: 1,
+        y: 0,
+        transition: {
+            type: "spring",
+            stiffness: 200,
+            damping: 15,
+        },
+    },
+    exit: {
+        opacity: 0,
+        scale: 0.8,
+        y: -10,
+        transition: { duration: 0.2 },
+    },
+} as const;
 
 type NearbyWordsProps = {
     wordsNearby: NearbyWord[];
@@ -159,25 +180,7 @@ const NearbyWords = ({
                         {wordsNearby.map((data, index) => (
                             <motion.div
                                 key={`${data.word}-${index}`}
-                                variants={{
-                                    initial: { opacity: 0, scale: 0.8, y: 10 },
-                                    animate: {
-                                        opacity: 1,
-                                        scale: 1,
-                                        y: 0,
-                                        transition: {
-                                            type: "spring",
-                                            stiffness: 200,
-                                            damping: 15,
-                                        },
-                                    },
-                                    exit: {
-                                        opacity: 0,
-                                        scale: 0.8,
-                                        y: -10,
-                                        transition: { duration: 0.2 },
-                                    },
-                                }}
+                                variants={WORD_ANIMATION_VARIANTS}
                                 initial="initial"
                                 animate="animate"
                                 exit="exit"
@@ -195,4 +198,4 @@ const NearbyWords = ({
     );
 };
 
-export default NearbyWords;
+export default React.memo(NearbyWords);
