@@ -23,6 +23,7 @@ import {
     MapChunk,
     NearbyWord,
     useLazyGetMapChunkQuery,
+    useLazyGetChunkWithUnfoundWordsQuery,
 } from "../../redux/features/apis/mapApi";
 import { useParams, useSearchParams } from "react-router-dom";
 import WordSelectModeBorders from "./components/WordSelectModeBorders";
@@ -33,6 +34,10 @@ import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import BackgroundImages from "./components/BackgroundImages";
+import {
+    saveMapPosition,
+    loadMapPosition,
+} from "../../utils/mapPositionStorage";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -95,6 +100,13 @@ const Game = () => {
 
     // Use the lazy query hook for fetching chunks on demand
     const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
+    const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWordsQuery();
+
+    // Track if initial navigation has been performed
+    const hasInitializedPositionRef = useRef(false);
+
+    // Track current coordinates for periodic saving
+    const currentCoordinatesRef = useRef({ x: 0, y: 0 });
 
     // Enable audio on first user interaction to handle browser autoplay restrictions
     useAudioInitialization();
@@ -121,12 +133,11 @@ const Game = () => {
             const y_grid_bottom = (viewportHeight - positionY) / cellSizeScaled;
 
             // Dispatch/update coordinates as before
-            dispatch(
-                updateCoordinates({
-                    x: Math.floor(x_grid_left),
-                    y: Math.floor(y_grid_top),
-                })
-            );
+            const newCoords = {
+                x: Math.floor(x_grid_left),
+                y: Math.floor(y_grid_top),
+            };
+            dispatch(updateCoordinates(newCoords));
             dispatch(
                 updateViewport({
                     x: positionX / scale,
@@ -134,6 +145,9 @@ const Game = () => {
                     scale,
                 })
             );
+
+            // Update coordinates ref for periodic saving
+            currentCoordinatesRef.current = newCoords;
 
             // NEW: Save the visible bounds (you might also add a buffer if desired)
             setVisibleBounds({
@@ -444,6 +458,67 @@ const Game = () => {
         },
         [handleViewChange]
     );
+
+    // Effect: Initialize position on mount - load from localStorage or navigate to nearest word
+    useEffect(() => {
+        if (!map_id || hasInitializedPositionRef.current) return;
+
+        const initializePosition = async () => {
+            // Check if there's a saved position in localStorage
+            const savedPosition = loadMapPosition(map_id);
+
+            if (savedPosition) {
+                // Navigate to saved position
+                console.log("Loading saved position:", savedPosition);
+                handleNavigateToChunk(savedPosition.x, savedPosition.y);
+            } else {
+                // No saved position - navigate to nearest available word
+                console.log("No saved position found. Finding nearest word...");
+                try {
+                    const result = await triggerGetChunkWithWords({
+                        map_id,
+                    }).unwrap();
+
+                    if (
+                        !result.isMapComplete &&
+                        result.x !== null &&
+                        result.y !== null
+                    ) {
+                        console.log(
+                            "Navigating to nearest word at:",
+                            result.x,
+                            result.y
+                        );
+                        handleNavigateToChunk(result.x, result.y);
+                    }
+                } catch (error) {
+                    console.error("Error finding nearest word:", error);
+                    // Fallback to default (0, 0) if error occurs
+                    // The default behavior will be handled by the existing onInit
+                }
+            }
+
+            hasInitializedPositionRef.current = true;
+        };
+
+        // Delay initialization slightly to ensure transformRef is ready
+        const timeoutId = setTimeout(initializePosition, 100);
+
+        return () => clearTimeout(timeoutId);
+    }, [map_id, handleNavigateToChunk, triggerGetChunkWithWords]);
+
+    // Effect: Periodically save current position to localStorage every 10 seconds
+    useEffect(() => {
+        if (!map_id) return;
+
+        const saveInterval = setInterval(() => {
+            const coords = currentCoordinatesRef.current;
+            console.log("Saving position to localStorage:", coords);
+            saveMapPosition(map_id, coords.x, coords.y);
+        }, 10000); // Save every 10 seconds
+
+        return () => clearInterval(saveInterval);
+    }, [map_id]);
 
     return (
         <div className="flex overflow-hidden justify-center w-screen h-screen">
