@@ -15,6 +15,7 @@ interface GridProps {
     onViewChange: (ref: ReactZoomPanPinchRef) => void;
     onWordFound?: (chunkId: string, word: string) => void;
     onWordFoundNotLoggedIn?: (word: string) => void;
+    onSelectionStateChange?: (isSelecting: boolean) => void;
     showAnswers?: boolean;
     showGrid?: boolean;
 }
@@ -24,6 +25,7 @@ const Grid: React.FC<GridProps> = ({
     onViewChange,
     onWordFound,
     onWordFoundNotLoggedIn,
+    onSelectionStateChange,
     showAnswers = false,
     showGrid = true,
 }) => {
@@ -174,6 +176,13 @@ const Grid: React.FC<GridProps> = ({
             setHoveredWord(null);
         }
     }, [wordSelectMode, isSelecting]);
+
+    // Notify parent component of selection state changes
+    useEffect(() => {
+        if (onSelectionStateChange) {
+            onSelectionStateChange(isSelecting);
+        }
+    }, [isSelecting, onSelectionStateChange]);
 
     // Auto-pan hook for edge panning during word selection
     const { updateCursorPosition, stopAutoPan } = useAutoPan({

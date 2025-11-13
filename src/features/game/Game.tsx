@@ -74,6 +74,9 @@ const Game = () => {
     const chunksRef = useRef<Chunk[]>([]);
     const transformRef = useRef<ReactZoomPanPinchRef>(null);
 
+    // Track whether user is actively selecting a word to prevent chunk unloading
+    const [isSelecting, setIsSelecting] = useState(false);
+
     // State for word found popup
     const [isWordFoundPopupOpen, setIsWordFoundPopupOpen] = useState(false);
     const [foundWord, setFoundWord] = useState("");
@@ -191,7 +194,13 @@ const Game = () => {
             }
 
             // Remove chunks that are no longer visible
+            // Keep all chunks loaded during active word selection to prevent
+            // words spanning multiple chunks from being invalidated mid-selection
             setChunks((prevChunks) => {
+                if (isSelecting) {
+                    // Don't remove any chunks while actively selecting a word
+                    return prevChunks;
+                }
                 const filteredChunks = prevChunks.filter((chunk) =>
                     visibleChunkIds.has(chunk.id)
                 );
@@ -199,7 +208,7 @@ const Game = () => {
                 return filteredChunks;
             });
         },
-        [dispatch]
+        [dispatch, isSelecting]
     );
 
     const isWordVisible = useCallback(
@@ -405,6 +414,11 @@ const Game = () => {
         setFoundWord("");
     }, []);
 
+    // Handle selection state change from Grid
+    const handleSelectionStateChange = useCallback((selecting: boolean) => {
+        setIsSelecting(selecting);
+    }, []);
+
     // Handle navigation to chunk
     const handleNavigateToChunk = useCallback(
         (x: number, y: number) => {
@@ -551,6 +565,9 @@ const Game = () => {
                                 onWordFound={handleWordFound}
                                 onWordFoundNotLoggedIn={
                                     handleWordFoundNotLoggedIn
+                                }
+                                onSelectionStateChange={
+                                    handleSelectionStateChange
                                 }
                                 showAnswers={showAnswers}
                                 showGrid={showGrid}
