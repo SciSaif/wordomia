@@ -20,8 +20,8 @@ export default defineConfig({
                 short_name: "Wordomia",
                 description:
                     "Explore a massive online word search game where you can find words on an infinite grid",
-                theme_color: "#ffffff",
-                background_color: "#ffffff",
+                theme_color: "#1b1b1b",
+                background_color: "#1b1b1b",
                 display: "standalone",
                 orientation: "any",
                 scope: "/",
