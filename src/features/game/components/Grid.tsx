@@ -5,10 +5,7 @@ import { ChunkRenderer } from "./ChunkRenderer";
 import { useWordSelection } from "@/hooks/useWordSelection";
 import { useInputHandlers } from "@/hooks/useInputHandlers";
 import { useControls, ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
-import {
-    useKeyboardControls,
-    KeyboardControlsOptions,
-} from "@/hooks/useKeyboardControls";
+import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { useAppSelector } from "@/redux/hooks";
 import { useAutoPan } from "@/hooks/useAutoPan";
 import { FoundWordPopup } from "./FoundWordPopup";
@@ -91,7 +88,7 @@ const Grid: React.FC<GridProps> = ({
         };
     }, [showPopup]);
 
-    const { instance, zoomIn, zoomOut, setTransform, ...rest } = useControls();
+    const { instance, zoomIn, zoomOut, setTransform } = useControls();
 
     // Convert viewport coordinates to board coordinates considering transform
     const viewportToBoard = useCallback(

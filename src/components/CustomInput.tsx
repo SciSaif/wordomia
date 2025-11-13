@@ -1,11 +1,10 @@
 import { InputHTMLAttributes, useId, forwardRef, Ref } from "react";
-import { FieldError } from "react-hook-form";
 import { twMerge } from "tailwind-merge";
 
 interface Props
     extends InputHTMLAttributes<HTMLInputElement | HTMLTextAreaElement> {
     label: string;
-    error?: FieldError;
+    error?: string;
     variant?: "1" | "2";
 }
 
@@ -28,9 +27,10 @@ const Input = (
             <label
                 htmlFor={id}
                 className={twMerge(
-                    `autofill:bg-red-500 relative block overflow-hidden rounded-md border ${error
-                        ? "border-red-600 focus-within:border-red-600 focus-within:ring-red-600 dark:border-red-600"
-                        : "border-gray-200 focus-within:border-blue-600 focus-within:ring-blue-600 dark:border-gray-700"
+                    `autofill:bg-red-500 relative block overflow-hidden rounded-md border ${
+                        error
+                            ? "border-red-600 focus-within:border-red-600 focus-within:ring-red-600 dark:border-red-600"
+                            : "border-gray-200 focus-within:border-blue-600 focus-within:ring-blue-600 dark:border-gray-700"
                     }   shadow-sm  focus-within:ring-1   dark:bg-gray-800/25 `,
 
                     className
@@ -49,14 +49,14 @@ const Input = (
 
                 <span
                     className={twMerge(
-                        "absolute left-3 top-3 -translate-y-1/2 text-xs text-gray-700 transition-all peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-sm peer-focus:top-3 peer-focus:text-xs dark:text-gray-200",
+                        "absolute top-3 left-3 text-xs text-gray-700 transition-all -translate-y-1/2 peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-sm peer-focus:top-3 peer-focus:text-xs dark:text-gray-200",
                         variantLabelClassName
                     )}
                 >
                     {label}
                 </span>
             </label>
-            {error && <p className="text-xs text-red-500 ">{error.message}</p>}
+            {error && <p className="text-xs text-red-500">{error}</p>}
         </>
     );
 };

@@ -394,7 +394,7 @@ const HomeHeader = () => {
             }
             window.removeEventListener("resize", handleResize);
         };
-    }, [barColor]);
+    }, []);
 
     return (
         <header className="flex absolute top-0 left-0 z-50 flex-col gap-3 items-center w-full pointer-events-none">

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { BackgroundLines } from "@/components/ui/background-lines";
 import HomeFooter from "./components/HomeFooter";
 import { useAppSelector } from "../../redux/hooks";
-import { Shield, MapPin, Target, TrendingUp } from "lucide-react";
+import { Shield, Target, TrendingUp } from "lucide-react";
 import { useGetPublishedMapsQuery } from "../../redux/features/apis/adminApi";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 

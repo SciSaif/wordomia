@@ -7,7 +7,7 @@ import { setNearbyExpanded } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { motion, AnimatePresence } from "framer-motion";
 import { CELL_SIZE, MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS } from "@/settings";
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Loader2 } from "lucide-react";
 
 type NearbyWordsProps = {
@@ -32,15 +32,17 @@ const NearbyWords = ({
     const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWordsQuery();
 
     // Calculate visible letters to determine if we should show zoom message
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const cellSizeScaled = CELL_SIZE * viewport.scale;
-    const visibleWidth = viewportWidth / cellSizeScaled;
-    const visibleHeight = viewportHeight / cellSizeScaled;
-    const visibleLettersCount = Math.floor(visibleWidth * visibleHeight);
+    // Memoized to avoid recalculating on every render
+    const isTooZoomedIn = useMemo(() => {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const cellSizeScaled = CELL_SIZE * viewport.scale;
+        const visibleWidth = viewportWidth / cellSizeScaled;
+        const visibleHeight = viewportHeight / cellSizeScaled;
+        const visibleLettersCount = Math.floor(visibleWidth * visibleHeight);
 
-    const isTooZoomedIn =
-        visibleLettersCount < MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS;
+        return visibleLettersCount < MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS;
+    }, [viewport.scale]);
 
     const toggleExpand = () => {
         // setExpanded(!expanded);

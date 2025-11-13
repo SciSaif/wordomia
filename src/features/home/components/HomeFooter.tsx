@@ -4,21 +4,21 @@ import { Link } from "react-router-dom";
 
 const HomeFooter = () => {
     return (
-        <footer className="fixed bottom-0 left-0 right-0 z-20 flex items-center justify-between p-4 backdrop-blur-md bg-slate-900/30 border-t border-white/10">
+        <footer className="flex fixed right-0 bottom-0 left-0 z-20 justify-between items-center p-4 border-t backdrop-blur-md bg-slate-900/30 border-white/10">
             <Sidebar
                 trigger={
-                    <button className="p-2 text-white rounded-lg bg-accent active:bg-accent hover:bg-accent/75 transition-all">
+                    <button className="p-2 text-white rounded-lg transition-all bg-accent active:bg-accent hover:bg-accent/75">
                         <AlignJustifyIcon size={30} />
                     </button>
                 }
             ></Sidebar>
 
-            <div className="flex flex-col items-center justify-center">
+            <div className="flex flex-col justify-center items-center">
                 <p className="text-xs text-white/90">
                     Made with ❤️ by{" "}
                     <Link
                         to="https://www.linkedin.com/in/scisaif/"
-                        className="underline hover:scale-105 transition-transform inline-block"
+                        className="inline-block underline transition-transform hover:scale-105"
                         target="_blank"
                         rel="noreferrer"
                     >
@@ -27,7 +27,7 @@ const HomeFooter = () => {
                 </p>
                 <Link
                     to="mailto:saiflll284@gmail.com"
-                    className="text-xs text-white/80 underline hover:scale-105 transition-transform inline-block"
+                    className="inline-block text-xs underline transition-transform text-white/80 hover:scale-105"
                     target="_blank"
                     rel="noreferrer"
                 >

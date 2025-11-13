@@ -19,36 +19,7 @@ import {
     useSignUpMutation,
 } from "@/redux/features/apis/userApi";
 import { setUser } from "@/redux/features/slices/userSlice";
-
-// Import React Hook Form and Zod
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 import CustomInput from "./CustomInput";
-
-const loginSchema = z.object({
-    email: z.string().email({ message: "Invalid email address" }),
-    password: z.string().min(1, { message: "Password is required" }),
-});
-
-const signUpSchema = z
-    .object({
-        email: z.string().email({ message: "Invalid email address" }),
-        username: z.string().min(1, { message: "Username is required" }),
-        password: z
-            .string()
-            .min(6, { message: "Password must be at least 6 characters long" }),
-        confirmPassword: z.string().min(6, {
-            message: "Confirm Password must be at least 6 characters long",
-        }),
-    })
-    .refine((data) => data.password === data.confirmPassword, {
-        message: "Passwords do not match",
-        path: ["confirmPassword"],
-    });
-
-type LoginFormInputs = z.infer<typeof loginSchema>;
-type SignUpFormInputs = z.infer<typeof signUpSchema>;
 
 const AuthButton = () => {
     const { theme } = useTheme();
@@ -57,35 +28,105 @@ const AuthButton = () => {
     const [open, setOpen] = useState(false);
     const [apiError, setApiError] = useState("");
 
+    // Form fields
+    const [email, setEmail] = useState("");
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+
+    // Form errors
+    const [errors, setErrors] = useState({
+        email: "",
+        username: "",
+        password: "",
+        confirmPassword: "",
+    });
+
     const [signUp, { isLoading: isSignUpLoading }] = useSignUpMutation();
     const [login, { isLoading: isLoginLoading }] = useLoginMutation();
 
-    const schema = isLogin ? loginSchema : signUpSchema;
-    type FormType = typeof schema extends typeof loginSchema
-        ? LoginFormInputs
-        : SignUpFormInputs;
-    const {
-        register,
-        handleSubmit,
-        formState: { errors },
-        reset,
-    } = useForm<FormType>({
-        resolver: zodResolver(schema),
-    });
+    const resetForm = () => {
+        setEmail("");
+        setUsername("");
+        setPassword("");
+        setConfirmPassword("");
+        setErrors({
+            email: "",
+            username: "",
+            password: "",
+            confirmPassword: "",
+        });
+    };
 
-    const onSubmit = async (data: FormType) => {
+    const validateEmail = (email: string): string => {
+        if (!email) return "Email is required";
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) return "Invalid email address";
+        return "";
+    };
+
+    const validateForm = () => {
+        const newErrors = {
+            email: "",
+            username: "",
+            password: "",
+            confirmPassword: "",
+        };
+
+        // Email validation
+        newErrors.email = validateEmail(email);
+
+        // Username validation (only for signup)
+        if (!isLogin) {
+            if (!username) {
+                newErrors.username = "Username is required";
+            }
+        }
+
+        // Password validation
+        if (!password) {
+            newErrors.password = "Password is required";
+        } else if (!isLogin && password.length < 6) {
+            newErrors.password = "Password must be at least 6 characters long";
+        }
+
+        // Confirm password validation (only for signup)
+        if (!isLogin) {
+            if (!confirmPassword) {
+                newErrors.confirmPassword = "Confirm Password is required";
+            } else if (confirmPassword.length < 6) {
+                newErrors.confirmPassword =
+                    "Confirm Password must be at least 6 characters long";
+            } else if (password !== confirmPassword) {
+                newErrors.confirmPassword = "Passwords do not match";
+            }
+        }
+
+        setErrors(newErrors);
+
+        // Return true if no errors
+        return !Object.values(newErrors).some((error) => error !== "");
+    };
+
+    const onSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
         setApiError("");
+
+        if (!validateForm()) {
+            return;
+        }
+
         if (isLogin) {
             // Handle login
             try {
                 const res = await login({
-                    email: data.email,
-                    password: data.password,
+                    email,
+                    password,
                 }).unwrap();
                 dispatch(setUser(res.user));
                 localStorage.setItem("user", JSON.stringify(res.user));
                 setOpen(false);
-                reset();
+                resetForm();
             } catch (error) {
                 console.error("Failed to login:", error);
                 setApiError(
@@ -97,16 +138,16 @@ const AuthButton = () => {
             // Handle sign up
             try {
                 const { user } = await signUp({
-                    email: data.email,
-                    username: data.username,
-                    password: data.password,
+                    email,
+                    username,
+                    password,
                     avatar: "/avatar/1",
                     signup_mode: "local",
                 }).unwrap();
                 dispatch(setUser(user));
                 localStorage.setItem("user", JSON.stringify(user));
                 setOpen(false);
-                reset();
+                resetForm();
             } catch (error) {
                 console.error("Failed to sign up:", error);
                 setApiError(
@@ -146,7 +187,7 @@ const AuthButton = () => {
                 dispatch(setUser(user));
                 localStorage.setItem("user", JSON.stringify(user));
                 setOpen(false);
-                reset();
+                resetForm();
             } catch (err) {
                 console.error("Failed to sign up with Google:", err);
                 setApiError("Failed to sign up with Google");
@@ -160,7 +201,7 @@ const AuthButton = () => {
             onOpenChange={(open) => {
                 setOpen(open);
                 if (!open) {
-                    reset();
+                    resetForm();
                     setApiError("");
                 }
             }}
@@ -191,21 +232,20 @@ const AuthButton = () => {
                     />
                 </div>
 
-                <form
-                    onSubmit={handleSubmit(onSubmit)}
-                    className="flex flex-col gap-2"
-                >
+                <form onSubmit={onSubmit} className="flex flex-col gap-2">
                     <CustomInput
                         type="email"
                         label="Email"
                         error={errors.email}
-                        {...register("email")}
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
                     />
                     {!isLogin && (
                         <CustomInput
                             label="Username"
                             error={errors.username}
-                            {...register("username")}
+                            value={username}
+                            onChange={(e) => setUsername(e.target.value)}
                         />
                     )}
 
@@ -213,14 +253,16 @@ const AuthButton = () => {
                         type="password"
                         label="Password"
                         error={errors.password}
-                        {...register("password")}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
                     />
                     {!isLogin && (
                         <CustomInput
                             type="password"
                             label="Confirm Password"
                             error={errors.confirmPassword}
-                            {...register("confirmPassword")}
+                            value={confirmPassword}
+                            onChange={(e) => setConfirmPassword(e.target.value)}
                         />
                     )}
 
@@ -246,7 +288,7 @@ const AuthButton = () => {
                                 onClick={() => {
                                     setIsLogin(false);
                                     setApiError("");
-                                    reset();
+                                    resetForm();
                                 }}
                             >
                                 Sign Up
@@ -261,7 +303,7 @@ const AuthButton = () => {
                                 onClick={() => {
                                     setIsLogin(true);
                                     setApiError("");
-                                    reset();
+                                    resetForm();
                                 }}
                             >
                                 Login

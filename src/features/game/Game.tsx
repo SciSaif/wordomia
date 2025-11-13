@@ -49,6 +49,16 @@ const NEARBY_WORDS_MARGIN_RIGHT = 1;
 const NEARBY_WORDS_MARGIN_TOP = 1;
 const NEARBY_WORDS_MARGIN_BOTTOM = 2;
 
+// Direction map for word visibility calculation (constant to avoid recreating on every call)
+const DIRECTION_MAP: Record<string, { dx: number; dy: number }> = {
+    across: { dx: 1, dy: 0 },
+    down: { dx: 0, dy: 1 },
+    diag1: { dx: 1, dy: 1 }, // SE
+    diag2: { dx: -1, dy: 1 }, // SW
+    diag3: { dx: 1, dy: -1 }, // NE
+    diag4: { dx: -1, dy: -1 }, // NW
+};
+
 const Game = () => {
     const dispatch = useAppDispatch();
     const { wordSelectMode, viewport, showGrid } = useAppSelector(
@@ -183,16 +193,7 @@ const Game = () => {
         word: NearbyWord,
         bounds: VisibleBounds
     ) => {
-        const directionMap: Record<string, { dx: number; dy: number }> = {
-            across: { dx: 1, dy: 0 },
-            down: { dx: 0, dy: 1 },
-            diag1: { dx: 1, dy: 1 }, // SE
-            diag2: { dx: -1, dy: 1 }, // SW
-            diag3: { dx: 1, dy: -1 }, // NE
-            diag4: { dx: -1, dy: -1 }, // NW
-        };
-
-        const vector = directionMap[word.direction];
+        const vector = DIRECTION_MAP[word.direction];
         if (!vector) return false;
 
         // Compute the absolute starting point of the word

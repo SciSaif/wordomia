@@ -27,7 +27,6 @@ import {
     ExternalLink,
     Eye,
     Edit,
-    FileText,
 } from "lucide-react";
 import { Switch } from "../../components/ui/switch";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";

@@ -162,6 +162,15 @@ export const useKeyboardControls = ({
         (event: KeyboardEvent) => {
             if (disabled) return;
 
+            // Ignore keyboard controls if user is typing in an input/textarea
+            const activeElement = document.activeElement;
+            const isTyping =
+                activeElement instanceof HTMLInputElement ||
+                activeElement instanceof HTMLTextAreaElement ||
+                activeElement?.getAttribute("contenteditable") === "true";
+
+            if (isTyping) return;
+
             // Prevent default behavior for our controlled keys
             const controlledKeys = [
                 "w",
