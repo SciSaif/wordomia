@@ -70,25 +70,26 @@ export const useInputHandlers = (
         if (word.length > 0) {
             console.log("Selected word:", word);
 
-            // Check if word is present in chunks.nearbyWords
-            const chunk = chunks.find((chunk) =>
-                chunk.nearby_words.some(
-                    (wordObj) =>
-                        wordObj.word.toLowerCase() === word.toLowerCase()
-                )
-            );
+            // Optimized single-pass search through chunks and words with early exit
+            let foundChunk = undefined;
+            let foundWordObj = undefined;
 
-            if (chunk) {
-                console.log("Word found in chunk:", chunk);
-
-                // Find the specific word object
-                const foundWordObj = chunk.nearby_words.find(
-                    (wordObj) =>
-                        wordObj.word.toLowerCase() === word.toLowerCase()
+            for (const chunk of chunks) {
+                const wordObj = chunk.nearby_words.find(
+                    (w) => w.word.toLowerCase() === word.toLowerCase()
                 );
+                if (wordObj) {
+                    foundChunk = chunk;
+                    foundWordObj = wordObj;
+                    break; // Exit early once found
+                }
+            }
+
+            if (foundChunk && foundWordObj) {
+                console.log("Word found in chunk:", foundChunk);
 
                 // Check if word is already found
-                if (foundWordObj?.foundBy) {
+                if (foundWordObj.foundBy) {
                     console.log("Word already found!");
                     resetSelection();
                     return;
@@ -107,12 +108,12 @@ export const useInputHandlers = (
                 // User is logged in, proceed with normal flow
                 // Optimistically update local state first
                 if (onWordFound) {
-                    onWordFound(chunk._id, word);
+                    onWordFound(foundChunk._id, word);
                 }
 
                 // Then update backend
                 markWordFound({
-                    chunk_id: chunk._id,
+                    chunk_id: foundChunk._id,
                     word,
                 }).catch((error) => {
                     console.error("Failed to mark word as found:", error);
