@@ -123,7 +123,6 @@ const Game = () => {
                 return;
             }
             const { positionX, positionY, scale } = ref.state;
-            console.log("positionX", positionX);
 
             const viewportWidth = window.innerWidth;
             const viewportHeight = window.innerHeight;
@@ -424,15 +423,11 @@ const Game = () => {
         (x: number, y: number) => {
             if (!transformRef.current) return;
 
-            console.log("Navigating to chunk at cell coordinates:", { x, y });
-
             // Backend returns cell coordinates (e.g., x=0, y=20, x=40...)
             // These are the top-left cell coordinates of the chunk
             // Convert cell coordinates to pixel coordinates
             const targetX = x * CELL_SIZE;
             const targetY = y * CELL_SIZE;
-
-            console.log("Target pixel coordinates:", { targetX, targetY });
 
             // Calculate the center offset
             const viewportWidth = window.innerWidth;
@@ -445,19 +440,11 @@ const Game = () => {
             const positionX = -targetX * scale + viewportWidth / 2;
             const positionY = -targetY * scale + viewportHeight / 2;
 
-            console.log("Setting transform to:", {
-                positionX,
-                positionY,
-                scale,
-            });
-
             transformRef.current.setTransform(positionX, positionY, scale, 500);
 
             // Manually trigger chunk fetching after animation completes
             // We create a mock ref object with the expected state after transform
             setTimeout(() => {
-                console.log("Manually triggering chunk fetch after navigation");
-
                 // Create a ref-like object with the new state
                 const mockRef = {
                     state: {
@@ -483,11 +470,8 @@ const Game = () => {
 
             if (savedPosition) {
                 // Navigate to saved position
-                console.log("Loading saved position:", savedPosition);
                 handleNavigateToChunk(savedPosition.x, savedPosition.y);
             } else {
-                // No saved position - navigate to nearest available word
-                console.log("No saved position found. Finding nearest word...");
                 try {
                     const result = await triggerGetChunkWithWords({
                         map_id,
@@ -498,11 +482,6 @@ const Game = () => {
                         result.x !== null &&
                         result.y !== null
                     ) {
-                        console.log(
-                            "Navigating to nearest word at:",
-                            result.x,
-                            result.y
-                        );
                         handleNavigateToChunk(result.x, result.y);
                     }
                 } catch (error) {
@@ -527,7 +506,6 @@ const Game = () => {
 
         const saveInterval = setInterval(() => {
             const coords = currentCoordinatesRef.current;
-            console.log("Saving position to localStorage:", coords);
             saveMapPosition(map_id, coords.x, coords.y);
         }, 10000); // Save every 10 seconds
 

@@ -3,6 +3,7 @@ import { updateWordSelectMode } from "@/redux/features/slices/mainSlice";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { HandIcon, Move, Info } from "lucide-react";
 import NearbyWords from "./NearbyWords";
+import CoordinateNavigationDialog from "./CoordinateNavigationDialog";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -17,6 +18,7 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
         useAppSelector((state) => state.main);
 
     const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
+    const [showCoordinateDialog, setShowCoordinateDialog] = useState(false);
 
     const toggleWordSelectMode = () => {
         dispatch(updateWordSelectMode(!wordSelectMode));
@@ -76,14 +78,18 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 }}
                 >
-                    <motion.span
+                    <motion.button
                         key={`${coordinates.x}-${coordinates.y}`}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.2 }}
+                        onClick={() => setShowCoordinateDialog(true)}
+                        className="px-2 py-1 rounded transition-colors cursor-pointer hover:bg-black/10 dark:hover:bg-white/10"
+                        whileHover={{ scale: 1.05 }}
+                        whileTap={{ scale: 0.95 }}
                     >
                         ({coordinates.x}, {coordinates.y})
-                    </motion.span>
+                    </motion.button>
 
                     {/* Controls info button - Desktop only */}
                     <motion.button
@@ -193,6 +199,14 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
                     onNavigateToChunk={onNavigateToChunk}
                 />
             </div>
+
+            <CoordinateNavigationDialog
+                open={showCoordinateDialog}
+                onOpenChange={setShowCoordinateDialog}
+                mapId={mapId}
+                currentCoordinates={coordinates}
+                onNavigate={onNavigateToChunk}
+            />
         </footer>
     );
 };
