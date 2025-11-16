@@ -468,20 +468,20 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                         data-chunk-id={chunk.id}
                     >
                         <div
-                            className={`select-none font-game ${
+                            className={`select-none font-game letter-cell ${
                                 isSelected
-                                    ? "z-50 font-bold warp-effect"
+                                    ? "z-50 font-bold letter-pop warp-effect"
                                     : "transition-all text-slate-600 dark:text-slate-100"
                             }`}
                             style={{
                                 color: isSelected ? letterColor : "",
-                                animationDelay: isSelected
-                                    ? `${selectedIndex * 0.1}s`
-                                    : "",
+                                // animationDelay: isSelected
+                                //     ? `${selectedIndex * 0.1}s`
+                                //     : "",
                             }}
-                        >
-                            {cell.letter}
-                        </div>
+                            data-letter={cell.letter}
+                            aria-label={cell.letter}
+                        ></div>
                     </div>
                 );
             })}
