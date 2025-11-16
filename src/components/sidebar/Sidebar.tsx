@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "../ui/sheet";
 import { Button } from "../ui/button";
 import { X } from "lucide-react";
@@ -16,15 +16,32 @@ interface SidebarProps {
 
 const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
     const [showLeaderboard, setShowLeaderboard] = useState(false);
+    const [isOpen, setIsOpen] = useState(false);
+    const sidebarContentRef = useRef<HTMLDivElement>(null);
 
     const { data: mapProgress } = useGetMapProgressQuery(
         { map_id: mapId || "" },
         { skip: !mapId }
     );
 
+    const handleOutsideClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        // Only handle clicks on desktop (non-touch devices)
+        if (window.matchMedia("(pointer: fine)").matches) {
+            // Check if click is outside the inner sidebar content
+            if (
+                sidebarContentRef.current &&
+                !sidebarContentRef.current.contains(event.target as Node)
+            ) {
+                setIsOpen(false);
+            }
+        }
+    };
+
     return (
         <Sheet
+            open={isOpen}
             onOpenChange={(open) => {
+                setIsOpen(open);
                 if (!open) {
                     setShowLeaderboard(false);
                 }
@@ -34,9 +51,23 @@ const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
             <SheetContent
                 side="fullscreen"
                 hideClose
+                onPointerDownOutside={(e) => {
+                    // Only close on desktop when clicking outside
+                    if (window.matchMedia("(pointer: fine)").matches) {
+                        // Allow the default behavior (closing)
+                        return;
+                    }
+                    // Prevent closing on mobile/touch devices
+                    e.preventDefault();
+                }}
                 className="flex overflow-hidden flex-col items-center p-0 backdrop-blur-xl bg-white/30 dark:bg-black/30"
+                onClick={handleOutsideClick}
             >
-                <div className="flex overflow-hidden relative flex-col w-full max-w-md h-full rounded-3xl border shadow-2xl backdrop-blur-2xl border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 shadow-black/10 dark:shadow-black/50">
+                <div
+                    ref={sidebarContentRef}
+                    className="flex overflow-hidden relative flex-col w-full max-w-md h-full rounded-3xl border shadow-2xl backdrop-blur-2xl border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 shadow-black/10 dark:shadow-black/50"
+                    onClick={(e) => e.stopPropagation()}
+                >
                     {/* Custom Close Button */}
                     <SheetClose asChild>
                         <Button

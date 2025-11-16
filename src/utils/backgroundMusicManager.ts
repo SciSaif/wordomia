@@ -12,6 +12,8 @@ class BackgroundMusicManager {
         "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/Sonder(chosic.com).mp3",
         "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/Wildflowers-chosic.com_.mp3",
         "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/Magical-Moments-chosic.com_.mp3",
+        "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/china-chinese-asian-music-269847.mp3",
+        "https://pub-5698195300f645fe8fd895e46cb21564.r2.dev/wordomia/audio/asian-china-chinese-music-347990.mp3",
     ];
 
     private constructor() {
