@@ -14,6 +14,7 @@ export type Chunk = {
     y: number;
     cells: Cell[];
     nearby_words: NearbyWord[];
+    isBorder?: boolean; // True for border chunks (edge of map warning)
 };
 export type Direction =
     | "across"

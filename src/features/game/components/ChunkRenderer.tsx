@@ -3,6 +3,8 @@ import React, { useEffect, useRef, useState, memo } from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk, Cell } from "../../../types";
 import { cn } from "@/lib/utils";
+import { BorderChunkWarning } from "./BorderChunkWarning";
+import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
 
 // Color constants for found words (moved outside to avoid recreating on every render)
 const WORD_COLORS = [
@@ -50,6 +52,7 @@ interface ChunkRendererProps {
         visible: boolean
     ) => void;
     onMouseMove?: (mouseX: number, mouseY: number) => void;
+    mapBoundaries?: ReturnType<typeof calculateMapChunkBoundaries> | null;
 }
 
 // Custom comparison function for memo to optimize re-renders
@@ -61,6 +64,12 @@ const arePropsEqual = (
     if (prevProps.chunk.id !== nextProps.chunk.id) return false;
     if (prevProps.chunk.nearby_words !== nextProps.chunk.nearby_words)
         return false;
+
+    // Check if isBorder flag changed
+    if (prevProps.chunk.isBorder !== nextProps.chunk.isBorder) return false;
+
+    // Check if mapBoundaries changed (needed for border chunk letter calculation)
+    if (prevProps.mapBoundaries !== nextProps.mapBoundaries) return false;
 
     // Check if showAnswers or showGrid changed
     if (prevProps.showAnswers !== nextProps.showAnswers) return false;
@@ -96,6 +105,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
     showGrid = true,
     onWordHover,
     onMouseMove,
+    mapBoundaries,
 }) => {
     // Track newly found words for animation
     const [newlyFoundWords, setNewlyFoundWords] = useState<Set<string>>(
@@ -355,7 +365,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 <div
                     key={`found-word-${index}`}
                     className={`absolute z-10 ${
-                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""}`}
+                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""
+                    }`}
                     style={{
                         top,
                         left,
@@ -393,7 +404,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""}`}
+                            isNewlyFound ? "word-found-animation" : ""
+                        }`}
                         style={{
                             transformOrigin: "center center",
                         }}
@@ -417,6 +429,16 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 <div className="absolute left-0 z-10 text-[10px] py-0 bg-white/75 dark:bg-black/10 text-black/50 dark:text-white/50 -top-[1px]">
                     {chunk.id}
                 </div>
+            )}
+
+            {/* Border warning text for border chunks */}
+            {chunk.isBorder && mapBoundaries && (
+                <BorderChunkWarning
+                    chunkWidth={chunkWidth}
+                    chunkX={chunk.x}
+                    chunkY={chunk.y}
+                    boundaries={mapBoundaries}
+                />
             )}
 
             {/* Render the found words highlights */}

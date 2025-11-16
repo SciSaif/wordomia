@@ -38,6 +38,11 @@ import {
     saveMapPosition,
     loadMapPosition,
 } from "../../utils/mapPositionStorage";
+import {
+    generateBorderChunk,
+    calculateMapChunkBoundaries,
+    isBorderChunk,
+} from "../../utils/borderChunkUtils";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -75,6 +80,11 @@ const Game = () => {
     const transformRef = useRef<ReactZoomPanPinchRef>(null);
     const [mapSize, setMapSize] = useState<number | null>(null);
     const mapSizeSetRef = useRef(false);
+
+    // Store map chunk boundaries to pass to border chunks
+    const [mapBoundaries, setMapBoundaries] = useState<ReturnType<
+        typeof calculateMapChunkBoundaries
+    > | null>(null);
 
     // Track whether user is actively selecting a word to prevent chunk unloading
     const [isSelecting, setIsSelecting] = useState(false);
@@ -117,6 +127,51 @@ const Game = () => {
     useAudioInitialization();
 
     // Removed useEffect for generateGrid
+
+    // Function to fetch a chunk from the backend
+    const fetchChunk = useCallback(
+        async (x: number, y: number, chunkId: string) => {
+            try {
+                if (!map_id) return;
+                const data: MapChunk = await triggerGetMapChunk(
+                    {
+                        x,
+                        y,
+                        map_id,
+                    },
+                    true
+                ).unwrap();
+
+                // Store map_size from the first chunk we fetch
+                if (data && data.map_size && !mapSizeSetRef.current) {
+                    setMapSize(data.map_size);
+                    mapSizeSetRef.current = true;
+                }
+
+                if (data && data.chunk) {
+                    const newChunk = parseChunkContent(data);
+
+                    setChunks((prev) => {
+                        // Combine existing chunks with the new chunk
+                        const updatedChunks = prev.some(
+                            (chunk) => chunk.id === newChunk.id
+                        )
+                            ? prev
+                            : [...prev, newChunk];
+
+                        // Update the ref
+                        chunksRef.current = updatedChunks;
+
+                        return updatedChunks;
+                    });
+                }
+            } catch (error) {
+                console.error("Error in fetching chunk:", error);
+                // Handle error (e.g., display a message or retry)
+            }
+        },
+        [map_id, triggerGetMapChunk]
+    );
 
     const handleViewChange = useCallback(
         (ref: ReactZoomPanPinchRef) => {
@@ -173,7 +228,65 @@ const Game = () => {
                 Math.floor(y_grid_bottom / CHUNK_SIZE) + bufferChunks;
 
             const visibleChunkIds = new Set<string>();
+            const borderChunkIds = new Set<string>();
 
+            // Calculate map boundaries if mapSize is available
+            if (mapSize) {
+                const boundaries = calculateMapChunkBoundaries(mapSize);
+                setMapBoundaries(boundaries);
+
+                // Generate border chunks that are visible
+                for (
+                    let chunkX = chunk_x_min;
+                    chunkX <= chunk_x_max;
+                    chunkX++
+                ) {
+                    for (
+                        let chunkY = chunk_y_min;
+                        chunkY <= chunk_y_max;
+                        chunkY++
+                    ) {
+                        const chunkXCoord = chunkX * CHUNK_SIZE;
+                        const chunkYCoord = chunkY * CHUNK_SIZE;
+
+                        // Check if this chunk is a border chunk
+                        const isBorder = isBorderChunk(
+                            chunkX,
+                            chunkY,
+                            boundaries
+                        );
+
+                        if (isBorder) {
+                            const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
+                            borderChunkIds.add(chunkId);
+                            visibleChunkIds.add(chunkId);
+
+                            // Generate border chunk if it doesn't exist
+                            if (
+                                !chunksRef.current.some(
+                                    (chunk) => chunk.id === chunkId
+                                )
+                            ) {
+                                const borderChunk = generateBorderChunk(
+                                    chunkXCoord,
+                                    chunkYCoord
+                                );
+                                setChunks((prev) => {
+                                    const updatedChunks = prev.some(
+                                        (chunk) => chunk.id === borderChunk.id
+                                    )
+                                        ? prev
+                                        : [...prev, borderChunk];
+                                    chunksRef.current = updatedChunks;
+                                    return updatedChunks;
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Process regular chunks (inside map boundaries)
             for (let chunkX = chunk_x_min; chunkX <= chunk_x_max; chunkX++) {
                 for (
                     let chunkY = chunk_y_min;
@@ -183,6 +296,10 @@ const Game = () => {
                     const chunkXCoord = chunkX * CHUNK_SIZE;
                     const chunkYCoord = chunkY * CHUNK_SIZE;
                     const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
+
+                    // Skip if it's a border chunk (already processed)
+                    if (borderChunkIds.has(chunkId)) continue;
+
                     visibleChunkIds.add(chunkId);
 
                     if (
@@ -209,7 +326,7 @@ const Game = () => {
                 return filteredChunks;
             });
         },
-        [dispatch, isSelecting]
+        [dispatch, isSelecting, mapSize, fetchChunk]
     );
 
     const isWordVisible = useCallback(
@@ -248,50 +365,6 @@ const Game = () => {
             return true;
         },
         []
-    );
-    // Function to fetch a chunk from the backend
-    const fetchChunk = useCallback(
-        async (x: number, y: number, chunkId: string) => {
-            try {
-                if (!map_id) return;
-                const data: MapChunk = await triggerGetMapChunk(
-                    {
-                        x,
-                        y,
-                        map_id,
-                    },
-                    true
-                ).unwrap();
-
-                // Store map_size from the first chunk we fetch
-                if (data && data.map_size && !mapSizeSetRef.current) {
-                    setMapSize(data.map_size);
-                    mapSizeSetRef.current = true;
-                }
-
-                if (data && data.chunk) {
-                    const newChunk = parseChunkContent(data);
-
-                    setChunks((prev) => {
-                        // Combine existing chunks with the new chunk
-                        const updatedChunks = prev.some(
-                            (chunk) => chunk.id === newChunk.id
-                        )
-                            ? prev
-                            : [...prev, newChunk];
-
-                        // Update the ref
-                        chunksRef.current = updatedChunks;
-
-                        return updatedChunks;
-                    });
-                }
-            } catch (error) {
-                console.error("Error in fetching chunk:", error);
-                // Handle error (e.g., display a message or retry)
-            }
-        },
-        [map_id, triggerGetMapChunk]
     );
 
     // Function to parse chunk content into Chunk object
@@ -561,6 +634,7 @@ const Game = () => {
                                 }
                                 showAnswers={showAnswers}
                                 showGrid={showGrid}
+                                mapBoundaries={mapBoundaries}
                             />
                         </TransformComponent>
                     </>

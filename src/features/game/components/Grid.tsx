@@ -9,6 +9,7 @@ import { useKeyboardControls } from "@/hooks/useKeyboardControls";
 import { useAppSelector } from "@/redux/hooks";
 import { useAutoPan } from "@/hooks/useAutoPan";
 import { FoundWordPopup } from "./FoundWordPopup";
+import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
 
 interface GridProps {
     chunks: Chunk[];
@@ -18,6 +19,7 @@ interface GridProps {
     onSelectionStateChange?: (isSelecting: boolean) => void;
     showAnswers?: boolean;
     showGrid?: boolean;
+    mapBoundaries?: ReturnType<typeof calculateMapChunkBoundaries> | null;
 }
 
 const Grid: React.FC<GridProps> = ({
@@ -28,6 +30,7 @@ const Grid: React.FC<GridProps> = ({
     onSelectionStateChange,
     showAnswers = false,
     showGrid = true,
+    mapBoundaries,
 }) => {
     const { wordSelectMode, nearbyWordsExpanded } = useAppSelector(
         (state) => state.main
@@ -341,6 +344,7 @@ const Grid: React.FC<GridProps> = ({
                     showGrid={showGrid}
                     onWordHover={handleWordHover}
                     onMouseMove={handlePopupMouseMove}
+                    mapBoundaries={mapBoundaries}
                 />
             ))}
 
