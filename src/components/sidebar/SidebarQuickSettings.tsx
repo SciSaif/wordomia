@@ -65,8 +65,8 @@ const SidebarQuickSettings = () => {
         const volume = value[0];
         setSoundVolume(volume);
 
-        // Convert from 0-100 to 0-5 scale for audioManager
-        const normalizedVolume = (volume / 100) * 5;
+        // Convert from 0-100 to 0-2 scale for audioManager
+        const normalizedVolume = (volume / 100) * 2;
         audioManager.setClickVolume(normalizedVolume);
         audioManager.setBubblePopVolume(normalizedVolume);
 
@@ -83,7 +83,7 @@ const SidebarQuickSettings = () => {
     const adjustSoundVolume = (delta: number) => {
         const newVolume = Math.max(0, Math.min(100, soundVolume + delta));
         setSoundVolume(newVolume);
-        const normalizedVolume = (newVolume / 100) * 5;
+        const normalizedVolume = (newVolume / 100) * 2;
         audioManager.setClickVolume(normalizedVolume);
         audioManager.setBubblePopVolume(normalizedVolume);
         localStorage.setItem("soundEffectsVolume", newVolume.toString());

@@ -161,13 +161,13 @@ class AudioManager {
     // Optional: Method to change volume/gain for click sound
     public setClickVolume(volume: number): void {
         // With Web Audio API, we can go beyond 1.0 to amplify
-        this.clickGainValue = Math.max(0, Math.min(5.0, volume)); // Allow up to 5x amplification
+        this.clickGainValue = Math.max(0, Math.min(2.0, volume)); // Allow up to 2x amplification
     }
 
     // Optional: Method to change volume/gain for bubble-pop sound
     public setBubblePopVolume(volume: number): void {
         // With Web Audio API, we can go beyond 1.0 to amplify
-        this.bubblePopGainValue = Math.max(0, Math.min(5.0, volume)); // Allow up to 5x amplification
+        this.bubblePopGainValue = Math.max(0, Math.min(2.0, volume)); // Allow up to 2x amplification
     }
 
     // Mute/unmute methods
@@ -211,8 +211,8 @@ class AudioManager {
         const saved = localStorage.getItem("soundEffectsVolume");
         if (saved !== null) {
             const volume = parseFloat(saved);
-            // Convert from 0-100 to 0-5 scale for audioManager
-            const normalizedVolume = (volume / 100) * 5;
+            // Convert from 0-100 to 0-2 scale for audioManager
+            const normalizedVolume = (volume / 100) * 2;
             this.clickGainValue = normalizedVolume;
             this.bubblePopGainValue = normalizedVolume;
         }

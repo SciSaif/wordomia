@@ -16,6 +16,7 @@ class BackgroundMusicManager {
 
     private constructor() {
         this.loadPreference();
+        this.loadVolumePreference();
         this.initializeAudio();
     }
 
@@ -31,7 +32,19 @@ class BackgroundMusicManager {
             // Create audio element
             this.audio = new Audio();
             this.audio.loop = false; // We'll handle looping manually to switch tracks
-            this.audio.volume = 0.3; // Set a moderate volume (30%)
+
+            // Load saved volume or use default
+            const savedVolume = localStorage.getItem("backgroundMusicVolume");
+            if (savedVolume !== null) {
+                const volume = parseFloat(savedVolume);
+                if (!isNaN(volume) && volume >= 0 && volume <= 1) {
+                    this.audio.volume = volume;
+                } else {
+                    this.audio.volume = 0.3; // Default: 30%
+                }
+            } else {
+                this.audio.volume = 0.3; // Default: 30%
+            }
 
             // Handle track ending - play next random track
             this.audio.addEventListener("ended", () => {
@@ -213,6 +226,7 @@ class BackgroundMusicManager {
         }
 
         this.audio.volume = Math.max(0, Math.min(1, volume));
+        this.saveVolumePreference();
     }
 
     /**
@@ -240,6 +254,27 @@ class BackgroundMusicManager {
         } else {
             this.isEnabled = saved === "true";
         }
+    }
+
+    /**
+     * Save volume preference to localStorage
+     */
+    private saveVolumePreference(): void {
+        if (this.audio) {
+            localStorage.setItem(
+                "backgroundMusicVolume",
+                this.audio.volume.toString()
+            );
+        }
+    }
+
+    /**
+     * Load volume preference from localStorage
+     * Note: Volume is actually set in initializeAudio() after audio element is created
+     */
+    private loadVolumePreference(): void {
+        // Volume loading is handled in initializeAudio() where the audio element is created
+        // This method is kept for consistency with loadPreference() pattern
     }
 
     /**
