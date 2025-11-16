@@ -22,46 +22,84 @@ export const BACKGROUND_IMAGE_URLS = [
 
 // Configuration for background image generation
 const CONFIG = {
-    horizontalSpacing: 25, // Horizontal distance between images in cell coordinates (30 cells * 40px = 1200px)
-    verticalSpacing: 15, // Vertical distance between images in cell coordinates (30 cells * 40px = 1200px)
-    gridSize: 20, // Number of images in each direction from center
+    horizontalSpacing: 25, // Horizontal distance between images in cell coordinates
+    verticalSpacing: 15, // Vertical distance between images in cell coordinates
     maxWidth: 1200, // Maximum image width in pixels (1200px / 40px per cell = 30 cells)
     maxHeight: 1000, // Maximum image height in pixels (1000px / 40px per cell = 25 cells)
     opacity: 0.45, // Fixed opacity for all images
 };
 
 /**
+ * Calculates the grid size based on map dimensions
+ * Map goes from -mapSize/2 to mapSize/2 in both directions
+ * @param mapSize - The total map size (e.g., 200 means range from -100 to 100)
+ * @returns Object with horizontal and vertical grid sizes
+ */
+const calculateGridSize = (mapSize: number) => {
+    // Calculate how many images we need in each direction from center
+    // We use Math.ceil to ensure we cover the entire map range
+    // Add buffer of 2 to ensure complete coverage
+    const horizontalGridSize =
+        Math.ceil(mapSize / 2 / CONFIG.horizontalSpacing) + 200;
+    const verticalGridSize =
+        Math.ceil(mapSize / 2 / CONFIG.verticalSpacing) + 200;
+
+    return {
+        horizontalGridSize,
+        verticalGridSize,
+    };
+};
+
+/**
  * Generates evenly distributed background images across the map
  * Images are placed in a perfect grid with no overlap
+ * @param mapSize - The total map size (e.g., 200 means range from -100 to 100)
  * @returns Array of background image configurations
  */
-export const generateScatteredImages = (): BackgroundImage[] => {
+export const generateScatteredImages = (mapSize: number): BackgroundImage[] => {
     const images: BackgroundImage[] = [];
     let imageIndex = 0;
 
-    // Generate images in a perfect grid pattern around the map
-    for (let i = -CONFIG.gridSize; i <= CONFIG.gridSize; i++) {
-        for (let j = -CONFIG.gridSize; j <= CONFIG.gridSize; j++) {
-            // Cycle through images evenly instead of random selection
-            const imageUrl =
-                BACKGROUND_IMAGE_URLS[
-                    imageIndex % BACKGROUND_IMAGE_URLS.length
-                ];
-            imageIndex++;
+    // Calculate grid size based on map dimensions
+    const { horizontalGridSize, verticalGridSize } = calculateGridSize(mapSize);
 
-            images.push({
-                url: imageUrl,
-                x: i * CONFIG.horizontalSpacing,
-                y: j * CONFIG.verticalSpacing,
-                maxWidth: CONFIG.maxWidth,
-                maxHeight: CONFIG.maxHeight,
-                opacity: CONFIG.opacity,
-            });
+    // Generate images in a perfect grid pattern covering the entire map
+    for (let i = -horizontalGridSize; i <= horizontalGridSize; i++) {
+        for (let j = -verticalGridSize; j <= verticalGridSize; j++) {
+            const x = i * CONFIG.horizontalSpacing;
+            const y = j * CONFIG.verticalSpacing;
+
+            // Allow images that are within the map bounds OR one spacing unit beyond
+            // This ensures complete coverage, especially at the edges
+            const minCoord = -mapSize / 2;
+            const maxCoord = mapSize / 2;
+            const horizontalBuffer = CONFIG.horizontalSpacing;
+            const verticalBuffer = CONFIG.verticalSpacing;
+
+            if (
+                x >= minCoord - horizontalBuffer &&
+                x <= maxCoord + horizontalBuffer &&
+                y >= minCoord - verticalBuffer &&
+                y <= maxCoord + verticalBuffer
+            ) {
+                // Cycle through images evenly instead of random selection
+                const imageUrl =
+                    BACKGROUND_IMAGE_URLS[
+                        imageIndex % BACKGROUND_IMAGE_URLS.length
+                    ];
+                imageIndex++;
+
+                images.push({
+                    url: imageUrl,
+                    x,
+                    y,
+                    maxWidth: CONFIG.maxWidth,
+                    maxHeight: CONFIG.maxHeight,
+                    opacity: CONFIG.opacity,
+                });
+            }
         }
     }
 
     return images;
 };
-
-// Export the generated images
-export const BACKGROUND_IMAGES = generateScatteredImages();

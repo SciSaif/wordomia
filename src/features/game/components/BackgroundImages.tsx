@@ -48,7 +48,7 @@ const BackgroundImageItem: React.FC<{ image: BackgroundImage }> = ({
                 opacity: isLoaded ? opacity : 0,
                 transition: "opacity 2s ease-in-out",
                 zIndex: 0,
-                // border: "2px solid red",
+                border: "1px solid red",
             }}
         >
             <img

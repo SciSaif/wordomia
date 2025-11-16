@@ -8,7 +8,7 @@ import {
     CHUNK_SIZE,
     MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS,
 } from "../../settings";
-import { BACKGROUND_IMAGES } from "../../config/backgroundImages";
+import { generateScatteredImages } from "../../config/backgroundImages";
 import { Chunk, Cell } from "../../types";
 import { useCallback, useEffect, useRef, useState } from "react";
 // Removed generateGrid and getChunk imports
@@ -73,6 +73,8 @@ const Game = () => {
     const [chunks, setChunks] = useState<Chunk[]>([]);
     const chunksRef = useRef<Chunk[]>([]);
     const transformRef = useRef<ReactZoomPanPinchRef>(null);
+    const [mapSize, setMapSize] = useState<number | null>(null);
+    const mapSizeSetRef = useRef(false);
 
     // Track whether user is actively selecting a word to prevent chunk unloading
     const [isSelecting, setIsSelecting] = useState(false);
@@ -260,6 +262,12 @@ const Game = () => {
                     },
                     true
                 ).unwrap();
+
+                // Store map_size from the first chunk we fetch
+                if (data && data.map_size && !mapSizeSetRef.current) {
+                    setMapSize(data.map_size);
+                    mapSizeSetRef.current = true;
+                }
 
                 if (data && data.chunk) {
                     const newChunk = parseChunkContent(data);
@@ -536,7 +544,11 @@ const Game = () => {
                 {() => (
                     <>
                         <TransformComponent>
-                            <BackgroundImages images={BACKGROUND_IMAGES} />
+                            {mapSize && (
+                                <BackgroundImages
+                                    images={generateScatteredImages(mapSize)}
+                                />
+                            )}
                             <Grid
                                 chunks={chunks}
                                 onViewChange={handleViewChange}
