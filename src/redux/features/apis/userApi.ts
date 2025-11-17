@@ -34,8 +34,21 @@ export const userApi = apiSlice.injectEndpoints({
                 body: data,
             }),
         }),
+        updateProfile: build.mutation<
+            { message: string; user: User },
+            {
+                username?: string;
+                avatar?: string;
+            }
+        >({
+            query: (data) => ({
+                url: "user/profile",
+                method: "PUT",
+                body: data,
+            }),
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useSignUpMutation, useLoginMutation } = userApi;
+export const { useSignUpMutation, useLoginMutation, useUpdateProfileMutation } = userApi;

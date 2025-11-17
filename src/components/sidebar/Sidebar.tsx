@@ -6,6 +6,7 @@ import SidebarProfile from "./SidebarProfile";
 import SidebarQuickSettings from "./SidebarQuickSettings";
 import SidebarMapProgress from "./SidebarMapProgress";
 import SidebarLeaderboard from "./SidebarLeaderboard";
+import ProfileEdit from "./ProfileEdit";
 import { useGetMapProgressQuery } from "@/redux/features/apis/mapApi";
 
 interface SidebarProps {
@@ -16,6 +17,7 @@ interface SidebarProps {
 
 const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
     const [showLeaderboard, setShowLeaderboard] = useState(false);
+    const [showProfileEdit, setShowProfileEdit] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const sidebarContentRef = useRef<HTMLDivElement>(null);
 
@@ -44,6 +46,7 @@ const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
                 setIsOpen(open);
                 if (!open) {
                     setShowLeaderboard(false);
+                    setShowProfileEdit(false);
                 }
             }}
         >
@@ -83,45 +86,58 @@ const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
                         </Button>
                     </SheetClose>
 
-                    {/* Main View */}
-                    {!showLeaderboard && (
+                    {/* Profile Edit View */}
+                    {showProfileEdit ? (
+                        <ProfileEdit onBack={() => setShowProfileEdit(false)} />
+                    ) : (
                         <>
-                            {/* Top Section */}
-                            <div className="flex-shrink-0 p-6 pb-4 space-y-4">
-                                <SidebarQuickSettings />
-                                {mapId && mapProgress && (
-                                    <SidebarMapProgress
-                                        progress={mapProgress.progress}
-                                        found={mapProgress.foundWords}
-                                        total={mapProgress.totalWords}
-                                    />
-                                )}
-                                {children}
-                            </div>
+                            {/* Main View */}
+                            {!showLeaderboard && (
+                                <>
+                                    {/* Top Section */}
+                                    <div className="flex-shrink-0 p-6 pb-4 space-y-4">
+                                        <SidebarQuickSettings />
+                                        {mapId && mapProgress && (
+                                            <SidebarMapProgress
+                                                progress={mapProgress.progress}
+                                                found={mapProgress.foundWords}
+                                                total={mapProgress.totalWords}
+                                            />
+                                        )}
+                                        {children}
+                                    </div>
 
-                            {/* Middle Section - Scrollable Content */}
-                            <div className="overflow-y-auto flex-1 px-6 pb-4">
-                                {mapId && (
-                                    <SidebarLeaderboard
-                                        mapId={mapId}
-                                        showFull={false}
-                                        onToggleView={setShowLeaderboard}
-                                    />
-                                )}
-                            </div>
+                                    {/* Middle Section - Scrollable Content */}
+                                    <div className="overflow-y-auto flex-1 px-6 pb-4">
+                                        {mapId && (
+                                            <SidebarLeaderboard
+                                                mapId={mapId}
+                                                showFull={false}
+                                                onToggleView={
+                                                    setShowLeaderboard
+                                                }
+                                            />
+                                        )}
+                                    </div>
 
-                            {/* Profile Section - Bottom */}
-                            <SidebarProfile />
+                                    {/* Profile Section - Bottom */}
+                                    <SidebarProfile
+                                        onEditClick={() =>
+                                            setShowProfileEdit(true)
+                                        }
+                                    />
+                                </>
+                            )}
+
+                            {/* Full Leaderboard View */}
+                            {showLeaderboard && mapId && (
+                                <SidebarLeaderboard
+                                    mapId={mapId}
+                                    showFull={true}
+                                    onToggleView={setShowLeaderboard}
+                                />
+                            )}
                         </>
-                    )}
-
-                    {/* Full Leaderboard View */}
-                    {showLeaderboard && mapId && (
-                        <SidebarLeaderboard
-                            mapId={mapId}
-                            showFull={true}
-                            onToggleView={setShowLeaderboard}
-                        />
                     )}
                 </div>
             </SheetContent>
