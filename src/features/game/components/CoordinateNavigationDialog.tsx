@@ -130,16 +130,18 @@ const CoordinateNavigationDialog = ({
                         Navigate to Coordinate
                     </DialogTitle>
                     <DialogDescription className="tracking-tight">
-                        Enter the coordinates you want to navigate to on the map.
+                        Enter the coordinates you want to navigate to on the
+                        map.
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="grid gap-4 py-4">
                     {/* Map Limits Display - Single Line */}
                     {limits && (
-                        <div className="rounded-lg border border-white/20 dark:border-white/10 bg-white/30 dark:bg-black/30 backdrop-blur-sm p-3 text-xs tracking-tight">
+                        <div className="p-3 text-xs tracking-tight rounded-lg border backdrop-blur-sm border-white/20 dark:border-white/10 bg-white/30 dark:bg-black/30">
                             <div className="font-semibold text-foreground">
-                                Map Limits: X: {limits.minX} to {limits.maxX}, Y: {limits.minY} to {limits.maxY}
+                                Map Limits: X: {limits.minX} to {limits.maxX},
+                                Y: {limits.minY} to {limits.maxY}
                             </div>
                         </div>
                     )}
@@ -147,7 +149,10 @@ const CoordinateNavigationDialog = ({
                     {/* Coordinate Inputs */}
                     <div className="grid gap-4 sm:grid-cols-2">
                         <div className="space-y-2">
-                            <Label htmlFor="x-coordinate" className="tracking-tight">
+                            <Label
+                                htmlFor="x-coordinate"
+                                className="tracking-tight"
+                            >
                                 X Coordinate
                             </Label>
                             <Input
@@ -165,7 +170,10 @@ const CoordinateNavigationDialog = ({
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="y-coordinate" className="tracking-tight">
+                            <Label
+                                htmlFor="y-coordinate"
+                                className="tracking-tight"
+                            >
                                 Y Coordinate
                             </Label>
                             <Input
@@ -186,14 +194,14 @@ const CoordinateNavigationDialog = ({
 
                     {/* Error Message */}
                     {error && (
-                        <div className="rounded-md border border-destructive/50 bg-destructive/10 backdrop-blur-sm p-2 text-xs text-destructive tracking-tight">
+                        <div className="p-2 text-xs tracking-tight rounded-md border backdrop-blur-sm border-destructive/50 bg-destructive/10 text-destructive">
                             {error}
                         </div>
                     )}
 
                     {/* Loading State */}
                     {isLoading && (
-                        <div className="text-center text-sm text-muted-foreground tracking-tight">
+                        <div className="text-sm tracking-tight text-center text-muted-foreground">
                             Loading map information...
                         </div>
                     )}
@@ -202,11 +210,15 @@ const CoordinateNavigationDialog = ({
                 <DialogFooter>
                     <Button
                         variant="outline"
-                        onClick={() => onOpenChange(false)}
-                        disabled={isLoading}
+                        onClick={() => {
+                            setError(null);
+                            onNavigate(0, 0);
+                            onOpenChange(false);
+                        }}
+                        disabled={isLoading || mapSize === null}
                         className="backdrop-blur-sm"
                     >
-                        Cancel
+                        Go to (0,0)
                     </Button>
                     <Button
                         onClick={handleNavigate}
@@ -222,4 +234,3 @@ const CoordinateNavigationDialog = ({
 };
 
 export default CoordinateNavigationDialog;
-
