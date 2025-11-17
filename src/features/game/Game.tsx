@@ -231,8 +231,11 @@ const Game = () => {
             const borderChunkIds = new Set<string>();
 
             // Calculate map boundaries if mapSize is available
+            let boundaries: ReturnType<
+                typeof calculateMapChunkBoundaries
+            > | null = null;
             if (mapSize) {
-                const boundaries = calculateMapChunkBoundaries(mapSize);
+                boundaries = calculateMapChunkBoundaries(mapSize);
                 setMapBoundaries(boundaries);
 
                 // Generate border chunks that are visible
@@ -287,12 +290,26 @@ const Game = () => {
             }
 
             // Process regular chunks (inside map boundaries)
+            // If boundaries are known, only fetch chunks within the map
+            // If boundaries are not yet known (initial load), allow fetching to get mapSize
             for (let chunkX = chunk_x_min; chunkX <= chunk_x_max; chunkX++) {
                 for (
                     let chunkY = chunk_y_min;
                     chunkY <= chunk_y_max;
                     chunkY++
                 ) {
+                    // If we have boundaries, skip chunks that are outside the map boundaries
+                    if (boundaries) {
+                        if (
+                            chunkX < boundaries.mapChunkXMin ||
+                            chunkX > boundaries.mapChunkXMax ||
+                            chunkY < boundaries.mapChunkYMin ||
+                            chunkY > boundaries.mapChunkYMax
+                        ) {
+                            continue;
+                        }
+                    }
+
                     const chunkXCoord = chunkX * CHUNK_SIZE;
                     const chunkYCoord = chunkY * CHUNK_SIZE;
                     const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
