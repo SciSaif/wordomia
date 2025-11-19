@@ -115,12 +115,12 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
     const showArrows = maps.length > 2;
 
     return (
-        <div className="relative w-full flex justify-center">
+        <div className="flex relative justify-center w-full">
             {/* Scroll Buttons - only show if more than 2 items */}
             {showArrows && canScrollLeft && (
                 <button
                     onClick={() => scroll("left")}
-                    className="absolute left-0 top-1/2 z-20 flex items-center justify-center w-8 h-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-purple-500/90 to-pink-500/90 text-white shadow-lg backdrop-blur-sm hover:scale-110 transition-transform"
+                    className="flex absolute left-0 top-1/2 z-20 justify-center items-center w-8 h-8 text-white bg-gradient-to-r rounded-full shadow-lg backdrop-blur-sm transition-transform -translate-y-1/2 from-purple-500/90 to-pink-500/90 hover:scale-110"
                 >
                     <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -129,7 +129,7 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
             {showArrows && canScrollRight && (
                 <button
                     onClick={() => scroll("right")}
-                    className="absolute right-0 top-1/2 z-20 flex items-center justify-center w-8 h-8 -translate-y-1/2 rounded-full bg-gradient-to-r from-purple-500/90 to-pink-500/90 text-white shadow-lg backdrop-blur-sm hover:scale-110 transition-transform"
+                    className="flex absolute right-0 top-1/2 z-20 justify-center items-center w-8 h-8 text-white bg-gradient-to-r rounded-full shadow-lg backdrop-blur-sm transition-transform -translate-y-1/2 from-purple-500/90 to-pink-500/90 hover:scale-110"
                 >
                     <ChevronRight className="w-4 h-4" />
                 </button>
@@ -160,7 +160,7 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                     <Link
                         key={map.map_id}
                         to={`/game/${map.map_id}`}
-                        className="group flex-shrink-0"
+                        className="flex-shrink-0 group"
                         style={{
                             transform: `perspective(1000px) rotateY(${
                                 index % 2 === 0 ? "-2deg" : "2deg"
@@ -169,9 +169,9 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                     >
                         <div className="relative w-[calc((100vw-2rem)/2-0.75rem)] sm:w-48 md:w-56 h-40 sm:h-44 p-3 sm:p-4 rounded-xl border backdrop-blur-md transition-all duration-300 bg-slate-800/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-purple-500/50 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/20 flex flex-col">
                             {/* Curved effect */}
-                            <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                            <div className="absolute inset-0 bg-gradient-to-br rounded-xl opacity-0 transition-opacity duration-300 from-purple-500/10 to-pink-500/10 group-hover:opacity-100" />
 
-                            <div className="relative z-10 flex flex-col h-full">
+                            <div className="flex relative z-10 flex-col h-full">
                                 <h3 className="mb-1.5 sm:mb-2 text-sm sm:text-base font-bold text-white transition-colors group-hover:text-purple-400 line-clamp-1">
                                     {map.map_name || map.map_id}
                                 </h3>
@@ -182,25 +182,25 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                                 )}
 
                                 {/* Stats - single unified display */}
-                                <div className="flex-1 grid grid-cols-2 gap-2 sm:gap-3">
+                                <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3">
                                     <div className="flex items-center space-x-1.5 sm:space-x-2">
-                                        <Target className="flex-shrink-0 w-3 h-3 sm:w-4 sm:h-4 text-green-400" />
+                                        <Target className="flex-shrink-0 w-3 h-3 text-green-400 sm:w-4 sm:h-4" />
                                         <div className="min-w-0">
                                             <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
                                                 Total
                                             </p>
-                                            <p className="text-xs sm:text-sm font-semibold text-white truncate">
+                                            <p className="text-xs font-semibold text-white truncate sm:text-sm">
                                                 {map.stats.totalWords.toLocaleString()}
                                             </p>
                                         </div>
                                     </div>
                                     <div className="flex items-center space-x-1.5 sm:space-x-2">
-                                        <TrendingUp className="flex-shrink-0 w-3 h-3 sm:w-4 sm:h-4 text-purple-400" />
+                                        <TrendingUp className="flex-shrink-0 w-3 h-3 text-purple-400 sm:w-4 sm:h-4" />
                                         <div className="min-w-0">
                                             <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
                                                 Found
                                             </p>
-                                            <p className="text-xs sm:text-sm font-semibold text-white truncate">
+                                            <p className="text-xs font-semibold text-white truncate sm:text-sm">
                                                 {map.stats.foundWords.toLocaleString()}
                                             </p>
                                         </div>
@@ -208,7 +208,7 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                                 </div>
 
                                 {map.category && (
-                                    <div className="pt-2 sm:pt-3 mt-auto border-t border-slate-700 flex-shrink-0">
+                                    <div className="flex-shrink-0 pt-2 mt-auto border-t sm:pt-3 border-slate-700">
                                         <span className="text-[10px] sm:text-xs tracking-tight text-slate-500">
                                             {map.category}
                                         </span>
@@ -219,15 +219,8 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                     </Link>
                 ))}
             </div>
-
-            <style jsx>{`
-                .scrollbar-hide::-webkit-scrollbar {
-                    display: none;
-                }
-            `}</style>
         </div>
     );
 };
 
 export default MapCarousel;
-
