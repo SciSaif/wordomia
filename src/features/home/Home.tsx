@@ -1,142 +1,156 @@
-import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
-import { BackgroundLines } from "@/components/ui/background-lines";
-import HomeFooter from "./components/HomeFooter";
+import { useEffect, useState } from "react";
 import { useAppSelector } from "../../redux/hooks";
-import { Shield, Target, TrendingUp } from "lucide-react";
 import { useGetPublishedMapsQuery } from "../../redux/features/apis/adminApi";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
+import MapHeader from "./components/MapHeader";
+import PlayfulButton from "./components/PlayfulButton";
+import MapCarousel from "./components/MapCarousel";
+import SidebarButton from "./components/SidebarButton";
 
 const Home = () => {
     const { user } = useAppSelector((state) => state.user);
     const { data, isLoading } = useGetPublishedMapsQuery();
 
-    // Enable audio on first user interaction to handle browser autoplay restrictions
+    // Enable audio on first user interaction
     useAudioInitialization();
 
     const publishedMaps = data?.maps || [];
     const mainMap = publishedMaps.find((map) => map.is_main);
     const otherMaps = publishedMaps.filter((map) => !map.is_main);
 
+    // Select a random background image URL for the main background
+    const [backgroundImageUrl, setBackgroundImageUrl] = useState<string>("");
+    const [imageLoaded, setImageLoaded] = useState<boolean>(false);
+
+    useEffect(() => {
+        const images = [
+            "https://images.hdqwalls.com/wallpapers/nature-night-space.jpg",
+            "https://www.captureatrip.com/_next/image?url=https%3A%2F%2Fd1zvcmhypeawxj.cloudfront.net%2Flocation%2FSpiti%20valley%2Fblogs%2Fnight-spiti-valley-4fb613b2ff-l2szle-webp-864842890f-1752060066187.webp&w=3840&q=50",
+            "https://static.vecteezy.com/system/resources/thumbnails/053/003/435/small_2x/glowing-red-succulent-plant-in-dark-nature-photo.jpg",
+            "https://cdn.pixabay.com/photo/2018/01/14/23/12/nature-3082832_1280.jpg",
+            "https://i.natgeofe.com/n/cddbeec0-8cd7-4d70-876a-fa51ce714867/night-vision-2.jpg",
+            "https://www.hdwallpapers.in/download/minimal_night_pink_aurora_long_exposure_4k_hd_nature-3840x2160.jpg",
+            "https://finlandnaturally.com/wp-content/uploads/2019/12/jasontiilikainentrees.jpg",
+            "https://c.ndtvimg.com/2025-01/74acfi4g_night-safari_625x300_08_January_25.jpg?im=FeatureCrop,algorithm=dnn,width=1200,height=738",
+            "https://xx.bstatic.com/xdata/images/xphoto/max2000/554746707.jpg?k=381e7f89f835a637fc85e52d551ed23ddcfd4aea24745c6ca456ca654cd6b58d&o=",
+            "https://cdn.pixabay.com/photo/2022/10/07/09/06/bridge-7504605_1280.jpg",
+            "https://wallpapershome.com/images/pages/pic_h/17753.jpg",
+            "https://wallpapers.com/images/hd/1920x1080-4k-dark-forest-and-lantern-plad9evda8f12nvi.jpg",
+            "https://wallpapers.com/images/hd/aesthetic-computer-4k-c9qdhe02pr84wh3a.jpg",
+            "https://wallpapers.com/images/hd/8k-ultra-hd-nature-leaves-on-rock-8ocw2wzjk800q5l7.jpg",
+            "https://www.wallsnapy.com/img_gallery/sunset-lily-nature-ai-wallpaper-4k-hd-scenery-desktop-3748734.jpg",
+            "https://images.wallpapersden.com/image/download/beautiful-nature-thunderstorm-colorful-forest_bGppbWeUmZqaraWkpJRmbmdlrWZlbWU.jpg",
+        ];
+        const randomImage =
+            images[Math.floor(Math.random() * images.length)];
+        setBackgroundImageUrl(randomImage);
+        setImageLoaded(false);
+
+        // Preload the image and track when it's loaded
+        if (randomImage) {
+            const img = new Image();
+            img.onload = () => {
+                setImageLoaded(true);
+            };
+            img.onerror = () => {
+                // If image fails to load, still show the background (with fallback color)
+                setImageLoaded(true);
+            };
+            img.src = randomImage;
+        }
+    }, []);
+
     return (
-        <div className="relative w-full min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
-            <BackgroundLines className="flex flex-col mb-20 justify-center items-center px-4 pt-[320px] sm:pt-[340px] pb-24 w-full min-h-screen">
-                <h1 className="mb-3 text-3xl font-bold text-center text-white sm:text-4xl">
-                    Wordomia
-                </h1>
-                <p className="px-2 mb-8 max-w-2xl text-base text-center sm:text-lg text-slate-300">
-                    A Massive Multiplayer Word Search Game With A HUGE Map!
-                </p>
-                <div className="flex flex-wrap gap-3 justify-center mb-8 sm:gap-4">
-                    {mainMap && (
-                        <Button asChild size="lg" className="w-full sm:w-auto">
-                            <Link to={`/game/${mainMap.map_id}`}>
-                                Play {mainMap.map_name || "Main Map"}
-                            </Link>
-                        </Button>
-                    )}
-                    {!mainMap && publishedMaps.length > 0 && (
-                        <Button asChild size="lg" className="w-full sm:w-auto">
-                            <Link to={`/game/${publishedMaps[0].map_id}`}>
-                                Play Now
-                            </Link>
-                        </Button>
-                    )}
-                    {user?.role === "admin" && (
-                        <Button
+        <div className="fixed inset-0 w-screen h-screen overflow-hidden">
+            {/* Main Background Image */}
+            <div
+                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 ease-in-out"
+                style={{
+                    backgroundImage: backgroundImageUrl
+                        ? `url(${backgroundImageUrl})`
+                        : undefined,
+                    backgroundColor: "#0f172a",
+                    opacity: imageLoaded ? 1 : 0,
+                }}
+            >
+                <div className="absolute inset-0 bg-slate-900/60" />
+            </div>
+
+            {/* Map Header with WORDOMIA selected */}
+            <MapHeader />
+
+            {/* Main Content */}
+            <div className="relative z-10 flex flex-col items-center justify-center w-full min-h-screen pt-[35vh] pb-20 px-4">
+                {/* Play Button */}
+                <div className="mb-8">
+                    {mainMap ? (
+                        <PlayfulButton
                             asChild
-                            variant="outline"
-                            size="lg"
-                            className="w-full tracking-tight text-white sm:w-auto border-white/20 hover:bg-white/10"
+                            size="xl"
+                            variant="primary"
+                            href={`/game/${mainMap.map_id}`}
                         >
-                            <Link to="/admin">
-                                <Shield className="mr-2 w-4 h-4" />
-                                Admin Panel
-                            </Link>
-                        </Button>
+                            Play
+                        </PlayfulButton>
+                    ) : publishedMaps.length > 0 ? (
+                        <PlayfulButton
+                            asChild
+                            size="xl"
+                            variant="primary"
+                            href={`/game/${publishedMaps[0].map_id}`}
+                        >
+                            Play
+                        </PlayfulButton>
+                    ) : (
+                        <PlayfulButton
+                            asChild
+                            size="xl"
+                            variant="primary"
+                            href="#"
+                            disabled
+                        >
+                            Loading...
+                        </PlayfulButton>
                     )}
                 </div>
 
-                {/* Other Maps Section */}
+
+                {/* Map Carousel */}
                 {!isLoading && otherMaps.length > 0 && (
-                    <div className="px-2 mt-8 w-full max-w-6xl sm:mt-12 sm:px-4">
-                        <h2 className="mb-4 text-xl font-bold text-center text-white sm:mb-6 sm:text-2xl">
-                            Other Maps
-                        </h2>
-                        <div className="flex justify-center">
-                            <div className="grid grid-cols-1 gap-4 w-full max-w-sm sm:gap-6 md:grid-cols-2 lg:grid-cols-3 sm:max-w-none">
-                                {otherMaps.map((map) => (
-                                    <Link
-                                        key={map.map_id}
-                                        to={`/game/${map.map_id}`}
-                                        className="block"
-                                    >
-                                        <div className="p-4 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer sm:p-6 bg-slate-800/50 border-slate-700 hover:bg-slate-800/70 hover:border-purple-500/50 group">
-                                            <div className="mb-3 sm:mb-4">
-                                                <h3 className="mb-1 text-lg font-semibold text-white transition-colors sm:mb-2 sm:text-xl group-hover:text-purple-400">
-                                                    {map.map_name || map.map_id}
-                                                </h3>
-                                                {map.map_description && (
-                                                    <p className="text-xs tracking-tight sm:text-sm text-slate-400 line-clamp-2">
-                                                        {map.map_description}
-                                                    </p>
-                                                )}
-                                            </div>
-
-                                            {/* Stats */}
-                                            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                                                <div className="flex items-center space-x-2">
-                                                    <Target className="flex-shrink-0 w-3 h-3 text-green-400 sm:w-4 sm:h-4" />
-                                                    <div className="min-w-0">
-                                                        <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
-                                                            Total Words
-                                                        </p>
-                                                        <p className="text-xs font-semibold text-white truncate sm:text-sm">
-                                                            {map.stats.totalWords.toLocaleString()}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <TrendingUp className="flex-shrink-0 w-3 h-3 text-purple-400 sm:w-4 sm:h-4" />
-                                                    <div className="min-w-0">
-                                                        <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
-                                                            Found
-                                                        </p>
-                                                        <p className="text-xs font-semibold text-white truncate sm:text-sm">
-                                                            {map.stats.foundWords.toLocaleString()}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            {map.category && (
-                                                <div className="pt-3 mt-3 border-t sm:pt-4 sm:mt-4 border-slate-700">
-                                                    <span className="text-[10px] sm:text-xs tracking-tight text-slate-500">
-                                                        Category: {map.category}
-                                                    </span>
-                                                </div>
-                                            )}
-
-                                            <div className="mt-3 sm:mt-4 text-[10px] sm:text-xs tracking-tight text-center text-purple-400 transition-colors group-hover:text-purple-300">
-                                                Click to play →
-                                            </div>
-                                        </div>
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
+                    <div className="w-full max-w-6xl mt-8">
+                        <MapCarousel maps={otherMaps} />
                     </div>
                 )}
 
                 {isLoading && (
-                    <div className="mt-12 text-center text-slate-400">
+                    <div className="mt-8 text-lg text-white/70">
                         Loading maps...
                     </div>
                 )}
-            </BackgroundLines>
-            <HomeFooter />
+            </div>
+
+            {/* Sidebar Button */}
+            <div className="fixed bottom-6 left-6 z-20">
+                <SidebarButton />
+            </div>
+
+            {/* Admin Button - Bottom Right */}
+            {user?.role === "admin" && (
+                <div className="fixed bottom-6 right-6 z-20">
+                    <PlayfulButton
+                        asChild
+                        size="sm"
+                        variant="secondary"
+                        href="/admin"
+                        className="px-3 py-1.5 text-xs"
+                    >
+                        Admin
+                    </PlayfulButton>
+                </div>
+            )}
         </div>
     );
 };
 
 export default Home;
+
