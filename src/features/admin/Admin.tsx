@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import {
     useGetAllMapsQuery,
+    useGetAllMaps2Query,
     useDeleteMapMutation,
+    useDeleteMap2Mutation,
     useUpdateMapMutation,
     AdminMap,
 } from "../../redux/features/apis/adminApi";
@@ -36,9 +38,11 @@ import MapCreatorWithPreview from "./components/MapCreatorWithPreview";
 
 const Admin: React.FC = () => {
     const { data, isLoading, error } = useGetAllMapsQuery();
+    const { data: data2, isLoading: isLoading2 } = useGetAllMaps2Query();
     const { data: analyticsData, isLoading: analyticsLoading } =
         useGetAnalyticsStatsQuery();
     const [deleteMap] = useDeleteMapMutation();
+    const [deleteMap2] = useDeleteMap2Mutation();
     const [updateMap] = useUpdateMapMutation();
     const { toast } = useToast();
 
@@ -57,14 +61,18 @@ const Admin: React.FC = () => {
         is_main?: boolean;
     } | null>(null);
 
-    const handleDeleteMap = async (mapId: string) => {
+    const handleDeleteMap = async (map: AdminMap) => {
         if (
             window.confirm(
                 "Are you sure you want to delete this map? This action cannot be undone."
             )
         ) {
             try {
-                await deleteMap({ map_id: mapId }).unwrap();
+                if (map.game_type === "curved") {
+                    await deleteMap2({ map_id: map.map_id }).unwrap();
+                } else {
+                    await deleteMap({ map_id: map.map_id }).unwrap();
+                }
                 toast({
                     title: "Success",
                     description: "Map deleted successfully!",
@@ -111,11 +119,12 @@ const Admin: React.FC = () => {
         }
     };
 
-    const handleViewWithAnswers = (mapId: string) => {
-        window.open(`/game/${mapId}?showAnswers=true`, "_blank");
+    const handleViewWithAnswers = (map: AdminMap) => {
+        const gameRoute = map.game_type === "curved" ? "game2" : "game";
+        window.open(`/${gameRoute}/${map.map_id}?showAnswers=true`, "_blank");
     };
 
-    if (isLoading) {
+    if (isLoading || isLoading2) {
         return (
             <div className="flex justify-center items-center min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
                 <div className="text-xl text-white">Loading maps...</div>
@@ -131,7 +140,8 @@ const Admin: React.FC = () => {
         );
     }
 
-    const maps = data?.maps || [];
+    // Combine both map types
+    const maps = [...(data?.maps || []), ...(data2?.maps || [])];
 
     return (
         <div className="p-6 min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
@@ -421,7 +431,10 @@ const Admin: React.FC = () => {
                             key={map._id}
                             className="p-6 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer bg-slate-800/50 border-slate-700 hover:bg-slate-800/70"
                             onClick={() =>
-                                window.open(`/game/${map.map_id}`, "_blank")
+                                window.open(
+                                    `/${map.game_type === "curved" ? "game2" : "game"}/${map.map_id}`,
+                                    "_blank"
+                                )
                             }
                         >
                             <div className="flex justify-between items-start mb-4">
@@ -444,6 +457,11 @@ const Admin: React.FC = () => {
                                             {!map.is_draft && (
                                                 <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-green-700 bg-green-200 rounded">
                                                     Published
+                                                </span>
+                                            )}
+                                            {map.game_type === "curved" && (
+                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-blue-700 bg-blue-200 rounded">
+                                                    Curved
                                                 </span>
                                             )}
                                         </div>
@@ -471,7 +489,7 @@ const Admin: React.FC = () => {
                                         size="sm"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            handleViewWithAnswers(map.map_id);
+                                            handleViewWithAnswers(map);
                                         }}
                                         className="text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
                                         title="View with answers"
@@ -483,7 +501,7 @@ const Admin: React.FC = () => {
                                         size="sm"
                                         onClick={(e) => {
                                             e.stopPropagation();
-                                            handleDeleteMap(map.map_id);
+                                            handleDeleteMap(map);
                                         }}
                                         className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
                                         title="Delete map"

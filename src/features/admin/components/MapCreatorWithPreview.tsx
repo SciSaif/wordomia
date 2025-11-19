@@ -6,6 +6,9 @@ import {
     useGeneratePreviewMapMutation,
     useFinalizePreviewMapMutation,
     useDeletePreviewMapMutation,
+    useGeneratePreviewMap2Mutation,
+    useFinalizePreviewMap2Mutation,
+    useDeletePreviewMap2Mutation,
 } from "../../../redux/features/apis/adminApi";
 import { useToast } from "../../../hooks/use-toast";
 import { Loader2, Eye, Save, Sparkles, Trash2 } from "lucide-react";
@@ -25,9 +28,15 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
     const [finalizeMap, { isLoading: isFinalizing }] =
         useFinalizePreviewMapMutation();
     const [deletePreview] = useDeletePreviewMapMutation();
+    const [generatePreview2, { isLoading: isGenerating2 }] =
+        useGeneratePreviewMap2Mutation();
+    const [finalizeMap2, { isLoading: isFinalizing2 }] =
+        useFinalizePreviewMap2Mutation();
+    const [deletePreview2] = useDeletePreviewMap2Mutation();
 
     const [previewMapId, setPreviewMapId] = useState<string | null>(null);
     const [iframeKey, setIframeKey] = useState(0);
+    const [enableCurvedWords, setEnableCurvedWords] = useState(false);
 
     const [mapConfig, setMapConfig] = useState({
         size: 200,
@@ -52,15 +61,25 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
     useEffect(() => {
         return () => {
             if (previewMapId) {
-                deletePreview();
+                if (enableCurvedWords) {
+                    deletePreview2();
+                } else {
+                    deletePreview();
+                }
             }
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [previewMapId]);
+    }, [previewMapId, enableCurvedWords]);
 
     const handleGeneratePreview = async () => {
         try {
-            const result = await generatePreview(mapConfig).unwrap();
+            let result;
+            if (enableCurvedWords) {
+                const { direction_percentages, ...configWithoutDirections } = mapConfig;
+                result = await generatePreview2(configWithoutDirections).unwrap();
+            } else {
+                result = await generatePreview(mapConfig).unwrap();
+            }
             setPreviewMapId(result.map_id);
             // Force iframe to reload by changing key
             setIframeKey((prev) => prev + 1);
@@ -99,13 +118,23 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
         }
 
         try {
-            await finalizeMap({
-                new_map_id: finalMapId,
-                map_name: mapConfig.map_name,
-                map_description: mapConfig.map_description,
-                category: mapConfig.category,
-                no_help: mapConfig.no_help,
-            }).unwrap();
+            if (enableCurvedWords) {
+                await finalizeMap2({
+                    new_map_id: finalMapId,
+                    map_name: mapConfig.map_name,
+                    map_description: mapConfig.map_description,
+                    category: mapConfig.category,
+                    no_help: mapConfig.no_help,
+                }).unwrap();
+            } else {
+                await finalizeMap({
+                    new_map_id: finalMapId,
+                    map_name: mapConfig.map_name,
+                    map_description: mapConfig.map_description,
+                    category: mapConfig.category,
+                    no_help: mapConfig.no_help,
+                }).unwrap();
+            }
 
             toast({
                 title: "Success",
@@ -126,7 +155,11 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
     const handleDiscard = async () => {
         if (previewMapId) {
             try {
-                await deletePreview().unwrap();
+                if (enableCurvedWords) {
+                    await deletePreview2().unwrap();
+                } else {
+                    await deletePreview().unwrap();
+                }
                 setPreviewMapId(null);
                 setIframeKey((prev) => prev + 1);
                 toast({
@@ -163,6 +196,23 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                         <h3 className="mb-3 text-sm font-semibold text-slate-300">
                             Basic Settings
                         </h3>
+                        <div className="mb-4 flex items-center space-x-2">
+                            <input
+                                type="checkbox"
+                                id="enable_curved_words"
+                                checked={enableCurvedWords}
+                                onChange={(e) =>
+                                    setEnableCurvedWords(e.target.checked)
+                                }
+                                className="rounded"
+                            />
+                            <Label
+                                htmlFor="enable_curved_words"
+                                className="text-slate-300"
+                            >
+                                Enable Curved Words (up to 3 turns)
+                            </Label>
+                        </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <Label
@@ -304,14 +354,15 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                     </div>
 
                     {/* Direction Percentages */}
-                    <div>
-                        <h3 className="mb-3 text-sm font-semibold text-slate-300">
-                            Direction Percentages
-                        </h3>
-                        <p className="mb-3 text-xs tracking-tight text-slate-400">
-                            Configure the percentage of words placed in each
-                            direction. Values will be normalized to 100%.
-                        </p>
+                    {!enableCurvedWords && (
+                        <div>
+                            <h3 className="mb-3 text-sm font-semibold text-slate-300">
+                                Direction Percentages
+                            </h3>
+                            <p className="mb-3 text-xs tracking-tight text-slate-400">
+                                Configure the percentage of words placed in each
+                                direction. Values will be normalized to 100%.
+                            </p>
                         <div className="grid grid-cols-3 gap-4">
                             <div>
                                 <Label
@@ -502,14 +553,15 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                             Total: {totalPercentage}%
                         </p>
                     </div>
+                    )}
 
                     {/* Generate Preview Button */}
                     <Button
                         onClick={handleGeneratePreview}
-                        disabled={isGenerating || !mapConfig.size}
+                        disabled={(isGenerating || isGenerating2) || !mapConfig.size}
                         className="w-full tracking-tight text-white bg-purple-600 hover:bg-purple-700"
                     >
-                        {isGenerating ? (
+                        {(isGenerating || isGenerating2) ? (
                             <>
                                 <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                                 Generating Preview...
@@ -554,10 +606,10 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                             <div className="flex gap-2">
                                 <Button
                                     onClick={handleSaveMap}
-                                    disabled={isFinalizing || !finalMapId}
+                                    disabled={(isFinalizing || isFinalizing2) || !finalMapId}
                                     className="flex-1 tracking-tight text-white bg-green-600 hover:bg-green-700"
                                 >
-                                    {isFinalizing ? (
+                                    {(isFinalizing || isFinalizing2) ? (
                                         <>
                                             <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                                             Saving...
@@ -595,7 +647,7 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                     {previewMapId ? (
                         <iframe
                             key={iframeKey}
-                            src={`/game/${previewMapId}?showAnswers=true`}
+                            src={`/${enableCurvedWords ? 'game2' : 'game'}/${previewMapId}?showAnswers=true`}
                             className="w-full h-full rounded-b-lg"
                             title="Map Preview"
                         />

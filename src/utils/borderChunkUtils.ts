@@ -1,5 +1,6 @@
 import { CHUNK_SIZE } from "../settings";
 import { Chunk, Cell } from "../types";
+import { Chunk2 } from "../redux/features/apis/mapApi2";
 
 /**
  * Generates a border chunk at the specified coordinates.
@@ -10,6 +11,41 @@ import { Chunk, Cell } from "../types";
  * @returns A Chunk object marked as a border chunk
  */
 export function generateBorderChunk(x: number, y: number): Chunk {
+    const chunkId = `x${x}y${y}`;
+    const cells: Cell[] = [];
+
+    // Generate cells for the border chunk
+    for (let i = 0; i < CHUNK_SIZE; i++) {
+        for (let j = 0; j < CHUNK_SIZE; j++) {
+            cells.push({
+                x: j,
+                y: i,
+                letter: "", // Border chunks don't need letters
+                chunk_id: chunkId,
+            });
+        }
+    }
+
+    return {
+        _id: `border-${chunkId}`,
+        id: chunkId,
+        x,
+        y,
+        cells,
+        nearby_words: [],
+        isBorder: true,
+    };
+}
+
+/**
+ * Generates a border chunk at the specified coordinates for game2 (curved words).
+ * Border chunks are used to mark the edge of the map.
+ *
+ * @param x - X coordinate of the chunk (in cell coordinates)
+ * @param y - Y coordinate of the chunk (in cell coordinates)
+ * @returns A Chunk2 object marked as a border chunk
+ */
+export function generateBorderChunk2(x: number, y: number): Chunk2 {
     const chunkId = `x${x}y${y}`;
     const cells: Cell[] = [];
 

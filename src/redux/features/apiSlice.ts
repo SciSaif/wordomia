@@ -26,6 +26,7 @@ export const apiSlice = createApi({
 
     tagTypes: [
         "MapChunk",
+        "MapChunk2",
         "AdminMaps",
         "MapLeaderboard",
         "UserMapStats",

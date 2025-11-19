@@ -17,6 +17,7 @@ export type AdminMap = {
     category?: string;
     is_draft: boolean;
     is_main: boolean;
+    game_type?: "curved";
     createdAt: string;
     updatedAt: string;
     stats: MapStats;
@@ -97,6 +98,13 @@ export const adminApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["AdminMaps"],
         }),
+        getAllMaps2: build.query<{ maps: AdminMap[] }, void>({
+            query: () => ({
+                url: "admin/maps2",
+                method: "GET",
+            }),
+            providesTags: ["AdminMaps"],
+        }),
         getPublishedMaps: build.query<{ maps: PublishedMap[] }, void>({
             query: () => ({
                 url: "map/published",
@@ -122,6 +130,14 @@ export const adminApi = apiSlice.injectEndpoints({
         deleteMap: build.mutation<{ message: string }, { map_id: string }>({
             query: (data) => ({
                 url: "admin/maps",
+                method: "DELETE",
+                body: data,
+            }),
+            invalidatesTags: ["AdminMaps"],
+        }),
+        deleteMap2: build.mutation<{ message: string }, { map_id: string }>({
+            query: (data) => ({
+                url: "admin/maps2",
                 method: "DELETE",
                 body: data,
             }),
@@ -154,17 +170,49 @@ export const adminApi = apiSlice.injectEndpoints({
                 method: "DELETE",
             }),
         }),
+        generatePreviewMap2: build.mutation<
+            { message: string; map_id: string },
+            Omit<PreviewMapRequest, "direction_percentages">
+        >({
+            query: (data) => ({
+                url: "admin/maps2/preview",
+                method: "POST",
+                body: data,
+            }),
+        }),
+        finalizePreviewMap2: build.mutation<
+            { message: string; map_id: string },
+            FinalizePreviewMapRequest
+        >({
+            query: (data) => ({
+                url: "admin/maps2/preview/finalize",
+                method: "POST",
+                body: data,
+            }),
+            invalidatesTags: ["AdminMaps"],
+        }),
+        deletePreviewMap2: build.mutation<{ message: string }, void>({
+            query: () => ({
+                url: "admin/maps2/preview",
+                method: "DELETE",
+            }),
+        }),
     }),
     overrideExisting: false,
 });
 
 export const {
     useGetAllMapsQuery,
+    useGetAllMaps2Query,
     useGetPublishedMapsQuery,
     useCreateMapMutation,
     useUpdateMapMutation,
     useDeleteMapMutation,
+    useDeleteMap2Mutation,
     useGeneratePreviewMapMutation,
     useFinalizePreviewMapMutation,
     useDeletePreviewMapMutation,
+    useGeneratePreviewMap2Mutation,
+    useFinalizePreviewMap2Mutation,
+    useDeletePreviewMap2Mutation,
 } = adminApi;
