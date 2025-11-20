@@ -93,7 +93,7 @@ export const FoundWordPopup: React.FC<FoundWordPopupProps> = ({
                 transition: "opacity 0.15s ease-in-out",
             }}
         >
-            <div className="p-3 bg-white rounded-lg border shadow-xl duration-150 dark:bg-slate-800 border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in">
+            <div className="p-3 rounded-lg border shadow-2xl backdrop-blur-2xl duration-150 bg-white/40 dark:bg-black/40 border-white/20 dark:border-white/10 shadow-black/10 dark:shadow-black/50 animate-in fade-in zoom-in">
                 <div className="flex gap-3 items-center">
                     <Avatar className="w-10 h-10">
                         <AvatarImage src={user.avatar} alt={user.username} />
