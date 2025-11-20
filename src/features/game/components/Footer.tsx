@@ -17,7 +17,6 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
     const { wordSelectMode, coordinates, wordsNearby, nearbyWordsExpanded } =
         useAppSelector((state) => state.main);
 
-    const [showKeyboardHelp, setShowKeyboardHelp] = useState(false);
     const [showCoordinateDialog, setShowCoordinateDialog] = useState(false);
 
     const toggleWordSelectMode = () => {
@@ -90,56 +89,6 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
                     >
                         ({coordinates.x}, {coordinates.y})
                     </motion.button>
-
-                    {/* Controls info button - Desktop only */}
-                    <motion.button
-                        className="hidden relative p-1 rounded hover:bg-black/10 dark:hover:bg-white/10 md:block"
-                        onClick={() => setShowKeyboardHelp(!showKeyboardHelp)}
-                        whileHover={{ scale: 1.1 }}
-                        whileTap={{ scale: 0.9 }}
-                    >
-                        <Info size={16} />
-                    </motion.button>
-
-                    {/* Controls info popup */}
-                    <AnimatePresence>
-                        {showKeyboardHelp && (
-                            <motion.div
-                                className="absolute bottom-full right-0 mb-2 p-4 bg-black/95 dark:bg-white/95 text-white dark:text-black rounded-xl shadow-2xl min-w-[280px] border border-white/10 dark:border-black/10"
-                                initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                                animate={{ opacity: 1, y: 0, scale: 1 }}
-                                exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                                transition={{ duration: 0.2 }}
-                            >
-                                <div className="space-y-3 text-xs">
-                                    {/* Mouse Controls Section */}
-                                    <div>
-                                        <div className="mb-2 text-sm font-bold tracking-tight">
-                                            🖱️ Mouse Controls
-                                        </div>
-                                        <div className="space-y-1.5">
-                                            <div className="flex gap-2 items-center tracking-tight">
-                                                <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                    Right Drag
-                                                </span>
-                                                <span className="text-white/80 dark:text-black/70">
-                                                    Pan around
-                                                </span>
-                                            </div>
-                                            <div className="flex gap-2 items-center tracking-tight">
-                                                <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                    Wheel
-                                                </span>
-                                                <span className="text-white/80 dark:text-black/70">
-                                                    Zoom in/out
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
                 </motion.div>
 
                 <NearbyWords
