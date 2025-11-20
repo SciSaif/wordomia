@@ -287,15 +287,18 @@ const Grid2: React.FC<Grid2Props> = ({
     const [newlyFoundWords, setNewlyFoundWords] = useState<Set<string>>(
         new Set()
     );
-    const previousFoundWordsRef = useRef<Map<string, Set<string>>>(new Map());
+    const animatedWordsRef = useRef<Set<string>>(new Set());
+    const animationTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
+        null
+    );
     const isInitialMountRef = useRef(true);
+    const pathLengthsRef = useRef<Map<string, number>>(new Map());
 
     // Detect newly found words across all chunks
     useEffect(() => {
-        const currentFoundWords = new Map<string, Set<string>>();
+        const foundWordKeys = new Set<string>();
 
         chunks.forEach((chunk) => {
-            const chunkWords = new Set<string>();
             chunk.nearby_words
                 .filter(
                     (word): word is NearbyWord2 =>
@@ -305,39 +308,47 @@ const Grid2: React.FC<Grid2Props> = ({
                     const wordKey = `${word.word}-${JSON.stringify(
                         word.path
                     )}-${chunk.id}`;
-                    chunkWords.add(wordKey);
+                    foundWordKeys.add(wordKey);
                 });
-            currentFoundWords.set(chunk.id, chunkWords);
         });
 
         if (isInitialMountRef.current) {
-            previousFoundWordsRef.current = currentFoundWords;
+            foundWordKeys.forEach((wordKey) =>
+                animatedWordsRef.current.add(wordKey)
+            );
             isInitialMountRef.current = false;
             return;
         }
 
-        const newWords = new Set<string>();
-        currentFoundWords.forEach((chunkWords, chunkId) => {
-            const prevWords =
-                previousFoundWordsRef.current.get(chunkId) || new Set();
-            chunkWords.forEach((wordKey) => {
-                if (!prevWords.has(wordKey)) {
-                    newWords.add(wordKey);
-                }
-            });
-        });
+        const newWords = Array.from(foundWordKeys).filter(
+            (wordKey) => !animatedWordsRef.current.has(wordKey)
+        );
 
-        if (newWords.size > 0) {
-            setNewlyFoundWords(newWords);
-            const timer = setTimeout(() => {
-                setNewlyFoundWords(new Set());
-            }, 1400);
-            previousFoundWordsRef.current = currentFoundWords;
-            return () => clearTimeout(timer);
-        } else {
-            previousFoundWordsRef.current = currentFoundWords;
+        if (newWords.length === 0) {
+            return;
         }
+
+        const newWordSet = new Set(newWords);
+        setNewlyFoundWords(newWordSet);
+        newWords.forEach((wordKey) => animatedWordsRef.current.add(wordKey));
+
+        if (animationTimerRef.current) {
+            clearTimeout(animationTimerRef.current);
+        }
+
+        animationTimerRef.current = setTimeout(() => {
+            setNewlyFoundWords(new Set());
+            animationTimerRef.current = null;
+        }, 1200);
     }, [chunks]);
+
+    useEffect(() => {
+        return () => {
+            if (animationTimerRef.current) {
+                clearTimeout(animationTimerRef.current);
+            }
+        };
+    }, []);
 
     // Convert path points to absolute SVG path string
     const pathToAbsoluteSVG = (
@@ -385,6 +396,17 @@ const Grid2: React.FC<Grid2Props> = ({
                 };
             });
     });
+
+    // Helper function to create path ref callback
+    const createPathRef = useCallback(
+        (wordKey: string) => (pathElement: SVGPathElement | null) => {
+            if (pathElement && !pathLengthsRef.current.has(wordKey)) {
+                const length = pathElement.getTotalLength();
+                pathLengthsRef.current.set(wordKey, length);
+            }
+        },
+        []
+    );
 
     // Handle word path mouse events
     const handlePathMouseEnter = useCallback(
@@ -564,9 +586,11 @@ const Grid2: React.FC<Grid2Props> = ({
                         const isNewlyFound =
                             foundBy && newlyFoundWords.has(wordKey);
                         const shouldShowPopup = foundBy && !showAnswers;
+                        const pathLength = pathLengthsRef.current.get(wordKey);
 
                         return (
                             <path
+                                ref={createPathRef(wordKey)}
                                 key={`word-path-${index}-${wordKey}`}
                                 d={svgPath}
                                 stroke={strokeColor}
@@ -577,17 +601,23 @@ const Grid2: React.FC<Grid2Props> = ({
                                 className={
                                     isNewlyFound ? "word-found-animation" : ""
                                 }
-                                style={{
-                                    filter: isNewlyFound
-                                        ? "drop-shadow(0 0 8px currentColor)"
-                                        : undefined,
-                                    pointerEvents: shouldShowPopup
-                                        ? "auto"
-                                        : "none",
-                                    cursor: shouldShowPopup
-                                        ? "pointer"
-                                        : "default",
-                                }}
+                                style={
+                                    {
+                                        color: strokeColor,
+                                        ...(isNewlyFound && pathLength
+                                            ? {
+                                                  strokeDasharray: pathLength,
+                                                  "--path-length": `${pathLength}px`,
+                                              }
+                                            : {}),
+                                        pointerEvents: shouldShowPopup
+                                            ? "auto"
+                                            : "none",
+                                        cursor: shouldShowPopup
+                                            ? "pointer"
+                                            : "default",
+                                    } as React.CSSProperties
+                                }
                                 onMouseEnter={
                                     shouldShowPopup && foundBy
                                         ? (e) =>
