@@ -117,7 +117,7 @@ const Home = () => {
 
                 {/* Map Carousel */}
                 {!isLoading && otherMaps.length > 0 && (
-                    <div className="w-full max-w-6xl mt-8">
+                    <div className="w-full max-w-6xl mt-8 overflow-visible">
                         <MapCarousel maps={otherMaps} />
                     </div>
                 )}

@@ -115,7 +115,7 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
     const showArrows = maps.length > 2;
 
     return (
-        <div className="flex relative justify-center w-full">
+        <div className="flex overflow-visible relative justify-center w-full">
             {/* Scroll Buttons - only show if more than 2 items */}
             {showArrows && canScrollLeft && (
                 <button
@@ -145,7 +145,7 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                 onTouchStart={handleTouchStart}
                 onTouchMove={handleTouchMove}
                 className={cn(
-                    "flex gap-3 overflow-x-auto overflow-y-visible pb-4 px-4 scrollbar-hide",
+                    "flex gap-3 overflow-x-auto overflow-y-visible py-4 px-4 scrollbar-hide",
                     isDragging && "cursor-grabbing",
                     !isDragging && "cursor-grab"
                 )}
