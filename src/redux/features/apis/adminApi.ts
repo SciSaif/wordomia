@@ -18,6 +18,8 @@ export type AdminMap = {
     is_draft: boolean;
     is_main: boolean;
     game_type?: "curved";
+    publishedAt?: string;
+    endedAt?: string;
     createdAt: string;
     updatedAt: string;
     stats: MapStats;
@@ -58,6 +60,8 @@ export type PublishedMap = {
     category?: string;
     size: number;
     is_main: boolean;
+    publishedAt?: string;
+    endedAt?: string;
     stats: {
         totalWords: number;
         foundWords: number;

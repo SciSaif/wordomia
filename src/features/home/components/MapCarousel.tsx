@@ -1,6 +1,12 @@
 import { useRef, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Target, TrendingUp, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+    Target,
+    TrendingUp,
+    ChevronLeft,
+    ChevronRight,
+    CheckCircle2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface Map {
@@ -8,6 +14,8 @@ interface Map {
     map_name?: string;
     map_description?: string;
     category?: string;
+    publishedAt?: string;
+    endedAt?: string;
     stats: {
         totalWords: number;
         foundWords: number;
@@ -170,6 +178,16 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                         <div className="relative w-[calc((100vw-2rem)/2-0.75rem)] sm:w-48 md:w-56 h-40 sm:h-44 p-3 sm:p-4 rounded-xl border backdrop-blur-md transition-all duration-300 bg-slate-800/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-purple-500/50 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/20 flex flex-col">
                             {/* Curved effect */}
                             <div className="absolute inset-0 bg-gradient-to-br rounded-xl opacity-0 transition-opacity duration-300 from-purple-500/10 to-pink-500/10 group-hover:opacity-100" />
+
+                            {/* Ended indicator */}
+                            {map.endedAt && (
+                                <div className="flex absolute top-2 right-2 z-20 gap-1 items-center px-2 py-1 rounded-full border backdrop-blur-sm bg-green-500/90 border-green-400/50">
+                                    <CheckCircle2 className="w-3 h-3 text-white" />
+                                    <span className="text-[10px] font-semibold tracking-tight text-white">
+                                        Ended
+                                    </span>
+                                </div>
+                            )}
 
                             <div className="flex relative z-10 flex-col h-full">
                                 <h3 className="mb-1.5 sm:mb-2 text-sm sm:text-base font-bold text-white transition-colors group-hover:text-purple-400 line-clamp-1">
