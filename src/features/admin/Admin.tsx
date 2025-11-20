@@ -110,7 +110,7 @@ const Admin: React.FC = () => {
             if (editMap.game_type === "curved") {
                 await updateMap2(editMap).unwrap();
             } else {
-                await updateMap(editMap).unwrap();
+            await updateMap(editMap).unwrap();
             }
             toast({
                 title: "Success",
