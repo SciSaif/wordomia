@@ -51,6 +51,7 @@ const Grid: React.FC<GridProps> = ({
             username: string;
             avatar: string;
         };
+        foundAt?: string | Date;
     } | null>(null);
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const [showPopup, setShowPopup] = useState(false);
@@ -150,7 +151,8 @@ const Grid: React.FC<GridProps> = ({
             },
             mouseX: number,
             mouseY: number,
-            visible: boolean
+            visible: boolean,
+            foundAt?: string | Date
         ) => {
             // Don't show popup if word select mode is on or we're currently selecting
             if (wordSelectMode || isSelecting) {
@@ -161,7 +163,7 @@ const Grid: React.FC<GridProps> = ({
 
             if (visible) {
                 const boardCoords = viewportToBoard(mouseX, mouseY);
-                setHoveredWord({ word, user });
+                setHoveredWord({ word, user, foundAt });
                 setMousePosition(boardCoords);
                 setShowPopup(true);
             } else {
@@ -356,6 +358,7 @@ const Grid: React.FC<GridProps> = ({
                     mouseX={mousePosition.x}
                     mouseY={mousePosition.y}
                     visible={showPopup}
+                    foundAt={hoveredWord.foundAt}
                 />
             )}
         </div>

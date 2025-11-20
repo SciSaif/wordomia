@@ -465,6 +465,7 @@ const Game = () => {
                                                   avatar: user.avatar,
                                               }
                                             : undefined,
+                                        foundAt: new Date().toISOString(),
                                     };
                                 }
                                 return nearbyWord;

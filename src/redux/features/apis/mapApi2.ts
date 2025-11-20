@@ -16,6 +16,7 @@ export type NearbyWord2 = {
         username: string;
         avatar: string;
     };
+    foundAt?: string | Date;
 };
 
 export type Chunk2 = {

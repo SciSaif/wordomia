@@ -402,6 +402,7 @@ const Game2 = () => {
                                                   avatar: user.avatar,
                                               }
                                             : undefined,
+                                        foundAt: new Date().toISOString(),
                                     };
                                 }
                                 return nearbyWord;

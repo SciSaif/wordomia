@@ -13,6 +13,7 @@ export type NearbyWord = {
         username: string;
         avatar: string;
     };
+    foundAt?: string | Date;
 };
 
 export type MapChunk = {

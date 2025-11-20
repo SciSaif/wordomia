@@ -49,7 +49,8 @@ interface ChunkRendererProps {
         },
         mouseX: number,
         mouseY: number,
-        visible: boolean
+        visible: boolean,
+        foundAt?: string | Date
     ) => void;
     onMouseMove?: (mouseX: number, mouseY: number) => void;
     mapBoundaries?: ReturnType<typeof calculateMapChunkBoundaries> | null;
@@ -192,7 +193,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             email: string;
             username: string;
             avatar: string;
-        }
+        },
+        foundAt?: string | Date
     ) => {
         if (isTouchDevice.current || !onWordHover) return;
 
@@ -203,7 +205,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
 
         // Set a delay before showing the popup
         hoverTimeoutRef.current = setTimeout(() => {
-            onWordHover(wordText, user, e.clientX, e.clientY, true);
+            onWordHover(wordText, user, e.clientX, e.clientY, true, foundAt);
         }, 300); // 300ms delay
     };
 
@@ -237,7 +239,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             email: string;
             username: string;
             avatar: string;
-        }
+        },
+        foundAt?: string | Date
     ) => {
         // Only handle clicks on touch devices
         if (!isTouchDevice.current || !onWordHover) return;
@@ -256,7 +259,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             return;
         }
 
-        onWordHover(wordText, user, x, y, true);
+        onWordHover(wordText, user, x, y, true, foundAt);
     };
 
     const renderFoundWords = () => {
@@ -365,8 +368,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 <div
                     key={`found-word-${index}`}
                     className={`absolute z-10 ${
-                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""
-                    }`}
+                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""}`}
                     style={{
                         top,
                         left,
@@ -386,7 +388,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                                   handleWordMouseEnter(
                                       e,
                                       wordText,
-                                      word.foundBy!
+                                      word.foundBy!,
+                                      word.foundAt
                                   )
                             : undefined
                     }
@@ -398,14 +401,19 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                     }
                     onClick={
                         shouldShowPopup && word.foundBy
-                            ? (e) => handleWordClick(e, wordText, word.foundBy!)
+                            ? (e) =>
+                                  handleWordClick(
+                                      e,
+                                      wordText,
+                                      word.foundBy!,
+                                      word.foundAt
+                                  )
                             : undefined
                     }
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""
-                        }`}
+                            isNewlyFound ? "word-found-animation" : ""}`}
                         style={{
                             transformOrigin: "center center",
                         }}

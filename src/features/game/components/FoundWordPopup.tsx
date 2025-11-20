@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { formatRelativeTime } from "@/lib/dateFunctions";
 
 interface FoundWordPopupProps {
     user: {
@@ -12,6 +13,7 @@ interface FoundWordPopupProps {
     mouseX: number;
     mouseY: number;
     visible: boolean;
+    foundAt?: string | Date;
 }
 
 export const FoundWordPopup: React.FC<FoundWordPopupProps> = ({
@@ -20,6 +22,7 @@ export const FoundWordPopup: React.FC<FoundWordPopupProps> = ({
     mouseX,
     mouseY,
     visible,
+    foundAt,
 }) => {
     const [position, setPosition] = useState({ x: mouseX, y: mouseY });
     const [isPositioned, setIsPositioned] = useState(false);
@@ -90,21 +93,24 @@ export const FoundWordPopup: React.FC<FoundWordPopupProps> = ({
                 transition: "opacity 0.15s ease-in-out",
             }}
         >
-            <div className="bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-slate-200 dark:border-slate-700 p-3 animate-in fade-in zoom-in duration-150">
-                <div className="flex items-center gap-3">
-                    <Avatar className="h-10 w-10">
+            <div className="p-3 bg-white rounded-lg border shadow-xl duration-150 dark:bg-slate-800 border-slate-200 dark:border-slate-700 animate-in fade-in zoom-in">
+                <div className="flex gap-3 items-center">
+                    <Avatar className="w-10 h-10">
                         <AvatarImage src={user.avatar} alt={user.username} />
-                        <AvatarFallback className="bg-primary text-primary-foreground text-sm font-medium">
+                        <AvatarFallback className="text-sm font-medium bg-primary text-primary-foreground">
                             {user.username.slice(0, 2).toUpperCase()}
                         </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
-                        <span className="text-sm font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
+                        <span className="text-sm font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                             {user.username}
                         </span>
-                        <span className="text-xs text-slate-500 dark:text-slate-400 tracking-tight">
-                            Found "{word}"
-                        </span>
+
+                        {foundAt && (
+                            <span className="text-xs tracking-tight text-slate-400 dark:text-slate-500">
+                                {formatRelativeTime(foundAt)}
+                            </span>
+                        )}
                     </div>
                 </div>
             </div>

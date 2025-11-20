@@ -48,6 +48,7 @@ const Grid2: React.FC<Grid2Props> = ({
             username: string;
             avatar: string;
         };
+        foundAt?: string | Date;
     } | null>(null);
     const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
     const [showPopup, setShowPopup] = useState(false);
@@ -140,7 +141,8 @@ const Grid2: React.FC<Grid2Props> = ({
             },
             mouseX: number,
             mouseY: number,
-            visible: boolean
+            visible: boolean,
+            foundAt?: string | Date
         ) => {
             if (wordSelectMode || isSelecting) {
                 setShowPopup(false);
@@ -150,7 +152,7 @@ const Grid2: React.FC<Grid2Props> = ({
 
             if (visible) {
                 const boardCoords = viewportToBoard(mouseX, mouseY);
-                setHoveredWord({ word, user });
+                setHoveredWord({ word, user, foundAt });
                 setMousePosition(boardCoords);
                 setShowPopup(true);
             } else {
@@ -394,11 +396,19 @@ const Grid2: React.FC<Grid2Props> = ({
                 email: string;
                 username: string;
                 avatar: string;
-            }
+            },
+            foundAt?: string | Date
         ) => {
             if (isTouchDevice.current) return;
 
-            handleWordHover(wordText, user, e.clientX, e.clientY, true);
+            handleWordHover(
+                wordText,
+                user,
+                e.clientX,
+                e.clientY,
+                true,
+                foundAt
+            );
         },
         [handleWordHover]
     );
@@ -431,11 +441,19 @@ const Grid2: React.FC<Grid2Props> = ({
                 email: string;
                 username: string;
                 avatar: string;
-            }
+            },
+            foundAt?: string | Date
         ) => {
             if (!isTouchDevice.current) return;
             e.stopPropagation();
-            handleWordHover(wordText, user, e.clientX, e.clientY, true);
+            handleWordHover(
+                wordText,
+                user,
+                e.clientX,
+                e.clientY,
+                true,
+                foundAt
+            );
         },
         [handleWordHover]
     );
@@ -527,6 +545,7 @@ const Grid2: React.FC<Grid2Props> = ({
                             svgPath,
                             wordKey,
                             chunk,
+                            foundAt,
                         } = wordData;
 
                         const colorIndex =
@@ -575,7 +594,8 @@ const Grid2: React.FC<Grid2Props> = ({
                                               handlePathMouseEnter(
                                                   e,
                                                   wordText,
-                                                  foundBy
+                                                  foundBy,
+                                                  foundAt
                                               )
                                         : undefined
                                 }
@@ -595,7 +615,8 @@ const Grid2: React.FC<Grid2Props> = ({
                                               handlePathClick(
                                                   e,
                                                   wordText,
-                                                  foundBy
+                                                  foundBy,
+                                                  foundAt
                                               )
                                         : undefined
                                 }
@@ -622,6 +643,7 @@ const Grid2: React.FC<Grid2Props> = ({
                     mouseX={mousePosition.x}
                     mouseY={mousePosition.y}
                     visible={showPopup}
+                    foundAt={hoveredWord.foundAt}
                 />
             )}
         </div>
