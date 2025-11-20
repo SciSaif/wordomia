@@ -45,6 +45,7 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
         category: "",
         no_help: false,
         words_to_place: 6000,
+        max_turns: 5,
         direction_percentages: {
             across: 25,
             down: 25,
@@ -75,8 +76,11 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
         try {
             let result;
             if (enableCurvedWords) {
-                const { direction_percentages, ...configWithoutDirections } = mapConfig;
-                result = await generatePreview2(configWithoutDirections).unwrap();
+                const { direction_percentages, ...configWithoutDirections } =
+                    mapConfig;
+                result = await generatePreview2(
+                    configWithoutDirections
+                ).unwrap();
             } else {
                 result = await generatePreview(mapConfig).unwrap();
             }
@@ -196,7 +200,7 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                         <h3 className="mb-3 text-sm font-semibold text-slate-300">
                             Basic Settings
                         </h3>
-                        <div className="mb-4 flex items-center space-x-2">
+                        <div className="flex items-center mb-4 space-x-2">
                             <input
                                 type="checkbox"
                                 id="enable_curved_words"
@@ -210,9 +214,38 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                                 htmlFor="enable_curved_words"
                                 className="text-slate-300"
                             >
-                                Enable Curved Words (up to 3 turns)
+                                Enable Curved Words
                             </Label>
                         </div>
+                        {enableCurvedWords && (
+                            <div className="mb-4">
+                                <Label
+                                    htmlFor="max_turns"
+                                    className="text-slate-300"
+                                >
+                                    Max Turns
+                                </Label>
+                                <Input
+                                    id="max_turns"
+                                    type="number"
+                                    min="0"
+                                    value={mapConfig.max_turns}
+                                    onChange={(e) =>
+                                        setMapConfig({
+                                            ...mapConfig,
+                                            max_turns:
+                                                parseInt(e.target.value) || 5,
+                                        })
+                                    }
+                                    className="text-white bg-slate-700 border-slate-600"
+                                    placeholder="5"
+                                />
+                                <p className="mt-1 text-xs tracking-tight text-slate-500">
+                                    Maximum number of turns allowed in word
+                                    paths (default: 5)
+                                </p>
+                            </div>
+                        )}
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <Label
@@ -363,205 +396,214 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                                 Configure the percentage of words placed in each
                                 direction. Values will be normalized to 100%.
                             </p>
-                        <div className="grid grid-cols-3 gap-4">
-                            <div>
-                                <Label
-                                    htmlFor="across"
-                                    className="text-xs text-slate-400"
-                                >
-                                    Across (→)
-                                </Label>
-                                <Input
-                                    id="across"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    value={
-                                        mapConfig.direction_percentages.across
-                                    }
-                                    onChange={(e) =>
-                                        setMapConfig({
-                                            ...mapConfig,
-                                            direction_percentages: {
-                                                ...mapConfig.direction_percentages,
-                                                across:
-                                                    parseFloat(
-                                                        e.target.value
-                                                    ) || 0,
-                                            },
-                                        })
-                                    }
-                                    className="text-white bg-slate-700 border-slate-600"
-                                />
+                            <div className="grid grid-cols-3 gap-4">
+                                <div>
+                                    <Label
+                                        htmlFor="across"
+                                        className="text-xs text-slate-400"
+                                    >
+                                        Across (→)
+                                    </Label>
+                                    <Input
+                                        id="across"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                        value={
+                                            mapConfig.direction_percentages
+                                                .across
+                                        }
+                                        onChange={(e) =>
+                                            setMapConfig({
+                                                ...mapConfig,
+                                                direction_percentages: {
+                                                    ...mapConfig.direction_percentages,
+                                                    across:
+                                                        parseFloat(
+                                                            e.target.value
+                                                        ) || 0,
+                                                },
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="down"
+                                        className="text-xs text-slate-400"
+                                    >
+                                        Down (↓)
+                                    </Label>
+                                    <Input
+                                        id="down"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                        value={
+                                            mapConfig.direction_percentages.down
+                                        }
+                                        onChange={(e) =>
+                                            setMapConfig({
+                                                ...mapConfig,
+                                                direction_percentages: {
+                                                    ...mapConfig.direction_percentages,
+                                                    down:
+                                                        parseFloat(
+                                                            e.target.value
+                                                        ) || 0,
+                                                },
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="diag1"
+                                        className="text-xs text-slate-400"
+                                    >
+                                        Diagonal SE (↘)
+                                    </Label>
+                                    <Input
+                                        id="diag1"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                        value={
+                                            mapConfig.direction_percentages
+                                                .diag1
+                                        }
+                                        onChange={(e) =>
+                                            setMapConfig({
+                                                ...mapConfig,
+                                                direction_percentages: {
+                                                    ...mapConfig.direction_percentages,
+                                                    diag1:
+                                                        parseFloat(
+                                                            e.target.value
+                                                        ) || 0,
+                                                },
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="diag2"
+                                        className="text-xs text-slate-400"
+                                    >
+                                        Diagonal SW (↙)
+                                    </Label>
+                                    <Input
+                                        id="diag2"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                        value={
+                                            mapConfig.direction_percentages
+                                                .diag2
+                                        }
+                                        onChange={(e) =>
+                                            setMapConfig({
+                                                ...mapConfig,
+                                                direction_percentages: {
+                                                    ...mapConfig.direction_percentages,
+                                                    diag2:
+                                                        parseFloat(
+                                                            e.target.value
+                                                        ) || 0,
+                                                },
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="diag3"
+                                        className="text-xs text-slate-400"
+                                    >
+                                        Diagonal NE (↗)
+                                    </Label>
+                                    <Input
+                                        id="diag3"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                        value={
+                                            mapConfig.direction_percentages
+                                                .diag3
+                                        }
+                                        onChange={(e) =>
+                                            setMapConfig({
+                                                ...mapConfig,
+                                                direction_percentages: {
+                                                    ...mapConfig.direction_percentages,
+                                                    diag3:
+                                                        parseFloat(
+                                                            e.target.value
+                                                        ) || 0,
+                                                },
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                    />
+                                </div>
+                                <div>
+                                    <Label
+                                        htmlFor="diag4"
+                                        className="text-xs text-slate-400"
+                                    >
+                                        Diagonal NW (↖)
+                                    </Label>
+                                    <Input
+                                        id="diag4"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        step="0.1"
+                                        value={
+                                            mapConfig.direction_percentages
+                                                .diag4
+                                        }
+                                        onChange={(e) =>
+                                            setMapConfig({
+                                                ...mapConfig,
+                                                direction_percentages: {
+                                                    ...mapConfig.direction_percentages,
+                                                    diag4:
+                                                        parseFloat(
+                                                            e.target.value
+                                                        ) || 0,
+                                                },
+                                            })
+                                        }
+                                        className="text-white bg-slate-700 border-slate-600"
+                                    />
+                                </div>
                             </div>
-                            <div>
-                                <Label
-                                    htmlFor="down"
-                                    className="text-xs text-slate-400"
-                                >
-                                    Down (↓)
-                                </Label>
-                                <Input
-                                    id="down"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    value={mapConfig.direction_percentages.down}
-                                    onChange={(e) =>
-                                        setMapConfig({
-                                            ...mapConfig,
-                                            direction_percentages: {
-                                                ...mapConfig.direction_percentages,
-                                                down:
-                                                    parseFloat(
-                                                        e.target.value
-                                                    ) || 0,
-                                            },
-                                        })
-                                    }
-                                    className="text-white bg-slate-700 border-slate-600"
-                                />
-                            </div>
-                            <div>
-                                <Label
-                                    htmlFor="diag1"
-                                    className="text-xs text-slate-400"
-                                >
-                                    Diagonal SE (↘)
-                                </Label>
-                                <Input
-                                    id="diag1"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    value={
-                                        mapConfig.direction_percentages.diag1
-                                    }
-                                    onChange={(e) =>
-                                        setMapConfig({
-                                            ...mapConfig,
-                                            direction_percentages: {
-                                                ...mapConfig.direction_percentages,
-                                                diag1:
-                                                    parseFloat(
-                                                        e.target.value
-                                                    ) || 0,
-                                            },
-                                        })
-                                    }
-                                    className="text-white bg-slate-700 border-slate-600"
-                                />
-                            </div>
-                            <div>
-                                <Label
-                                    htmlFor="diag2"
-                                    className="text-xs text-slate-400"
-                                >
-                                    Diagonal SW (↙)
-                                </Label>
-                                <Input
-                                    id="diag2"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    value={
-                                        mapConfig.direction_percentages.diag2
-                                    }
-                                    onChange={(e) =>
-                                        setMapConfig({
-                                            ...mapConfig,
-                                            direction_percentages: {
-                                                ...mapConfig.direction_percentages,
-                                                diag2:
-                                                    parseFloat(
-                                                        e.target.value
-                                                    ) || 0,
-                                            },
-                                        })
-                                    }
-                                    className="text-white bg-slate-700 border-slate-600"
-                                />
-                            </div>
-                            <div>
-                                <Label
-                                    htmlFor="diag3"
-                                    className="text-xs text-slate-400"
-                                >
-                                    Diagonal NE (↗)
-                                </Label>
-                                <Input
-                                    id="diag3"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    value={
-                                        mapConfig.direction_percentages.diag3
-                                    }
-                                    onChange={(e) =>
-                                        setMapConfig({
-                                            ...mapConfig,
-                                            direction_percentages: {
-                                                ...mapConfig.direction_percentages,
-                                                diag3:
-                                                    parseFloat(
-                                                        e.target.value
-                                                    ) || 0,
-                                            },
-                                        })
-                                    }
-                                    className="text-white bg-slate-700 border-slate-600"
-                                />
-                            </div>
-                            <div>
-                                <Label
-                                    htmlFor="diag4"
-                                    className="text-xs text-slate-400"
-                                >
-                                    Diagonal NW (↖)
-                                </Label>
-                                <Input
-                                    id="diag4"
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    step="0.1"
-                                    value={
-                                        mapConfig.direction_percentages.diag4
-                                    }
-                                    onChange={(e) =>
-                                        setMapConfig({
-                                            ...mapConfig,
-                                            direction_percentages: {
-                                                ...mapConfig.direction_percentages,
-                                                diag4:
-                                                    parseFloat(
-                                                        e.target.value
-                                                    ) || 0,
-                                            },
-                                        })
-                                    }
-                                    className="text-white bg-slate-700 border-slate-600"
-                                />
-                            </div>
+                            <p className="mt-2 text-xs text-slate-500">
+                                Total: {totalPercentage}%
+                            </p>
                         </div>
-                        <p className="mt-2 text-xs text-slate-500">
-                            Total: {totalPercentage}%
-                        </p>
-                    </div>
                     )}
 
                     {/* Generate Preview Button */}
                     <Button
                         onClick={handleGeneratePreview}
-                        disabled={(isGenerating || isGenerating2) || !mapConfig.size}
+                        disabled={
+                            isGenerating || isGenerating2 || !mapConfig.size
+                        }
                         className="w-full tracking-tight text-white bg-purple-600 hover:bg-purple-700"
                     >
-                        {(isGenerating || isGenerating2) ? (
+                        {isGenerating || isGenerating2 ? (
                             <>
                                 <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                                 Generating Preview...
@@ -606,10 +648,14 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                             <div className="flex gap-2">
                                 <Button
                                     onClick={handleSaveMap}
-                                    disabled={(isFinalizing || isFinalizing2) || !finalMapId}
+                                    disabled={
+                                        isFinalizing ||
+                                        isFinalizing2 ||
+                                        !finalMapId
+                                    }
                                     className="flex-1 tracking-tight text-white bg-green-600 hover:bg-green-700"
                                 >
-                                    {(isFinalizing || isFinalizing2) ? (
+                                    {isFinalizing || isFinalizing2 ? (
                                         <>
                                             <Loader2 className="mr-2 w-4 h-4 animate-spin" />
                                             Saving...
@@ -647,7 +693,9 @@ const MapCreatorWithPreview: React.FC<MapCreatorWithPreviewProps> = ({
                     {previewMapId ? (
                         <iframe
                             key={iframeKey}
-                            src={`/${enableCurvedWords ? 'game2' : 'game'}/${previewMapId}?showAnswers=true`}
+                            src={`/${
+                                enableCurvedWords ? "game2" : "game"
+                            }/${previewMapId}?showAnswers=true`}
                             className="w-full h-full rounded-b-lg"
                             title="Map Preview"
                         />

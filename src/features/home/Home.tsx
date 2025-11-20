@@ -41,8 +41,7 @@ const Home = () => {
             "https://www.wallsnapy.com/img_gallery/sunset-lily-nature-ai-wallpaper-4k-hd-scenery-desktop-3748734.jpg",
             "https://images.wallpapersden.com/image/download/beautiful-nature-thunderstorm-colorful-forest_bGppbWeUmZqaraWkpJRmbmdlrWZlbWU.jpg",
         ];
-        const randomImage =
-            images[Math.floor(Math.random() * images.length)];
+        const randomImage = images[Math.floor(Math.random() * images.length)];
         setBackgroundImageUrl(randomImage);
         setImageLoaded(false);
 
@@ -88,7 +87,11 @@ const Home = () => {
                             asChild
                             size="xl"
                             variant="primary"
-                            href={`/game/${mainMap.map_id}`}
+                            href={`/${
+                                mainMap.game_type === "curved"
+                                    ? "game2"
+                                    : "game"
+                            }/${mainMap.map_id}`}
                         >
                             Play
                         </PlayfulButton>
@@ -97,7 +100,11 @@ const Home = () => {
                             asChild
                             size="xl"
                             variant="primary"
-                            href={`/game/${publishedMaps[0].map_id}`}
+                            href={`/${
+                                publishedMaps[0].game_type === "curved"
+                                    ? "game2"
+                                    : "game"
+                            }/${publishedMaps[0].map_id}`}
                         >
                             Play
                         </PlayfulButton>
@@ -113,7 +120,6 @@ const Home = () => {
                         </PlayfulButton>
                     )}
                 </div>
-
 
                 {/* Map Carousel */}
                 {!isLoading && otherMaps.length > 0 && (
@@ -153,4 +159,3 @@ const Home = () => {
 };
 
 export default Home;
-

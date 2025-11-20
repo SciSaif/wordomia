@@ -14,6 +14,7 @@ interface Map {
     map_name?: string;
     map_description?: string;
     category?: string;
+    game_type?: "curved" | string;
     publishedAt?: string;
     endedAt?: string;
     stats: {
@@ -167,7 +168,9 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                 {maps.map((map, index) => (
                     <Link
                         key={map.map_id}
-                        to={`/game/${map.map_id}`}
+                        to={`/${
+                            map.game_type === "curved" ? "game2" : "game"
+                        }/${map.map_id}`}
                         className="flex-shrink-0 group"
                         style={{
                             transform: `perspective(1000px) rotateY(${
@@ -175,7 +178,7 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                             })`,
                         }}
                     >
-                        <div className="relative w-[calc((100vw-2rem)/2-0.75rem)] sm:w-48 md:w-56 h-40 sm:h-44 p-3 sm:p-4 rounded-xl border backdrop-blur-md transition-all duration-300 bg-slate-800/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-purple-500/50 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/20 flex flex-col">
+                        <div className="relative w-[calc((100vw-2rem)/2-0.75rem)] sm:w-48 md:w-56 h-40 sm:h-44 p-3 sm:p-4 rounded-xl border backdrop-blur-md transition-all duration-300 bg-slate-800/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-purple-500/50 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/20 flex flex-col overflow-hidden">
                             {/* Curved effect */}
                             <div className="absolute inset-0 bg-gradient-to-br rounded-xl opacity-0 transition-opacity duration-300 from-purple-500/10 to-pink-500/10 group-hover:opacity-100" />
 

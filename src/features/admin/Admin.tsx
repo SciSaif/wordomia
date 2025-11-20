@@ -5,6 +5,7 @@ import {
     useDeleteMapMutation,
     useDeleteMap2Mutation,
     useUpdateMapMutation,
+    useUpdateMap2Mutation,
     AdminMap,
 } from "../../redux/features/apis/adminApi";
 import { Button } from "../../components/ui/button";
@@ -44,6 +45,7 @@ const Admin: React.FC = () => {
     const [deleteMap] = useDeleteMapMutation();
     const [deleteMap2] = useDeleteMap2Mutation();
     const [updateMap] = useUpdateMapMutation();
+    const [updateMap2] = useUpdateMap2Mutation();
     const { toast } = useToast();
 
     // Enable audio on first user interaction to handle browser autoplay restrictions
@@ -59,6 +61,7 @@ const Admin: React.FC = () => {
         no_help?: boolean;
         is_draft?: boolean;
         is_main?: boolean;
+        game_type?: string;
     } | null>(null);
 
     const handleDeleteMap = async (map: AdminMap) => {
@@ -96,6 +99,7 @@ const Admin: React.FC = () => {
             no_help: map.no_help,
             is_draft: map.is_draft,
             is_main: map.is_main,
+            game_type: map.game_type,
         });
         setIsEditDialogOpen(true);
     };
@@ -103,7 +107,11 @@ const Admin: React.FC = () => {
     const handleUpdateMap = async () => {
         if (!editMap) return;
         try {
-            await updateMap(editMap).unwrap();
+            if (editMap.game_type === "curved") {
+                await updateMap2(editMap).unwrap();
+            } else {
+                await updateMap(editMap).unwrap();
+            }
             toast({
                 title: "Success",
                 description: "Map updated successfully!",

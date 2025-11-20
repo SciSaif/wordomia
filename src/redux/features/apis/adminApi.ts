@@ -60,6 +60,7 @@ export type PublishedMap = {
     category?: string;
     size: number;
     is_main: boolean;
+    game_type?: "curved" | string;
     publishedAt?: string;
     endedAt?: string;
     stats: {
@@ -75,6 +76,7 @@ export type PreviewMapRequest = {
     category?: string;
     no_help?: boolean;
     words_to_place?: number;
+    max_turns?: number;
     direction_percentages?: {
         across?: number;
         down?: number;
@@ -126,6 +128,14 @@ export const adminApi = apiSlice.injectEndpoints({
         updateMap: build.mutation<{ message: string }, UpdateMapRequest>({
             query: (data) => ({
                 url: "admin/maps",
+                method: "PUT",
+                body: data,
+            }),
+            invalidatesTags: ["AdminMaps"],
+        }),
+        updateMap2: build.mutation<{ message: string }, UpdateMapRequest>({
+            query: (data) => ({
+                url: "admin/maps2",
                 method: "PUT",
                 body: data,
             }),
@@ -211,6 +221,7 @@ export const {
     useGetPublishedMapsQuery,
     useCreateMapMutation,
     useUpdateMapMutation,
+    useUpdateMap2Mutation,
     useDeleteMapMutation,
     useDeleteMap2Mutation,
     useGeneratePreviewMapMutation,
