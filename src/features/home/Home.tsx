@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAppSelector } from "../../redux/hooks";
 import { useGetPublishedMapsQuery } from "../../redux/features/apis/adminApi";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
+import { BACKGROUND_IMAGE_URLS } from "../../config/backgroundImages";
 import MapHeader from "./components/MapHeader";
 import PlayfulButton from "./components/PlayfulButton";
 import MapCarousel from "./components/MapCarousel";
 import SidebarButton from "./components/SidebarButton";
+import { Trophy } from "lucide-react";
 
 const Home = () => {
     const { user } = useAppSelector((state) => state.user);
@@ -23,25 +26,10 @@ const Home = () => {
     const [imageLoaded, setImageLoaded] = useState<boolean>(false);
 
     useEffect(() => {
-        const images = [
-            "https://images.hdqwalls.com/wallpapers/nature-night-space.jpg",
-            "https://www.captureatrip.com/_next/image?url=https%3A%2F%2Fd1zvcmhypeawxj.cloudfront.net%2Flocation%2FSpiti%20valley%2Fblogs%2Fnight-spiti-valley-4fb613b2ff-l2szle-webp-864842890f-1752060066187.webp&w=3840&q=50",
-            "https://static.vecteezy.com/system/resources/thumbnails/053/003/435/small_2x/glowing-red-succulent-plant-in-dark-nature-photo.jpg",
-            "https://cdn.pixabay.com/photo/2018/01/14/23/12/nature-3082832_1280.jpg",
-            "https://i.natgeofe.com/n/cddbeec0-8cd7-4d70-876a-fa51ce714867/night-vision-2.jpg",
-            "https://www.hdwallpapers.in/download/minimal_night_pink_aurora_long_exposure_4k_hd_nature-3840x2160.jpg",
-            "https://finlandnaturally.com/wp-content/uploads/2019/12/jasontiilikainentrees.jpg",
-            "https://c.ndtvimg.com/2025-01/74acfi4g_night-safari_625x300_08_January_25.jpg?im=FeatureCrop,algorithm=dnn,width=1200,height=738",
-            "https://xx.bstatic.com/xdata/images/xphoto/max2000/554746707.jpg?k=381e7f89f835a637fc85e52d551ed23ddcfd4aea24745c6ca456ca654cd6b58d&o=",
-            "https://cdn.pixabay.com/photo/2022/10/07/09/06/bridge-7504605_1280.jpg",
-            "https://wallpapershome.com/images/pages/pic_h/17753.jpg",
-            "https://wallpapers.com/images/hd/1920x1080-4k-dark-forest-and-lantern-plad9evda8f12nvi.jpg",
-            "https://wallpapers.com/images/hd/aesthetic-computer-4k-c9qdhe02pr84wh3a.jpg",
-            "https://wallpapers.com/images/hd/8k-ultra-hd-nature-leaves-on-rock-8ocw2wzjk800q5l7.jpg",
-            "https://www.wallsnapy.com/img_gallery/sunset-lily-nature-ai-wallpaper-4k-hd-scenery-desktop-3748734.jpg",
-            "https://images.wallpapersden.com/image/download/beautiful-nature-thunderstorm-colorful-forest_bGppbWeUmZqaraWkpJRmbmdlrWZlbWU.jpg",
-        ];
-        const randomImage = images[Math.floor(Math.random() * images.length)];
+        const randomImage =
+            BACKGROUND_IMAGE_URLS[
+                Math.floor(Math.random() * BACKGROUND_IMAGE_URLS.length)
+            ];
         setBackgroundImageUrl(randomImage);
         setImageLoaded(false);
 
@@ -60,10 +48,10 @@ const Home = () => {
     }, []);
 
     return (
-        <div className="fixed inset-0 w-screen h-screen overflow-hidden">
+        <div className="overflow-hidden fixed inset-0 w-screen h-screen">
             {/* Main Background Image */}
             <div
-                className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 ease-in-out"
+                className="absolute inset-0 bg-center bg-no-repeat bg-cover transition-opacity duration-1000 ease-in-out"
                 style={{
                     backgroundImage: backgroundImageUrl
                         ? `url(${backgroundImageUrl})`
@@ -126,7 +114,7 @@ const Home = () => {
 
                 {/* Map Carousel */}
                 {!isLoading && otherMaps.length > 0 && (
-                    <div className="w-full max-w-6xl mt-8 overflow-visible">
+                    <div className="overflow-visible mt-8 w-full max-w-6xl">
                         <MapCarousel maps={otherMaps} />
                     </div>
                 )}
@@ -136,6 +124,17 @@ const Home = () => {
                         Loading maps...
                     </div>
                 )}
+
+                {/* Hall of Fame Button */}
+                <div className="mt-12">
+                    <Link
+                        to="/hall-of-fame"
+                        className="inline-flex items-center gap-2 px-6 py-3 text-base font-medium tracking-tight text-white/80 hover:text-white transition-colors duration-200 rounded-lg hover:bg-white/5"
+                    >
+                        <Trophy size={20} />
+                        Hall of Fame
+                    </Link>
+                </div>
             </div>
 
             {/* Sidebar Button */}
@@ -145,7 +144,7 @@ const Home = () => {
 
             {/* Admin Button - Bottom Right */}
             {user?.role === "admin" && (
-                <div className="fixed bottom-6 right-6 z-20">
+                <div className="fixed right-6 bottom-6 z-20">
                     <PlayfulButton
                         asChild
                         size="sm"

@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import Home from "./features/home/Home";
+import HallOfFame from "./features/home/HallOfFame";
 import Game from "./features/game/Game";
 import Game2 from "./features/game2/Game2";
 import AdminRoute from "./features/admin/AdminRoute";
@@ -135,6 +136,7 @@ const App: React.FC = () => {
                     <Route path="/game/:map_id" element={<GameRoute />} />
                     <Route path="/game2/:map_id" element={<Game2Route />} />
                     <Route path="/" element={<Home />} />
+                    <Route path="/hall-of-fame" element={<HallOfFame />} />
                     <Route path="/admin" element={<AdminRoute />} />
                 </Routes>
             </div>

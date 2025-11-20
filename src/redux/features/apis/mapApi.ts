@@ -54,6 +54,25 @@ export type ChunkWithWords = {
     isMapComplete: boolean;
 };
 
+export type HallOfFameWinner = {
+    _id: string;
+    username: string;
+    avatar: string;
+    wordsFound: number;
+};
+
+export type HallOfFameMap = {
+    map_id: string;
+    map_name?: string;
+    map_description?: string;
+    category?: string;
+    size: number;
+    game_type?: "curved";
+    endedAt?: string | Date;
+    publishedAt?: string | Date;
+    winners: HallOfFameWinner[];
+};
+
 export const mapApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getMapChunk: build.query<
@@ -138,6 +157,13 @@ export const mapApi = apiSlice.injectEndpoints({
                 method: "GET",
             }),
         }),
+        getHallOfFame: build.query<{ maps: HallOfFameMap[] }, void>({
+            query: () => ({
+                url: "map/hall-of-fame",
+                method: "GET",
+            }),
+            providesTags: ["HallOfFame"],
+        }),
     }),
 
     overrideExisting: false,
@@ -151,4 +177,5 @@ export const {
     useGetUserMapStatsQuery,
     useGetMapProgressQuery,
     useLazyGetChunkWithUnfoundWordsQuery,
+    useGetHallOfFameQuery,
 } = mapApi;

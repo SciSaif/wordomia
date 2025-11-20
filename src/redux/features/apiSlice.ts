@@ -31,6 +31,7 @@ export const apiSlice = createApi({
         "MapLeaderboard",
         "UserMapStats",
         "MapProgress",
+        "HallOfFame",
     ],
     endpoints: () => ({}),
 });
