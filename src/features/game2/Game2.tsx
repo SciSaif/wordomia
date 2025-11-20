@@ -29,6 +29,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import WordSelectModeBorders from "../game/components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
 import AuthDialog from "../../components/AuthDialog";
+import InstructionsDialog from "../../components/InstructionsDialog";
 import { audioManager } from "../../utils/audioManager";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 import { useWordFoundPopup } from "../../hooks/useWordFoundPopup";
@@ -44,6 +45,10 @@ import {
     calculateMapChunkBoundaries,
     isBorderChunk,
 } from "../../utils/borderChunkUtils";
+import {
+    hasSeenInstructions,
+    markInstructionsSeen,
+} from "../../utils/instructionsStorage";
 
 type VisibleBounds = {
     left: number;
@@ -69,6 +74,9 @@ const Game2 = () => {
     > | null>(null);
 
     const [isSelecting, setIsSelecting] = useState(false);
+
+    // Instructions popup state
+    const [showInstructions, setShowInstructions] = useState(false);
 
     // Word found popup state management
     const {
@@ -103,6 +111,19 @@ const Game2 = () => {
     const currentCoordinatesRef = useRef({ x: 0, y: 0 });
 
     useAudioInitialization();
+
+    // Check if instructions should be shown on mount
+    useEffect(() => {
+        if (!hasSeenInstructions()) {
+            setShowInstructions(true);
+        }
+    }, []);
+
+    // Handle instructions close
+    const handleInstructionsClose = useCallback(() => {
+        markInstructionsSeen();
+        setShowInstructions(false);
+    }, []);
 
     const fetchChunk = useCallback(
         async (x: number, y: number, chunkId: string) => {
@@ -573,6 +594,12 @@ const Game2 = () => {
             <AuthDialog
                 isOpen={isAuthDialogOpen}
                 onClose={() => setIsAuthDialogOpen(false)}
+            />
+
+            {/* Instructions Dialog for first-time users */}
+            <InstructionsDialog
+                isOpen={showInstructions}
+                onClose={handleInstructionsClose}
             />
         </div>
     );

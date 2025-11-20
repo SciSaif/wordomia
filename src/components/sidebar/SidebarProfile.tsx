@@ -1,9 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { LogOut } from "lucide-react";
+import { LogOut, HelpCircle } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import { SheetDescription, SheetTitle } from "../ui/sheet";
 import AuthButton from "../AuthButton";
+import InstructionsDialog from "../InstructionsDialog";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { logout } from "@/redux/features/slices/userSlice";
 
@@ -14,6 +15,7 @@ interface SidebarProfileProps {
 const SidebarProfile = ({ onEditClick }: SidebarProfileProps) => {
     const dispatch = useAppDispatch();
     const { user } = useAppSelector((state) => state.user);
+    const [showInstructions, setShowInstructions] = useState(false);
 
     const handleLogout = () => {
         dispatch(logout());
@@ -27,6 +29,18 @@ const SidebarProfile = ({ onEditClick }: SidebarProfileProps) => {
             <SheetDescription hidden>
                 This is the settings page
             </SheetDescription>
+
+            {/* Instructions Button - Above Profile Section */}
+            <div className="flex-shrink-0 px-4 pb-2">
+                <Button
+                    variant="ghost"
+                    className="w-full justify-start gap-2 tracking-tight"
+                    onClick={() => setShowInstructions(true)}
+                >
+                    <HelpCircle size={16} />
+                    <span className="tracking-tight">How to Play</span>
+                </Button>
+            </div>
 
             {/* Profile Section - Bottom of Sidebar */}
             <div className="flex-shrink-0 p-4 border-t bg-muted/10">
@@ -76,6 +90,12 @@ const SidebarProfile = ({ onEditClick }: SidebarProfileProps) => {
                     </div>
                 )}
             </div>
+
+            {/* Instructions Dialog */}
+            <InstructionsDialog
+                isOpen={showInstructions}
+                onClose={() => setShowInstructions(false)}
+            />
         </>
     );
 };

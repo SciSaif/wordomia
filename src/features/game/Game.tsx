@@ -30,6 +30,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import WordSelectModeBorders from "./components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
 import AuthDialog from "../../components/AuthDialog";
+import InstructionsDialog from "../../components/InstructionsDialog";
 import { audioManager } from "../../utils/audioManager";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
 import { useWordFoundPopup } from "../../hooks/useWordFoundPopup";
@@ -45,6 +46,10 @@ import {
     calculateMapChunkBoundaries,
     isBorderChunk,
 } from "../../utils/borderChunkUtils";
+import {
+    hasSeenInstructions,
+    markInstructionsSeen,
+} from "../../utils/instructionsStorage";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -83,6 +88,9 @@ const Game = () => {
 
     // Track whether user is actively selecting a word to prevent chunk unloading
     const [isSelecting, setIsSelecting] = useState(false);
+
+    // Instructions popup state
+    const [showInstructions, setShowInstructions] = useState(false);
 
     // Word found popup state management
     const {
@@ -126,6 +134,19 @@ const Game = () => {
 
     // Enable audio on first user interaction to handle browser autoplay restrictions
     useAudioInitialization();
+
+    // Check if instructions should be shown on mount
+    useEffect(() => {
+        if (!hasSeenInstructions()) {
+            setShowInstructions(true);
+        }
+    }, []);
+
+    // Handle instructions close
+    const handleInstructionsClose = useCallback(() => {
+        markInstructionsSeen();
+        setShowInstructions(false);
+    }, []);
 
     // Removed useEffect for generateGrid
 
@@ -654,6 +675,12 @@ const Game = () => {
             <AuthDialog
                 isOpen={isAuthDialogOpen}
                 onClose={() => setIsAuthDialogOpen(false)}
+            />
+
+            {/* Instructions Dialog for first-time users */}
+            <InstructionsDialog
+                isOpen={showInstructions}
+                onClose={handleInstructionsClose}
             />
         </div>
     );

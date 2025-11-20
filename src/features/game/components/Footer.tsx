@@ -112,57 +112,6 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
                                 transition={{ duration: 0.2 }}
                             >
                                 <div className="space-y-3 text-xs">
-                                    {/* Keyboard Controls Section */}
-                                    <div>
-                                        <div className="mb-2 text-sm font-bold tracking-tight">
-                                            ⌨️ Keyboard Controls
-                                        </div>
-                                        {!wordSelectMode ? (
-                                            <div className="space-y-1.5">
-                                                <div className="flex gap-2 items-center tracking-tight">
-                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                        WASD
-                                                    </span>
-                                                    <span className="text-white/80 dark:text-black/70">
-                                                        Move around
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2 items-center tracking-tight">
-                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                        Arrows
-                                                    </span>
-                                                    <span className="text-white/80 dark:text-black/70">
-                                                        Move around
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2 items-center tracking-tight">
-                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                        E/Q
-                                                    </span>
-                                                    <span className="text-white/80 dark:text-black/70">
-                                                        Zoom in/out
-                                                    </span>
-                                                </div>
-                                                <div className="flex gap-2 items-center tracking-tight">
-                                                    <span className="px-1.5 py-0.5 font-mono text-[10px] bg-white/20 dark:bg-black/20 rounded min-w-[60px] text-center">
-                                                        R
-                                                    </span>
-                                                    <span className="text-white/80 dark:text-black/70">
-                                                        Reset view
-                                                    </span>
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="tracking-tight text-yellow-300 dark:text-yellow-600 text-[11px] italic">
-                                                Keyboard controls disabled in
-                                                word selection mode
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    {/* Divider */}
-                                    <div className="border-t border-white/20 dark:border-black/20"></div>
-
                                     {/* Mouse Controls Section */}
                                     <div>
                                         <div className="mb-2 text-sm font-bold tracking-tight">
