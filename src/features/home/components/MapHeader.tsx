@@ -112,6 +112,9 @@ const MapHeader: React.FC<MapHeaderProps> = () => {
                         const gridCenterX = (gridWidth * CELL_SIZE) / 2;
                         const cellX = viewportCenterX - gridCenterX + x * CELL_SIZE;
 
+                        // Random animation delay for twinkle
+                        const animationDelay = `${Math.random() * 5}s`;
+
                         return (
                             <div
                                 key={`${x}-${y}`}
@@ -127,7 +130,7 @@ const MapHeader: React.FC<MapHeaderProps> = () => {
                                     className={`select-none font-game letter-cell ${
                                         isSelected
                                             ? "z-50 font-bold letter-pop warp-effect"
-                                            : "text-slate-600 dark:text-slate-100"
+                                            : "text-slate-600/30 dark:text-slate-100/30"
                                     }`}
                                     data-letter={letter.toUpperCase()}
                                     style={{
@@ -136,7 +139,23 @@ const MapHeader: React.FC<MapHeaderProps> = () => {
                                                   selectedIndex %
                                                       letterColors.length
                                               ]
-                                            : "",
+                                            : undefined,
+                                        textShadow: isSelected
+                                            ? `0 0 10px ${
+                                                  letterColors[
+                                                      selectedIndex %
+                                                          letterColors.length
+                                                  ]
+                                              }, 0 0 20px ${
+                                                  letterColors[
+                                                      selectedIndex %
+                                                          letterColors.length
+                                                  ]
+                                              }`
+                                            : undefined,
+                                        animation: !isSelected
+                                            ? `twinkle 3s infinite ${animationDelay}`
+                                            : undefined,
                                     }}
                                 />
                             </div>

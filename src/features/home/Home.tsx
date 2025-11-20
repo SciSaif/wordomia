@@ -75,13 +75,16 @@ const Home = () => {
                 <div className="absolute inset-0 bg-slate-900/60" />
             </div>
 
+            {/* Vignette Overlay */}
+            <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.6)_100%)] z-1" />
+
             {/* Map Header with WORDOMIA selected */}
             <MapHeader />
 
             {/* Main Content */}
             <div className="relative z-10 flex flex-col items-center justify-center w-full min-h-screen pt-[35vh] pb-20 px-4">
                 {/* Play Button */}
-                <div className="mb-8">
+                <div className="mb-8 animate-float">
                     {mainMap ? (
                         <PlayfulButton
                             asChild

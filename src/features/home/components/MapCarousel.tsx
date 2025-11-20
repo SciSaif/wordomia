@@ -197,74 +197,76 @@ const MapCarousel: React.FC<MapCarouselProps> = ({ maps }) => {
                                 </div>
                             )}
 
-                            <div className="relative w-[calc((100vw-2rem)/2-0.75rem)] sm:w-48 md:w-56 h-40 sm:h-44 p-3 sm:p-4 rounded-xl border backdrop-blur-md transition-all duration-300 bg-slate-800/60 border-slate-700/50 hover:bg-slate-800/80 hover:border-purple-500/50 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/20 flex flex-col overflow-hidden">
-                                {/* Curved effect overlay */}
-                                <div className="absolute inset-0 bg-gradient-to-br rounded-xl opacity-0 transition-opacity duration-300 from-purple-500/10 to-pink-500/10 group-hover:opacity-100" />
+                            <div className="relative w-[calc((100vw-2rem)/2-0.75rem)] sm:w-48 md:w-56 h-48 sm:h-38 p-[2px] rounded-2xl transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_rgba(168,85,247,0.4)] group overflow-hidden">
+                                {/* Gradient Border Background */}
+                                <div className="absolute inset-0 bg-gradient-to-br from-slate-700 via-slate-600 to-slate-700 group-hover:from-purple-500 group-hover:via-pink-500 group-hover:to-orange-500 transition-all duration-500" />
+                                
+                                {/* Inner Content */}
+                                <div className="relative h-full w-full bg-slate-900/90 backdrop-blur-xl rounded-2xl p-3 sm:p-4 flex flex-col overflow-hidden">
+                                    {/* Curved effect overlay */}
+                                    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
 
-                                {/* Ended indicator */}
-                                {map.endedAt && (
-                                    <div
-                                        className={cn(
-                                            "flex absolute top-2 z-20 gap-1 items-center px-2 py-1 rounded-full border backdrop-blur-sm bg-green-500/90 border-green-400/50",
-                                            // Move to left if ribbon exists, else keep right
-                                            isCurved ? "left-2" : "right-2"
-                                        )}
-                                    >
-                                        <CheckCircle2 className="w-3 h-3 text-white" />
-                                        <span className="text-[10px] font-semibold tracking-tight text-white">
-                                            Ended
-                                        </span>
-                                    </div>
-                                )}
-
-                                <div className="flex relative z-10 flex-col h-full">
-                                    <h3
-                                        className={cn(
-                                            "mb-1.5 sm:mb-2 text-sm sm:text-base font-bold text-white transition-colors group-hover:text-purple-400 line-clamp-1",
-                                            isCurved && "pr-6"
-                                        )}
-                                    >
-                                        {map.map_name || map.map_id}
-                                    </h3>
-                                    {map.map_description && (
-                                        <p className="mb-2 sm:mb-3 text-[10px] sm:text-xs tracking-tight text-slate-400 line-clamp-2 flex-shrink-0">
-                                            {map.map_description}
-                                        </p>
+                                    {/* Ended indicator */}
+                                    {map.endedAt && (
+                                        <div
+                                            className={cn(
+                                                "flex absolute top-2 z-20 gap-1 items-center px-2 py-1 rounded-full border backdrop-blur-sm bg-green-500/90 border-green-400/50 shadow-lg shadow-green-900/20",
+                                                isCurved ? "left-2" : "right-2"
+                                            )}
+                                        >
+                                            <CheckCircle2 className="w-3 h-3 text-white" />
+                                            <span className="text-[10px] font-bold tracking-tight text-white uppercase">
+                                                Ended
+                                            </span>
+                                        </div>
                                     )}
 
-                                    {/* Stats */}
-                                    <div className="grid flex-1 grid-cols-2 gap-2 sm:gap-3">
-                                        <div className="flex items-center space-x-1.5 sm:space-x-2">
-                                            <Target className="flex-shrink-0 w-3 h-3 text-green-400 sm:w-4 sm:h-4" />
-                                            <div className="min-w-0">
-                                                <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
-                                                    Total
-                                                </p>
-                                                <p className="text-xs font-semibold text-white truncate sm:text-sm">
+                                    <div className="flex relative z-10 flex-col h-full">
+                                        <h3
+                                            className={cn(
+                                                "mb-1 text-sm sm:text-base font-black text-white tracking-wide transition-colors group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-purple-400 group-hover:to-pink-400 line-clamp-2 leading-tight",
+                                                isCurved && "pr-6"
+                                            )}
+                                            title={map.map_name || map.map_id}
+                                        >
+                                            {map.map_name || map.map_id}
+                                        </h3>
+                                        {map.map_description && (
+                                            <p className="mb-2 text-[10px] sm:text-xs font-medium text-slate-400 line-clamp-3 flex-shrink-0">
+                                                {map.map_description}
+                                            </p>
+                                        )}
+
+                                        {map.category && (
+                                            <div className="flex-shrink-0 mb-2">
+                                                <span className="inline-block px-2 py-0.5 rounded-full bg-slate-800 text-[10px] font-bold tracking-wider text-slate-400 uppercase truncate max-w-full">
+                                                    {map.category}
+                                                </span>
+                                            </div>
+                                        )}
+
+                                        {/* Stats - Compacted for Mobile (1 col row, 2 col stack on desktop) - Pushed to bottom */}
+                                        <div className="grid w-full grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-3 mt-auto">
+                                            <div className="flex sm:flex-col items-center justify-between sm:justify-center bg-slate-800/50 rounded-lg px-2.5 py-1.5 sm:p-1.5 gap-1">
+                                                <div className="flex items-center gap-1.5 opacity-70">
+                                                    <Target className="w-3 h-3 text-green-400" />
+                                                    <span className="text-[10px] uppercase font-bold text-slate-400">Total</span>
+                                                </div>
+                                                <p className="text-xs sm:text-sm font-bold text-white">
                                                     {map.stats.totalWords.toLocaleString()}
                                                 </p>
                                             </div>
-                                        </div>
-                                        <div className="flex items-center space-x-1.5 sm:space-x-2">
-                                            <TrendingUp className="flex-shrink-0 w-3 h-3 text-purple-400 sm:w-4 sm:h-4" />
-                                            <div className="min-w-0">
-                                                <p className="text-[10px] sm:text-xs tracking-tight text-slate-400">
-                                                    Found
-                                                </p>
-                                                <p className="text-xs font-semibold text-white truncate sm:text-sm">
+                                            <div className="flex sm:flex-col items-center justify-between sm:justify-center bg-slate-800/50 rounded-lg px-2.5 py-1.5 sm:p-1.5 gap-1">
+                                                <div className="flex items-center gap-1.5 opacity-70">
+                                                    <TrendingUp className="w-3 h-3 text-purple-400" />
+                                                    <span className="text-[10px] uppercase font-bold text-slate-400">Found</span>
+                                                </div>
+                                                <p className="text-xs sm:text-sm font-bold text-white">
                                                     {map.stats.foundWords.toLocaleString()}
                                                 </p>
                                             </div>
                                         </div>
                                     </div>
-
-                                    {map.category && (
-                                        <div className="flex-shrink-0 pt-2 mt-auto border-t sm:pt-3 border-slate-700">
-                                            <span className="text-[10px] sm:text-xs tracking-tight text-slate-500">
-                                                {map.category}
-                                            </span>
-                                        </div>
-                                    )}
                                 </div>
                             </div>
                         </Link>
