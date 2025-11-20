@@ -7,6 +7,7 @@ import {
     CELL_SIZE,
     CHUNK_SIZE,
     MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS,
+    NEARBY_WORDS_MARGIN,
 } from "../../settings";
 import { generateScatteredImages } from "../../config/backgroundImages";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -30,6 +31,7 @@ import WordFoundPopup from "../../components/WordFoundPopup";
 import AuthDialog from "../../components/AuthDialog";
 import { audioManager } from "../../utils/audioManager";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
+import { useWordFoundPopup } from "../../hooks/useWordFoundPopup";
 import Header from "../game/components/Header";
 import Footer from "../game/components/Footer";
 import BackgroundImages from "../game/components/BackgroundImages";
@@ -50,11 +52,6 @@ type VisibleBounds = {
     bottom: number;
 };
 
-const NEARBY_WORDS_MARGIN_LEFT = 1;
-const NEARBY_WORDS_MARGIN_RIGHT = 1;
-const NEARBY_WORDS_MARGIN_TOP = 1;
-const NEARBY_WORDS_MARGIN_BOTTOM = 2;
-
 const Game2 = () => {
     const dispatch = useAppDispatch();
     const { wordSelectMode, viewport, showGrid } = useAppSelector(
@@ -73,9 +70,16 @@ const Game2 = () => {
 
     const [isSelecting, setIsSelecting] = useState(false);
 
-    const [isWordFoundPopupOpen, setIsWordFoundPopupOpen] = useState(false);
-    const [foundWord, setFoundWord] = useState("");
-    const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+    // Word found popup state management
+    const {
+        isWordFoundPopupOpen,
+        foundWord,
+        isAuthDialogOpen,
+        setIsAuthDialogOpen,
+        handleWordFoundNotLoggedIn,
+        handleLoginClick,
+        handlePopupClose,
+    } = useWordFoundPopup();
 
     const [visibleBounds, setVisibleBounds] = useState<VisibleBounds>({
         left: 0,
@@ -300,10 +304,10 @@ const Game2 = () => {
             const chunkX = chunk.x;
             const chunkY = chunk.y;
 
-            const adjustedLeft = bounds.left + NEARBY_WORDS_MARGIN_LEFT;
-            const adjustedRight = bounds.right - NEARBY_WORDS_MARGIN_RIGHT;
-            const adjustedTop = bounds.top + NEARBY_WORDS_MARGIN_TOP;
-            const adjustedBottom = bounds.bottom - NEARBY_WORDS_MARGIN_BOTTOM;
+            const adjustedLeft = bounds.left + NEARBY_WORDS_MARGIN.LEFT;
+            const adjustedRight = bounds.right - NEARBY_WORDS_MARGIN.RIGHT;
+            const adjustedTop = bounds.top + NEARBY_WORDS_MARGIN.TOP;
+            const adjustedBottom = bounds.bottom - NEARBY_WORDS_MARGIN.BOTTOM;
 
             // Check first few points of the path
             const pointsToCheck = Math.min(4, word.path.length);
@@ -426,23 +430,6 @@ const Game2 = () => {
         },
         [user]
     );
-
-    const handleWordFoundNotLoggedIn = useCallback((word: string) => {
-        audioManager.playWordFoundSound();
-
-        setFoundWord(word);
-        setIsWordFoundPopupOpen(true);
-    }, []);
-
-    const handleLoginClick = useCallback(() => {
-        setIsWordFoundPopupOpen(false);
-        setIsAuthDialogOpen(true);
-    }, []);
-
-    const handlePopupClose = useCallback(() => {
-        setIsWordFoundPopupOpen(false);
-        setFoundWord("");
-    }, []);
 
     const handleSelectionStateChange = useCallback((selecting: boolean) => {
         setIsSelecting(selecting);
