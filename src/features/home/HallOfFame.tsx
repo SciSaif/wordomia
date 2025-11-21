@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Trophy, Award, ArrowLeft, Calendar } from "lucide-react";
+import {
+    Trophy,
+    Medal,
+    ArrowLeft,
+    Calendar,
+    Crown,
+    Sparkles,
+    Spline,
+    LayoutGrid,
+} from "lucide-react";
 import { useGetHallOfFameQuery } from "../../redux/features/apis/mapApi";
 import { BACKGROUND_IMAGE_URLS } from "../../config/backgroundImages";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -17,223 +26,304 @@ const HallOfFame = () => {
                 Math.floor(Math.random() * BACKGROUND_IMAGE_URLS.length)
             ];
         setBackgroundImageUrl(randomImage);
-        setImageLoaded(false);
 
         if (randomImage) {
             const img = new Image();
-            img.onload = () => {
-                setImageLoaded(true);
-            };
-            img.onerror = () => {
-                setImageLoaded(true);
-            };
+            img.onload = () => setImageLoaded(true);
+            img.onerror = () => setImageLoaded(true);
             img.src = randomImage;
         }
     }, []);
 
     const formatDate = (date: string | Date | undefined) => {
-        if (!date) return "Unknown";
-        const d = new Date(date);
-        return d.toLocaleDateString("en-US", {
-            year: "numeric",
+        if (!date) return "Unknown Date";
+        return new Date(date).toLocaleDateString("en-US", {
             month: "short",
             day: "numeric",
+            year: "numeric",
         });
     };
 
-    const getPositionBadge = (position: number) => {
-        const badges = {
-            1: {
-                icon: Trophy,
-                color: "text-yellow-500",
-                bg: "bg-yellow-500/20",
-            },
-            2: { icon: Award, color: "text-gray-400", bg: "bg-gray-400/20" },
-            3: { icon: Award, color: "text-amber-600", bg: "bg-amber-600/20" },
-        };
-        const badge = badges[position as keyof typeof badges];
-        if (!badge) return null;
-
-        const Icon = badge.icon;
+    // Helper to render rank icon
+    const RankIcon = ({ rank }: { rank: number }) => {
+        if (rank === 1)
+            return (
+                <Crown
+                    size={18}
+                    className="text-amber-300 animate-pulse fill-amber-300/20"
+                />
+            );
+        if (rank === 2) return <Medal size={18} className="text-slate-300" />;
+        if (rank === 3) return <Medal size={18} className="text-orange-400" />;
         return (
-            <div
-                className={cn(
-                    "flex items-center justify-center w-10 h-10 rounded-full",
-                    badge.bg
-                )}
-            >
-                <Icon size={20} className={badge.color} />
-            </div>
+            <span className="text-xs font-bold text-slate-500">#{rank}</span>
         );
     };
 
     const maps = data?.maps || [];
 
     return (
-        <div className="overflow-y-auto fixed inset-0 w-screen h-screen">
-            {/* Main Background Image */}
-            <div
-                className="fixed inset-0 bg-center bg-no-repeat bg-cover transition-opacity duration-1000 ease-in-out"
-                style={{
-                    backgroundImage: backgroundImageUrl
-                        ? `url(${backgroundImageUrl})`
-                        : undefined,
-                    backgroundColor: "#0f172a",
-                    opacity: imageLoaded ? 1 : 0,
-                }}
-            >
-                <div className="absolute inset-0 bg-slate-900/60" />
+        <div className="overflow-y-auto fixed inset-0 w-screen h-screen scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+            {/* Dynamic Background */}
+            <div className="fixed inset-0 bg-slate-950">
+                <div
+                    className="absolute inset-0 bg-center bg-no-repeat bg-cover opacity-40 mix-blend-overlay transition-opacity duration-1000 ease-in-out"
+                    style={{
+                        backgroundImage: backgroundImageUrl
+                            ? `url(${backgroundImageUrl})`
+                            : undefined,
+                        opacity: imageLoaded ? 0.4 : 0,
+                    }}
+                />
+                {/* Gradient Overlay for text readability */}
+                <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-900/90 to-slate-950" />
+
+                {/* Animated ambient lights */}
+                <div className="absolute top-[-10%] left-[20%] w-[500px] h-[500px] bg-purple-600/20 rounded-full blur-[120px] animate-pulse" />
+                <div className="absolute bottom-[-10%] right-[20%] w-[500px] h-[500px] bg-amber-600/10 rounded-full blur-[120px]" />
             </div>
 
-            {/* Vignette Overlay */}
-            <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_center,transparent_0%,rgba(0,0,0,0.6)_100%)] z-1" />
-
-            {/* Content */}
-            <div className="relative z-10 px-4 py-20 min-h-screen">
-                <div className="mx-auto max-w-6xl">
-                    {/* Header */}
-                    <div className="mb-8">
+            {/* Main Content Container */}
+            <div className="flex relative z-10 flex-col items-center px-4 py-12 min-h-screen">
+                <div className="w-full max-w-7xl">
+                    {/* Navigation & Header */}
+                    <div className="flex relative flex-col justify-center items-center mb-16 text-center">
                         <Link
                             to="/"
-                            className="inline-flex gap-2 items-center px-4 py-2 mb-6 text-sm font-medium tracking-tight rounded-lg transition-colors duration-200 text-white/80 hover:text-white hover:bg-white/5"
+                            className="inline-flex absolute left-0 top-2 gap-2 items-center px-4 py-2 text-sm font-medium rounded-full backdrop-blur-sm transition-all duration-300 md:top-1/2 md:-translate-y-1/2 text-white/60 hover:text-white bg-white/5 hover:bg-white/10 hover:pr-6 group"
                         >
-                            <ArrowLeft size={18} />
-                            Back to Home
+                            <ArrowLeft
+                                size={16}
+                                className="transition-transform group-hover:-translate-x-1"
+                            />
+                            <span>Back</span>
                         </Link>
 
-                        <div className="flex gap-4 items-center mb-4">
-                            <div className="flex justify-center items-center w-16 h-16 text-white bg-gradient-to-br from-yellow-500 via-amber-500 to-orange-500 rounded-full shadow-lg shadow-yellow-500/50">
-                                <Trophy size={32} />
-                            </div>
-                            <div>
-                                <h1 className="mb-2 text-5xl font-bold tracking-tight text-white">
-                                    Hall of Fame
-                                </h1>
-                                <p className="text-lg tracking-tight text-white/70">
-                                    Celebrating the champions of completed maps
-                                </p>
+                        <div className="inline-block relative mt-12 md:mt-0">
+                            <div className="absolute -inset-6 rounded-full opacity-50 blur-3xl bg-amber-500/20" />
+                            <h1 className="relative text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-amber-100 via-white to-amber-200 drop-shadow-sm md:text-7xl">
+                                HALL OF FAME
+                            </h1>
+                            <div className="flex gap-2 justify-center items-center mt-4 text-sm font-medium tracking-widest uppercase text-amber-200/80">
+                                <Sparkles size={14} />
+                                <span>Legendary Victories</span>
+                                <Sparkles size={14} />
                             </div>
                         </div>
                     </div>
 
-                    {/* Maps List */}
-                    {isLoading ? (
-                        <div className="py-20 text-center">
-                            <div className="text-xl tracking-tight text-white/70">
-                                Loading Hall of Fame...
-                            </div>
+                    {/* Loading State */}
+                    {isLoading && (
+                        <div className="grid gap-6 animate-pulse md:grid-cols-2 lg:grid-cols-3">
+                            {[1, 2, 3].map((i) => (
+                                <div
+                                    key={i}
+                                    className="h-64 rounded-3xl border bg-white/5 border-white/5"
+                                />
+                            ))}
                         </div>
-                    ) : maps.length === 0 ? (
-                        <div className="py-20 text-center">
-                            <Trophy
-                                size={64}
-                                className="mx-auto mb-4 text-white/30"
-                            />
-                            <div className="text-xl tracking-tight text-white/70">
-                                No completed maps yet. Be the first to complete
-                                one!
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                            {maps.map((map) => {
-                                const isCurved = map.game_type === "curved";
-                                return (
-                                    <Link
-                                        key={map.map_id}
-                                        to={`/${isCurved ? "game2" : "game"}/${
-                                            map.map_id
-                                        }`}
-                                        className="relative group"
-                                    >
-                                        <div className="relative p-6 h-full bg-gradient-to-br rounded-2xl border-2 backdrop-blur-sm transition-all duration-300 from-slate-800/90 via-slate-900/90 to-slate-800/90 border-white/10 hover:border-white/30 hover:scale-105 hover:shadow-2xl hover:shadow-purple-500/20">
-                                            {/* Beta Badge for Curved Maps */}
-                                            {isCurved && (
-                                                <div className="overflow-hidden absolute -top-1 -right-1 z-10 w-20 h-20 pointer-events-none">
-                                                    <div className="absolute top-[14px] -right-[26px] w-[100px] bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 text-white text-[9px] font-extrabold tracking-widest uppercase text-center py-1 shadow-lg shadow-black/40 rotate-45 border-y border-white/10 backdrop-blur-md">
-                                                        BETA
-                                                    </div>
-                                                </div>
-                                            )}
+                    )}
 
-                                            {/* Map Info */}
-                                            <div className="mb-4">
-                                                <h3 className="mb-2 text-xl font-bold tracking-tight text-white transition-colors group-hover:text-purple-300">
-                                                    {map.map_name ||
-                                                        `Map ${map.map_id}`}
-                                                </h3>
-                                                {map.map_description && (
-                                                    <p className="mb-3 text-sm tracking-tight text-white/60 line-clamp-2">
-                                                        {map.map_description}
-                                                    </p>
-                                                )}
-                                                <div className="flex gap-2 items-center text-xs tracking-tight text-white/50">
-                                                    <Calendar size={14} />
-                                                    <span>
-                                                        Completed:{" "}
-                                                        {formatDate(
-                                                            map.endedAt
-                                                        )}
-                                                    </span>
+                    {/* Empty State */}
+                    {!isLoading && maps.length === 0 && (
+                        <div className="flex flex-col justify-center items-center py-32 text-center">
+                            <div className="flex justify-center items-center mb-6 w-24 h-24 rounded-full ring-1 bg-white/5 ring-white/10">
+                                <Trophy size={40} className="text-white/20" />
+                            </div>
+                            <h3 className="mb-2 text-xl font-semibold text-white">
+                                The Arena is Empty
+                            </h3>
+                            <p className="max-w-md text-white/50">
+                                No champions have risen yet. Be the first to
+                                complete a map and etch your name in history.
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Grid Layout */}
+                    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3">
+                        {maps.map((map, index) => {
+                            const isCurved = map.game_type === "curved";
+
+                            return (
+                                <Link
+                                    key={map.map_id}
+                                    to={`/${isCurved ? "game2" : "game"}/${
+                                        map.map_id
+                                    }`}
+                                    className="flex relative flex-col group"
+                                    style={{
+                                        animationDelay: `${index * 50}ms`,
+                                    }} // Stagger animation
+                                >
+                                    {/* Card Container */}
+                                    <div className="relative flex flex-col h-full bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden transition-all duration-500 hover:border-amber-500/40 hover:shadow-[0_0_40px_rgba(245,158,11,0.15)] hover:-translate-y-1">
+                                        {/* Mode Indicator Stripe */}
+                                        <div
+                                            className={cn(
+                                                "w-full h-1",
+                                                isCurved
+                                                    ? "bg-gradient-to-r from-cyan-500 to-blue-500"
+                                                    : "bg-gradient-to-r from-pink-500 to-violet-500"
+                                            )}
+                                        />
+
+                                        {/* Header Section */}
+                                        <div className="p-6 pb-4">
+                                            <div className="flex justify-between items-start mb-4">
+                                                <div
+                                                    className={cn(
+                                                        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border shadow-sm",
+                                                        isCurved
+                                                            ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/20"
+                                                            : "bg-fuchsia-500/10 text-fuchsia-300 border-fuchsia-500/20"
+                                                    )}
+                                                >
+                                                    {isCurved ? (
+                                                        <Spline size={12} />
+                                                    ) : (
+                                                        <LayoutGrid size={12} />
+                                                    )}
+                                                    {isCurved
+                                                        ? "Curved"
+                                                        : "Classic"}
+                                                </div>
+                                                <div className="flex items-center gap-1.5 text-xs font-medium text-white/40 bg-white/5 px-2 py-1 rounded-md">
+                                                    <Calendar size={12} />
+                                                    {formatDate(map.endedAt)}
                                                 </div>
                                             </div>
 
-                                            {/* Winners */}
-                                            <div className="space-y-3">
-                                                <div className="mb-2 text-sm font-semibold tracking-tight text-white/80">
-                                                    Top 3 Winners
-                                                </div>
-                                                {map.winners.length > 0 ? (
-                                                    map.winners.map(
-                                                        (winner, index) => (
+                                            <h3 className="text-2xl font-bold text-white transition-all duration-300 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-amber-100">
+                                                {map.map_name ||
+                                                    `Unknown Region ${map.map_id}`}
+                                            </h3>
+                                            <p className="mt-1 text-sm text-white/50 line-clamp-1">
+                                                Map ID:{" "}
+                                                <span className="font-mono text-white/30">
+                                                    {map.map_id.substring(0, 8)}
+                                                    ...
+                                                </span>
+                                            </p>
+                                        </div>
+
+                                        {/* Divider */}
+                                        <div className="w-full h-px bg-gradient-to-r from-transparent to-transparent via-white/10" />
+
+                                        {/* Winners List */}
+                                        <div className="flex-1 p-4 space-y-2">
+                                            {map.winners.length > 0 ? (
+                                                map.winners
+                                                    .slice(0, 3)
+                                                    .map((winner, idx) => {
+                                                        const isFirst =
+                                                            idx === 0;
+                                                        return (
                                                             <div
                                                                 key={winner._id}
-                                                                className="flex gap-3 items-center p-2 rounded-lg transition-colors bg-white/5 hover:bg-white/10"
-                                                            >
-                                                                {getPositionBadge(
-                                                                    index + 1
+                                                                className={cn(
+                                                                    "flex gap-3 items-center p-3 rounded-2xl transition-all duration-300",
+                                                                    isFirst
+                                                                        ? "bg-gradient-to-r border shadow-inner from-amber-500/10 to-orange-500/5 border-amber-500/20"
+                                                                        : "border border-transparent hover:bg-white/5"
                                                                 )}
-                                                                <Avatar className="w-8 h-8">
+                                                            >
+                                                                {/* Rank Badge */}
+                                                                <div
+                                                                    className={cn(
+                                                                        "flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold",
+                                                                        isFirst
+                                                                            ? "bg-amber-500/20 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.2)]"
+                                                                            : "bg-white/5 text-white/40"
+                                                                    )}
+                                                                >
+                                                                    <RankIcon
+                                                                        rank={
+                                                                            idx +
+                                                                            1
+                                                                        }
+                                                                    />
+                                                                </div>
+
+                                                                {/* Avatar */}
+                                                                <Avatar
+                                                                    className={cn(
+                                                                        "w-8 h-8 ring-2",
+                                                                        isFirst
+                                                                            ? "ring-amber-500/40"
+                                                                            : "ring-transparent"
+                                                                    )}
+                                                                >
                                                                     <AvatarImage
                                                                         src={
                                                                             winner.avatar
                                                                         }
                                                                     />
-                                                                    <AvatarFallback className="text-xs">
-                                                                        {winner.username[0]?.toUpperCase()}
+                                                                    <AvatarFallback className="text-[10px] bg-slate-800 text-white">
+                                                                        {winner.username
+                                                                            .substring(
+                                                                                0,
+                                                                                2
+                                                                            )
+                                                                            .toUpperCase()}
                                                                     </AvatarFallback>
                                                                 </Avatar>
-                                                                <div className="flex-1 min-w-0">
-                                                                    <p className="text-sm font-semibold tracking-tight text-white truncate">
+
+                                                                {/* Details */}
+                                                                <div className="flex flex-1 justify-between items-center min-w-0">
+                                                                    <span
+                                                                        className={cn(
+                                                                            "pr-2 text-sm font-medium truncate",
+                                                                            isFirst
+                                                                                ? "text-amber-100"
+                                                                                : "text-slate-300"
+                                                                        )}
+                                                                    >
                                                                         {
                                                                             winner.username
                                                                         }
-                                                                    </p>
-                                                                    <p className="text-xs tracking-tight text-white/60">
+                                                                    </span>
+                                                                    <span
+                                                                        className={cn(
+                                                                            "font-mono text-xs",
+                                                                            isFirst
+                                                                                ? "text-amber-300/80"
+                                                                                : "text-slate-500"
+                                                                        )}
+                                                                    >
                                                                         {
                                                                             winner.wordsFound
                                                                         }{" "}
-                                                                        words
-                                                                    </p>
+                                                                        pts
+                                                                    </span>
                                                                 </div>
                                                             </div>
-                                                        )
-                                                    )
-                                                ) : (
-                                                    <div className="text-sm italic tracking-tight text-white/50">
-                                                        No winners yet
-                                                    </div>
-                                                )}
-                                            </div>
-
-                                            {/* Hover Effect */}
-                                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-transparent via-white/5 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000 pointer-events-none" />
+                                                        );
+                                                    })
+                                            ) : (
+                                                <div className="flex flex-col justify-center items-center p-4 h-full text-center opacity-40">
+                                                    <Trophy
+                                                        size={24}
+                                                        className="mb-2 text-slate-500"
+                                                    />
+                                                    <p className="text-sm text-slate-400">
+                                                        No winners recorded
+                                                    </p>
+                                                </div>
+                                            )}
                                         </div>
-                                    </Link>
-                                );
-                            })}
-                        </div>
-                    )}
+
+                                        {/* Action Footer (Visual only, whole card is link) */}
+                                        <div className="flex justify-center px-4 py-3 border-t bg-black/20 border-white/5">
+                                            <span className="text-[10px] font-bold uppercase tracking-widest text-white/20 group-hover:text-amber-500/70 transition-colors">
+                                                Play Map
+                                            </span>
+                                        </div>
+                                    </div>
+                                </Link>
+                            );
+                        })}
+                    </div>
                 </div>
             </div>
         </div>
