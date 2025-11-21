@@ -1,6 +1,14 @@
-import { useMemo } from "react";
+import React, { useMemo } from "react";
 import { CELL_SIZE } from "../../../settings";
 
+// Custom animation for the balanced floating effect
+const floatStyle = `
+@keyframes balanced-float {
+    0% { transform: translateY(-4px); }
+    50% { transform: translateY(4px); }
+    100% { transform: translateY(-4px); }
+}
+`;
 // Generate random letter
 const getRandomLetter = (): string => {
     const letters = "qwertzuiopasdfghjklyxcvbnm";
@@ -20,105 +28,179 @@ const generateGrid = (width: number, height: number): string[][] => {
     return grid;
 };
 
-// Place WORDOMIA in the grid (horizontally - across)
-const placeWord = (
-    grid: string[][],
-    word: string,
-    startX: number,
-    startY: number
-): void => {
-    for (let i = 0; i < word.length; i++) {
-        if (startY < grid.length && startX + i < grid[startY].length) {
-            grid[startY][startX + i] = word[i].toUpperCase();
+interface MapHeaderProps {
+    gameMode: "classic" | "curved";
+}
+
+const MapHeader: React.FC<MapHeaderProps> = ({ gameMode }) => {
+    // 1. Calculate Grid Dimensions
+    const gridWidth = useMemo(
+        () => Math.ceil(window.innerWidth / CELL_SIZE) + 12,
+        []
+    );
+    const gridHeight = useMemo(
+        () => Math.ceil((window.innerHeight * 0.35) / CELL_SIZE),
+        []
+    );
+
+    // 2. Define Word Shapes & Centering Logic
+    const { wordLayout, centeringCorrection } = useMemo(() => {
+        const word = "WORDOMIA";
+        const startY = Math.floor(gridHeight * 0.2);
+
+        let shapeCenterOffset = 0;
+        let offsets: { x: number; y: number }[] = [];
+
+        if (gameMode === "classic") {
+            // Linear: 8 cells wide. Center is 3.5.
+            shapeCenterOffset = 3.5;
+            offsets = word.split("").map((_, i) => ({ x: i, y: 0 }));
+        } else {
+            // Curved Snake: Width is 5 columns (0-4). Center is 2.
+            shapeCenterOffset = 2;
+            offsets = [
+                { x: 0, y: 0 }, // W
+                { x: 1, y: 0 }, // O
+                { x: 1, y: 1 }, // R (Down)
+                { x: 2, y: 1 }, // D (Right)
+                { x: 2, y: 0 }, // O (Up)
+                { x: 3, y: 0 }, // M (Right)
+                { x: 3, y: 1 }, // I (Down)
+                { x: 4, y: 1 }, // A (Right)
+            ];
         }
-    }
-};
 
-interface MapHeaderProps {}
+        // VISUAL ADJUSTMENT: Shift slightly more left as requested
+        // 0.5 represents half a cell width to the left
+        const LEFT_OFFSET_NUDGE = 0.5;
 
-const MapHeader: React.FC<MapHeaderProps> = () => {
-    // Calculate grid dimensions based on viewport - ensure full width coverage
-    const gridWidth = useMemo(() => {
-        // Add extra cells to ensure coverage on all screen sizes
-        return Math.ceil(window.innerWidth / CELL_SIZE) + 10;
-    }, []);
+        // MATH: idealStartX + shapeCenterOffset = gridWidth / 2
+        // We subtract the nudge to pull it left.
+        const idealStartX =
+            gridWidth / 2 - shapeCenterOffset - LEFT_OFFSET_NUDGE;
 
-    const gridHeight = useMemo(() => {
-        // Header should be about 30-40% of viewport height
-        return Math.ceil((window.innerHeight * 0.35) / CELL_SIZE);
-    }, []);
+        const actualStartX = Math.floor(idealStartX);
+        const correctionPixels = (idealStartX - actualStartX) * CELL_SIZE;
 
-    // Generate grid with WORDOMIA placed
+        const coordinates = word.split("").map((char, i) => ({
+            x: actualStartX + offsets[i].x,
+            y: startY + offsets[i].y,
+            letter: char,
+        }));
+
+        return {
+            wordLayout: coordinates,
+            centeringCorrection: correctionPixels,
+        };
+    }, [gridWidth, gridHeight, gameMode]);
+
+    // 3. Generate Background Grid
     const grid = useMemo(() => {
         const g = generateGrid(gridWidth, gridHeight);
-        // Place WORDOMIA in the center-top area (centered horizontally)
-        const word = "WORDOMIA";
-        // Center the word properly - ensure word center aligns with grid center
-        // Word center should be at gridWidth/2, so startX = gridWidth/2 - word.length/2
-        const startX = Math.floor((gridWidth - word.length) / 2);
-        const startY = Math.floor(gridHeight * 0.2); // Place in upper portion
-        placeWord(g, word, startX, startY);
-        return { grid: g, wordStartX: startX, wordStartY: startY };
-    }, [gridWidth, gridHeight]);
+        wordLayout.forEach(({ x, y, letter }) => {
+            if (y < g.length && x < g[y].length) {
+                g[y][x] = letter.toUpperCase();
+            }
+        });
+        return g;
+    }, [gridWidth, gridHeight, wordLayout]);
 
-    // Calculate selected cells for WORDOMIA
-    const selectedCells = useMemo(() => {
-        const cells: Array<{ x: number; y: number }> = [];
-        const word = "WORDOMIA";
-        for (let i = 0; i < word.length; i++) {
-            cells.push({
-                x: grid.wordStartX + i,
-                y: grid.wordStartY,
-            });
+    // 4. Viewport Positioning Helper
+    const viewportCenterX = window.innerWidth / 2;
+    const gridCenterX = (gridWidth * CELL_SIZE) / 2;
+
+    const getCellActualX = (x: number) => {
+        const standardPos = viewportCenterX - gridCenterX + x * CELL_SIZE;
+        return standardPos + centeringCorrection;
+    };
+
+    // 5. SVG Path for Curved Mode
+    const selectionPath = useMemo(() => {
+        if (gameMode !== "curved" || wordLayout.length === 0) return "";
+
+        const startX = getCellActualX(wordLayout[0].x) + CELL_SIZE / 2;
+        const startY = wordLayout[0].y * CELL_SIZE + CELL_SIZE / 2;
+        let path = `M ${startX} ${startY}`;
+
+        for (let i = 1; i < wordLayout.length; i++) {
+            const cx = getCellActualX(wordLayout[i].x) + CELL_SIZE / 2;
+            const cy = wordLayout[i].y * CELL_SIZE + CELL_SIZE / 2;
+            path += ` L ${cx} ${cy}`;
         }
-        return cells;
-    }, [grid]);
+        return path;
+    }, [wordLayout, centeringCorrection, gameMode]);
 
-    // Letter colors for selection
     const letterColors = [
-        "#FF6B6B", // Vibrant red
-        "#4ECDC4", // Turquoise
-        "#45B7D1", // Sky blue
-        "#FFA07A", // Light salmon
-        "#98D8C8", // Mint
-        "#F7DC6F", // Yellow
-        "#BB8FCE", // Purple
-        "#F8B739", // Orange
+        "#FF6B6B",
+        "#4ECDC4",
+        "#45B7D1",
+        "#FFA07A",
+        "#98D8C8",
+        "#F7DC6F",
+        "#BB8FCE",
+        "#F8B739",
     ];
 
     return (
-        <div className="absolute top-0 left-0 right-0 z-10 pointer-events-none overflow-hidden">
-            {/* Map Grid Container - full width with smooth fade mask */}
+        <div className="overflow-hidden absolute top-0 right-0 left-0 z-10 pointer-events-none">
+            <style>{floatStyle}</style>
+
             <div
-                className="relative w-full"
+                className="relative w-full transition-all duration-500"
                 style={{
                     height: `${gridHeight * CELL_SIZE}px`,
-                    maskImage: "linear-gradient(to bottom, black 0%, black 60%, transparent 100%)",
-                    WebkitMaskImage: "linear-gradient(to bottom, black 0%, black 60%, transparent 100%)",
+                    maskImage:
+                        "linear-gradient(to bottom, black 0%, black 60%, transparent 100%)",
+                    WebkitMaskImage:
+                        "linear-gradient(to bottom, black 0%, black 60%, transparent 100%)",
                 }}
             >
-                {/* Grid Cells - positioned absolutely to cover full width */}
-                {grid.grid.map((row, y) =>
+                {/* HIGHLIGHTERS */}
+                {gameMode === "classic" && (
+                    <div
+                        className="absolute z-10 rounded-full transition-all duration-500 ease-in-out bg-blue-500/30"
+                        style={{
+                            // Centered vertically relative to the cell
+                            top:
+                                wordLayout[0].y * CELL_SIZE +
+                                (CELL_SIZE - CELL_SIZE * 0.7) / 2,
+                            left: getCellActualX(wordLayout[0].x) - 2,
+                            width: "WORDOMIA".length * CELL_SIZE + 4,
+                            height: CELL_SIZE * 0.7,
+                        }}
+                    />
+                )}
+
+                {gameMode === "curved" && (
+                    <svg
+                        className="absolute inset-0 z-10 w-full h-full pointer-events-none"
+                        style={{ overflow: "visible" }}
+                    >
+                        <path
+                            d={selectionPath}
+                            fill="none"
+                            stroke="rgba(59, 130, 246, 0.3)"
+                            strokeWidth={CELL_SIZE * 0.7}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            className="transition-all duration-500"
+                        />
+                    </svg>
+                )}
+
+                {/* GRID CELLS */}
+                {grid.map((row, y) =>
                     row.map((letter, x) => {
-                        const isSelected = selectedCells.some(
+                        const selectedIndex = wordLayout.findIndex(
                             (cell) => cell.x === x && cell.y === y
                         );
-                        const selectedIndex = selectedCells.findIndex(
-                            (cell) => cell.x === x && cell.y === y
-                        );
-
-                        // Calculate position relative to viewport center for proper centering
-                        const viewportCenterX = window.innerWidth / 2;
-                        const gridCenterX = (gridWidth * CELL_SIZE) / 2;
-                        const cellX = viewportCenterX - gridCenterX + x * CELL_SIZE;
-
-                        // Random animation delay for twinkle
-                        const animationDelay = `${Math.random() * 5}s`;
+                        const isSelected = selectedIndex !== -1;
+                        const cellX = getCellActualX(x);
 
                         return (
                             <div
-                                key={`${x}-${y}`}
-                                className="absolute flex items-center justify-center text-xl font-game font-medium capitalize"
+                                key={`${x}-${y}-${gameMode}`}
+                                className="flex absolute justify-center items-center text-xl font-medium capitalize transition-all duration-500 font-game"
                                 style={{
                                     left: `${cellX}px`,
                                     top: y * CELL_SIZE,
@@ -127,13 +209,14 @@ const MapHeader: React.FC<MapHeaderProps> = () => {
                                 }}
                             >
                                 <div
-                                    className={`select-none font-game letter-cell ${
+                                    className={`select-none font-game letter-cell transition-all duration-300 flex items-center justify-center ${
                                         isSelected
-                                            ? "z-50 font-bold letter-pop warp-effect"
+                                            ? "z-50 font-bold scale-110 letter-pop warp-effect"
                                             : "text-slate-600/30 dark:text-slate-100/30"
                                     }`}
-                                    data-letter={letter.toUpperCase()}
                                     style={{
+                                        width: "100%",
+                                        height: "100%",
                                         color: isSelected
                                             ? letterColors[
                                                   selectedIndex %
@@ -146,38 +229,27 @@ const MapHeader: React.FC<MapHeaderProps> = () => {
                                                       selectedIndex %
                                                           letterColors.length
                                                   ]
-                                              }, 0 0 20px ${
-                                                  letterColors[
-                                                      selectedIndex %
-                                                          letterColors.length
-                                                  ]
                                               }`
                                             : undefined,
+                                        // Apply the balanced-float animation only to selected letters
                                         animation: !isSelected
-                                            ? `twinkle 3s infinite ${animationDelay}`
-                                            : undefined,
+                                            ? `twinkle 3s infinite ${
+                                                  Math.random() * 5
+                                              }s`
+                                            : `balanced-float 3s ease-in-out infinite ${
+                                                  selectedIndex * 0.1
+                                              }s`,
                                     }}
-                                />
+                                >
+                                    {letter}
+                                </div>
                             </div>
                         );
                     })
                 )}
-
-                {/* Selection Bar for WORDOMIA (horizontal - across) - centered */}
-                <div
-                    className="absolute z-10 rounded-full bg-blue-500/30"
-                    style={{
-                        top: grid.wordStartY * CELL_SIZE + CELL_SIZE / 2 - (CELL_SIZE * 0.7) / 2,
-                        left: `calc(50% - ${("WORDOMIA".length * CELL_SIZE) / 2}px)`,
-                        width: "WORDOMIA".length * CELL_SIZE - 5,
-                        height: CELL_SIZE * 0.7,
-                    }}
-                />
             </div>
-
         </div>
     );
 };
 
 export default MapHeader;
-
