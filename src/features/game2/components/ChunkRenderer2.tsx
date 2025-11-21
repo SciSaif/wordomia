@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { BorderChunkWarning } from "../../game/components/BorderChunkWarning";
 import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
 import { Chunk2 } from "@/redux/features/apis/mapApi2";
+import { LETTER_COLORS } from "../../game/constants";
 
 interface ChunkRenderer2Props {
     chunk: Chunk2;
@@ -93,21 +94,8 @@ const ChunkRenderer2Component: React.FC<ChunkRenderer2Props> = ({
                 );
                 const isSelected = selectedIndex !== -1;
 
-                const letterColors = [
-                    "#FF6B6B",
-                    "#4ECDC4",
-                    "#45B7D1",
-                    "#FFA07A",
-                    "#98D8C8",
-                    "#F7DC6F",
-                    "#BB8FCE",
-                    "#F8B739",
-                    "#52C1E8",
-                    "#FF8B94",
-                ];
-
                 const letterColor = isSelected
-                    ? letterColors[selectedIndex % letterColors.length]
+                    ? LETTER_COLORS[selectedIndex % LETTER_COLORS.length]
                     : "";
 
                 return (

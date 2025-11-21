@@ -10,6 +10,7 @@ import { useAutoPan } from "@/hooks/useAutoPan";
 import { FoundWordPopup } from "../../game/components/FoundWordPopup";
 import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
 import { NearbyWord2, PathPoint, Chunk2 } from "@/redux/features/apis/mapApi2";
+import { WORD_COLORS_RGBA, ADMIN_WORD_COLORS_RGBA } from "../../game/constants";
 
 interface Grid2Props {
     chunks: Chunk2[];
@@ -254,34 +255,6 @@ const Grid2: React.FC<Grid2Props> = ({
 
     const selectionPath = getSelectionPath();
     const svgPath = selectionPathToSVG(selectionPath);
-
-    // Color constants for found words
-    const WORD_COLORS = [
-        "rgba(239, 68, 68, 0.6)", // red
-        "rgba(59, 130, 246, 0.6)", // blue
-        "rgba(34, 197, 94, 0.6)", // green
-        "rgba(234, 179, 8, 0.6)", // yellow
-        "rgba(168, 85, 247, 0.6)", // purple
-        "rgba(236, 72, 153, 0.6)", // pink
-        "rgba(99, 102, 241, 0.6)", // indigo
-        "rgba(20, 184, 166, 0.6)", // teal
-        "rgba(249, 115, 22, 0.6)", // orange
-        "rgba(16, 185, 129, 0.6)", // emerald
-    ] as const;
-
-    // Admin answer colors (more transparent for unfound words)
-    const ADMIN_WORD_COLORS = [
-        "rgba(239, 68, 68, 0.3)",
-        "rgba(59, 130, 246, 0.3)",
-        "rgba(34, 197, 94, 0.3)",
-        "rgba(234, 179, 8, 0.3)",
-        "rgba(168, 85, 247, 0.3)",
-        "rgba(236, 72, 153, 0.3)",
-        "rgba(99, 102, 241, 0.3)",
-        "rgba(20, 184, 166, 0.3)",
-        "rgba(249, 115, 22, 0.3)",
-        "rgba(16, 185, 129, 0.3)",
-    ] as const;
 
     // Track newly found words for animation
     const [newlyFoundWords, setNewlyFoundWords] = useState<Set<string>>(
@@ -580,8 +553,8 @@ const Grid2: React.FC<Grid2Props> = ({
 
                         const strokeColor =
                             showAnswers && !foundBy
-                                ? ADMIN_WORD_COLORS[colorIndex]
-                                : WORD_COLORS[colorIndex];
+                                ? ADMIN_WORD_COLORS_RGBA[colorIndex]
+                                : WORD_COLORS_RGBA[colorIndex];
 
                         const isNewlyFound =
                             foundBy && newlyFoundWords.has(wordKey);

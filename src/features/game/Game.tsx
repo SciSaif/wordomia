@@ -50,6 +50,7 @@ import {
     hasSeenInstructions,
     markInstructionsSeen,
 } from "../../utils/instructionsStorage";
+import { DIRECTION_MAP } from "./constants";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -57,16 +58,6 @@ type VisibleBounds = {
     top: number;
     right: number;
     bottom: number;
-};
-
-// Direction map for word visibility calculation (constant to avoid recreating on every call)
-const DIRECTION_MAP: Record<string, { dx: number; dy: number }> = {
-    across: { dx: 1, dy: 0 },
-    down: { dx: 0, dy: 1 },
-    diag1: { dx: 1, dy: 1 }, // SE
-    diag2: { dx: -1, dy: 1 }, // SW
-    diag3: { dx: 1, dy: -1 }, // NE
-    diag4: { dx: -1, dy: -1 }, // NW
 };
 
 const Game = () => {
@@ -661,7 +652,11 @@ const Game = () => {
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
             <Header mapId={map_id} />
-            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} gameType={undefined} />
+            <Footer
+                mapId={map_id!}
+                onNavigateToChunk={handleNavigateToChunk}
+                gameType={undefined}
+            />
 
             {/* Word Found Popup for non-logged-in users */}
             <WordFoundPopup

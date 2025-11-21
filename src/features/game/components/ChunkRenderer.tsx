@@ -5,34 +5,11 @@ import { Chunk, Cell } from "../../../types";
 import { cn } from "@/lib/utils";
 import { BorderChunkWarning } from "./BorderChunkWarning";
 import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
-
-// Color constants for found words (moved outside to avoid recreating on every render)
-const WORD_COLORS = [
-    "bg-red-400/60",
-    "bg-blue-400/60",
-    "bg-green-400/60",
-    "bg-yellow-400/60",
-    "bg-purple-400/60",
-    "bg-pink-400/60",
-    "bg-indigo-400/60",
-    "bg-teal-400/60",
-    "bg-orange-400/60",
-    "bg-emerald-400/60",
-] as const;
-
-// Admin answer colors (more transparent for unfound words)
-const ADMIN_WORD_COLORS = [
-    "bg-red-300/30",
-    "bg-blue-300/30",
-    "bg-green-300/30",
-    "bg-yellow-300/30",
-    "bg-purple-300/30",
-    "bg-pink-300/30",
-    "bg-indigo-300/30",
-    "bg-teal-300/30",
-    "bg-orange-300/30",
-    "bg-emerald-300/30",
-] as const;
+import {
+    WORD_COLORS_TAILWIND,
+    ADMIN_WORD_COLORS_TAILWIND,
+    LETTER_COLORS,
+} from "../constants";
 
 interface ChunkRendererProps {
     chunk: Chunk;
@@ -163,10 +140,10 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
 
         if (newWords.size > 0) {
             setNewlyFoundWords(newWords);
-            // Remove animation class after animation completes (1.4s = 0.6s bounce + 0.8s warp)
+            // Remove animation class after animation completes (0.5s bounce animation)
             const timer = setTimeout(() => {
                 setNewlyFoundWords(new Set());
-            }, 1400);
+            }, 600);
 
             previousFoundWordsRef.current = currentFoundWords;
 
@@ -282,8 +259,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
             // Use different colors and opacity based on whether it's found or admin view
             const bgColor =
                 showAnswers && !word.foundBy
-                    ? ADMIN_WORD_COLORS[colorIndex]
-                    : WORD_COLORS[colorIndex];
+                    ? ADMIN_WORD_COLORS_TAILWIND[colorIndex]
+                    : WORD_COLORS_TAILWIND[colorIndex];
 
             // Calculate the center of the starting cell
             const startCellCenterX = startX * CELL_SIZE + CELL_SIZE / 2;
@@ -413,7 +390,7 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation" : ""}`}
+                            isNewlyFound ? "word-found-animation-bounce" : ""}`}
                         style={{
                             transformOrigin: "center center",
                         }}
@@ -462,22 +439,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 );
                 const isSelected = selectedIndex !== -1;
 
-                // Vibrant colors for each letter
-                const letterColors = [
-                    "#FF6B6B", // Vibrant red
-                    "#4ECDC4", // Turquoise
-                    "#45B7D1", // Sky blue
-                    "#FFA07A", // Light salmon
-                    "#98D8C8", // Mint
-                    "#F7DC6F", // Yellow
-                    "#BB8FCE", // Purple
-                    "#F8B739", // Orange
-                    "#52C1E8", // Cyan
-                    "#FF8B94", // Pink
-                ];
-
                 const letterColor = isSelected
-                    ? letterColors[selectedIndex % letterColors.length]
+                    ? LETTER_COLORS[selectedIndex % LETTER_COLORS.length]
                     : "";
 
                 return (
