@@ -163,10 +163,10 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
 
         if (newWords.size > 0) {
             setNewlyFoundWords(newWords);
-            // Remove animation class after animation completes (1.4s = 0.6s bounce + 0.8s warp)
+            // Remove animation class after animation completes (0.5s bounce animation)
             const timer = setTimeout(() => {
                 setNewlyFoundWords(new Set());
-            }, 1400);
+            }, 600);
 
             previousFoundWordsRef.current = currentFoundWords;
 
