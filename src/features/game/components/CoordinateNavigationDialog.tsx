@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLazyGetMapChunkQuery } from "@/redux/features/apis/mapApi";
+import { useLazyGetMapChunk2Query } from "@/redux/features/apis/mapApi2";
 
 type CoordinateNavigationDialogProps = {
     open: boolean;
@@ -18,6 +19,7 @@ type CoordinateNavigationDialogProps = {
     mapId: string;
     currentCoordinates: { x: number; y: number };
     onNavigate: (x: number, y: number) => void;
+    gameType?: "curved" | string;
 };
 
 /**
@@ -39,6 +41,7 @@ const CoordinateNavigationDialog = ({
     mapId,
     currentCoordinates,
     onNavigate,
+    gameType,
 }: CoordinateNavigationDialogProps) => {
     const [x, setX] = useState<string>(currentCoordinates.x.toString());
     const [y, setY] = useState<string>(currentCoordinates.y.toString());
@@ -46,7 +49,9 @@ const CoordinateNavigationDialog = ({
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    const isCurved = gameType === "curved";
     const [triggerGetMapChunk] = useLazyGetMapChunkQuery();
+    const [triggerGetMapChunk2] = useLazyGetMapChunk2Query();
 
     // Fetch map_size when dialog opens
     useEffect(() => {
@@ -56,11 +61,17 @@ const CoordinateNavigationDialog = ({
                     setIsLoading(true);
                     setError(null);
                     // Fetch chunk at (0, 0) to get map_size
-                    const result = await triggerGetMapChunk({
-                        x: 0,
-                        y: 0,
-                        map_id: mapId,
-                    }).unwrap();
+                    const result = isCurved
+                        ? await triggerGetMapChunk2({
+                              x: 0,
+                              y: 0,
+                              map_id: mapId,
+                          }).unwrap()
+                        : await triggerGetMapChunk({
+                              x: 0,
+                              y: 0,
+                              map_id: mapId,
+                          }).unwrap();
                     setMapSize(result.map_size);
                 } catch (err) {
                     console.error("Error fetching map size:", err);
@@ -71,7 +82,7 @@ const CoordinateNavigationDialog = ({
             };
             fetchMapSize();
         }
-    }, [open, mapId, mapSize, triggerGetMapChunk]);
+    }, [open, mapId, mapSize, isCurved, triggerGetMapChunk, triggerGetMapChunk2]);
 
     // Update input values when current coordinates change
     useEffect(() => {

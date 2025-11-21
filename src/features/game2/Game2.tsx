@@ -582,7 +582,7 @@ const Game2 = () => {
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
             <Header mapId={map_id} />
-            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} />
+            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} gameType="curved" />
 
             <WordFoundPopup
                 isOpen={isWordFoundPopupOpen}

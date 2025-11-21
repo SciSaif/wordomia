@@ -10,9 +10,10 @@ import { motion, AnimatePresence } from "framer-motion";
 type FooterProps = {
     mapId: string;
     onNavigateToChunk: (x: number, y: number) => void;
+    gameType?: "curved" | string;
 };
 
-const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
+const Footer = ({ mapId, onNavigateToChunk, gameType }: FooterProps) => {
     const dispatch = useAppDispatch();
     const { wordSelectMode, coordinates, wordsNearby, nearbyWordsExpanded } =
         useAppSelector((state) => state.main);
@@ -104,6 +105,7 @@ const Footer = ({ mapId, onNavigateToChunk }: FooterProps) => {
                 mapId={mapId}
                 currentCoordinates={coordinates}
                 onNavigate={onNavigateToChunk}
+                gameType={gameType}
             />
         </footer>
     );

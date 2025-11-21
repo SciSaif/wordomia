@@ -661,7 +661,7 @@ const Game = () => {
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
             <Header mapId={map_id} />
-            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} />
+            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} gameType={undefined} />
 
             {/* Word Found Popup for non-logged-in users */}
             <WordFoundPopup
