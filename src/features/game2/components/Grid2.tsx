@@ -11,6 +11,7 @@ import { FoundWordPopup } from "../../game/components/FoundWordPopup";
 import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
 import { NearbyWord2, PathPoint, Chunk2 } from "@/redux/features/apis/mapApi2";
 import { WORD_COLORS_RGBA, ADMIN_WORD_COLORS_RGBA } from "../../game/constants";
+import { cn } from "@/lib/utils";
 
 interface Grid2Props {
     chunks: Chunk2[];
@@ -429,7 +430,7 @@ const Grid2: React.FC<Grid2Props> = ({
 
     const handlePathClick = useCallback(
         (
-            e: React.MouseEvent<SVGPathElement>,
+            e: React.MouseEvent<SVGPathElement> | React.TouchEvent<SVGPathElement>,
             wordText: string,
             user: {
                 _id: string;
@@ -441,14 +442,22 @@ const Grid2: React.FC<Grid2Props> = ({
         ) => {
             if (!isTouchDevice.current) return;
             e.stopPropagation();
-            handleWordHover(
-                wordText,
-                user,
-                e.clientX,
-                e.clientY,
-                true,
-                foundAt
-            );
+            e.preventDefault();
+
+            let x = 0,
+                y = 0;
+            if ("touches" in e && e.touches.length > 0) {
+                x = e.touches[0].clientX;
+                y = e.touches[0].clientY;
+            } else if ("changedTouches" in e && e.changedTouches.length > 0) {
+                x = e.changedTouches[0].clientX;
+                y = e.changedTouches[0].clientY;
+            } else if ("clientX" in e) {
+                x = (e as React.MouseEvent<SVGPathElement>).clientX;
+                y = (e as React.MouseEvent<SVGPathElement>).clientY;
+            }
+
+            handleWordHover(wordText, user, x, y, true, foundAt);
         },
         [handleWordHover]
     );
@@ -571,9 +580,10 @@ const Grid2: React.FC<Grid2Props> = ({
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 fill="none"
-                                className={
-                                    isNewlyFound ? "word-found-animation" : ""
-                                }
+                                className={cn(
+                                    isNewlyFound ? "word-found-animation" : "",
+                                    shouldShowPopup ? "found-word-bar" : ""
+                                )}
                                 style={
                                     {
                                         color: strokeColor,
@@ -621,6 +631,19 @@ const Grid2: React.FC<Grid2Props> = ({
                                                   foundBy,
                                                   foundAt
                                               )
+                                        : undefined
+                                }
+                                onTouchEnd={
+                                    shouldShowPopup && foundBy
+                                        ? (e) => {
+                                              e.stopPropagation();
+                                              handlePathClick(
+                                                  e,
+                                                  wordText,
+                                                  foundBy,
+                                                  foundAt
+                                              );
+                                          }
                                         : undefined
                                 }
                             />
