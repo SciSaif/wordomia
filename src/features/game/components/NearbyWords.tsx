@@ -1,35 +1,18 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import {
     NearbyWord,
     useLazyGetChunkWithUnfoundWordsQuery,
 } from "@/redux/features/apis/mapApi";
-import { setNearbyExpanded } from "@/redux/features/slices/mainSlice";
-import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { motion, AnimatePresence } from "framer-motion";
+import { useAppSelector } from "@/redux/hooks";
+import { motion } from "framer-motion";
 import { CELL_SIZE, MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS } from "@/settings";
-import { Loader2 } from "lucide-react";
+import { Loader2, ChevronUp, ZoomIn } from "lucide-react";
 
-// Animation variants for word badges (moved outside to avoid recreating on every render)
-const WORD_ANIMATION_VARIANTS = {
-    initial: { opacity: 0, scale: 0.8, y: 10 },
-    animate: {
-        opacity: 1,
-        scale: 1,
-        y: 0,
-        transition: {
-            type: "spring",
-            stiffness: 200,
-            damping: 15,
-        },
-    },
-    exit: {
-        opacity: 0,
-        scale: 0.8,
-        y: -10,
-        transition: { duration: 0.2 },
-    },
-} as const;
+const WORD_VARIANTS = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1 },
+};
 
 type NearbyWordsProps = {
     wordsNearby: NearbyWord[];
@@ -42,159 +25,143 @@ const NearbyWords = ({
     mapId,
     onNavigateToChunk,
 }: NearbyWordsProps) => {
-    const dispatch = useAppDispatch();
     const [isLoadingChunk, setIsLoadingChunk] = useState(false);
     const [isMapComplete, setIsMapComplete] = useState(false);
 
-    const { nearbyWordsExpanded, wordSelectMode, viewport } = useAppSelector(
+    const { nearbyWordsExpanded, viewport } = useAppSelector(
         (state) => state.main
     );
-
     const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWordsQuery();
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    // Calculate visible letters to determine if we should show zoom message
-    // Memoized to avoid recalculating on every render
+    useEffect(() => {
+        if (scrollContainerRef.current)
+            scrollContainerRef.current.scrollTop = 0;
+    }, [nearbyWordsExpanded]);
+
     const isTooZoomedIn = useMemo(() => {
-        const viewportWidth = window.innerWidth;
-        const viewportHeight = window.innerHeight;
-        const cellSizeScaled = CELL_SIZE * viewport.scale;
-        const visibleWidth = viewportWidth / cellSizeScaled;
-        const visibleHeight = viewportHeight / cellSizeScaled;
-        const visibleLettersCount = Math.floor(visibleWidth * visibleHeight);
-
+        const visibleLettersCount = Math.floor(
+            (window.innerWidth / (CELL_SIZE * viewport.scale)) *
+                (window.innerHeight / (CELL_SIZE * viewport.scale))
+        );
         return visibleLettersCount < MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS;
     }, [viewport.scale]);
 
-    const toggleExpand = () => {
-        // setExpanded(!expanded);
-        dispatch(setNearbyExpanded(!nearbyWordsExpanded));
-    };
-
-    const handleGoToNearbyWords = async (e: React.MouseEvent) => {
-        e.stopPropagation(); // Prevent parent div click handler
-
-        console.log("Button clicked! MapId:", mapId);
-
+    const handleFindWords = async (e: React.MouseEvent) => {
+        e.stopPropagation(); // Prevent expanding when clicking the button
         setIsLoadingChunk(true);
-        console.log("Fetching chunk with unfound words...");
         try {
             const result = await triggerGetChunkWithWords({
                 map_id: mapId,
             }).unwrap();
-
-            console.log("Result:", result);
-
-            if (result.isMapComplete) {
-                setIsMapComplete(true);
-            } else if (result.x !== null && result.y !== null) {
-                console.log("Navigating to chunk:", result.x, result.y);
+            if (result.isMapComplete) setIsMapComplete(true);
+            else if (result.x !== null && result.y !== null)
                 onNavigateToChunk(result.x, result.y);
-            }
         } catch (error) {
-            console.error("Error fetching chunk with unfound words:", error);
+            console.error(error);
         } finally {
             setIsLoadingChunk(false);
         }
     };
 
+    const showZoomMessage = isTooZoomedIn;
+    const showEmptyMessage = !isTooZoomedIn && wordsNearby.length === 0;
+    const showWords = !isTooZoomedIn && wordsNearby.length > 0;
+
     return (
-        <div
-            className={` pl-[70px] h-full flex-col flex 
-                        justify-center  text-black w-full 
-                         ${
-                             isTooZoomedIn || wordsNearby.length === 0
-                                 ? ""
-                                 : "cursor-pointer"
-                         }`}
-            onClick={
-                isTooZoomedIn || wordsNearby.length === 0
-                    ? undefined
-                    : toggleExpand
-            }
+        <motion.div
+            layout
+            className={cn(
+                "relative w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1.0)]",
+                nearbyWordsExpanded ? "h-[180px]" : "h-[28px]" // h-28px matches roughly one line of text
+            )}
         >
-            {isTooZoomedIn ? (
-                <p
-                    className={cn(
-                        "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap tracking-tight",
-                        wordSelectMode && "opacity-0"
-                    )}
-                >
-                    Zoom out to see nearby words
-                </p>
-            ) : isMapComplete ? (
-                <motion.p
-                    className={cn(
-                        "p-2 text-sm font-semibold rounded-lg dark:text-white text-black bg-green-500/20 dark:bg-green-400/20 w-fit whitespace-nowrap tracking-tight",
-                        wordSelectMode && "opacity-0"
-                    )}
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ duration: 0.3 }}
-                >
-                    🎉 This map is solved! Congratulations!
-                </motion.p>
-            ) : wordsNearby.length === 0 ? (
-                <motion.button
-                    className={cn(
-                        "p-2 text-xs rounded-lg dark:text-white text-black/75 bg-accent/10 hover:bg-accent/20 transition-colors w-fit whitespace-nowrap tracking-tight flex items-center gap-2",
-                        wordSelectMode && "opacity-0",
-                        isLoadingChunk && "cursor-wait"
-                    )}
-                    onClick={handleGoToNearbyWords}
+            {/* Zoom Warning */}
+            {showZoomMessage && (
+                <div className="flex gap-2 items-center h-full text-xs text-slate-400">
+                    <ZoomIn size={12} />
+                    <span>Zoom out for hints</span>
+                </div>
+            )}
+
+            {/* Map Complete */}
+            {isMapComplete && (
+                <div className="flex items-center h-full text-sm font-bold text-green-400 animate-pulse">
+                    🎉 Solved!
+                </div>
+            )}
+
+            {/* Find Button (Styled to look like text) */}
+            {showEmptyMessage && !isMapComplete && (
+                <button
+                    onClick={handleFindWords}
                     disabled={isLoadingChunk}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    className="flex gap-2 items-center h-full text-sm text-left transition-colors text-slate-300 hover:text-white"
                 >
                     {isLoadingChunk ? (
-                        <>
-                            <Loader2 className="w-3 h-3 animate-spin" />
-                            Finding words...
-                        </>
+                        <Loader2 className="w-3 h-3 animate-spin" />
                     ) : (
-                        "No words nearby → Click to go to words"
+                        <span className="truncate">
+                            No words here.{" "}
+                            <span className="font-medium text-purple-400 hover:underline">
+                                Find others?
+                            </span>
+                        </span>
                     )}
-                </motion.button>
-            ) : (
-                <>
-                    <p
-                        className={cn(
-                            "p-1 text-xs rounded-full dark:text-white text-black/75 w-fit whitespace-nowrap tracking-tight",
-                            wordSelectMode && "opacity-0"
-                        )}
-                    >
-                        Words Nearby:{" "}
-                        {nearbyWordsExpanded
-                            ? "(click to collapse)"
-                            : "(click to expand)"}
-                    </p>
-
-                    <div
-                        className={`transition-all duration-300 ease-in-out 
-                           ${
-                               nearbyWordsExpanded
-                                   ? "flex overflow-y-auto flex-wrap gap-2 p-2 max-h-[160px]"
-                                   : "flex overflow-hidden gap-2 p-1 whitespace-nowrap"
-                           }`}
-                    >
-                        {/* <AnimatePresence mode="popLayout"> */}
-                        {wordsNearby.map((data, index) => (
-                            <motion.div
-                                key={`${data.word}-${index}`}
-                                variants={WORD_ANIMATION_VARIANTS}
-                                initial="initial"
-                                animate="animate"
-                                exit="exit"
-                                layout
-                                className="flex-shrink-0 text-xs tracking-tight rounded-full dark:text-white text-black/75 w-fit"
-                            >
-                                {data.word}
-                            </motion.div>
-                        ))}
-                        {/* </AnimatePresence> */}
-                    </div>
-                </>
+                </button>
             )}
-        </div>
+
+            {/* Words List */}
+            {showWords && (
+                <div
+                    ref={scrollContainerRef}
+                    className={cn(
+                        "w-full h-full transition-all duration-300 scrollbar-hide",
+                        nearbyWordsExpanded
+                            ? "flex overflow-y-auto flex-wrap gap-2 content-start pt-1"
+                            : "flex overflow-hidden gap-2 items-center whitespace-nowrap mask-linear-fade"
+                    )}
+                >
+                    {wordsNearby.map((data, i) => (
+                        <motion.span
+                            key={`${data.word}-${i}`}
+                            variants={WORD_VARIANTS}
+                            initial="visible"
+                            animate="visible"
+                            className={cn(
+                                "text-sm font-medium transition-colors duration-200",
+                                nearbyWordsExpanded
+                                    ? "px-2.5 py-1 rounded-lg bg-white/5 text-slate-200 border border-white/10"
+                                    : "text-slate-300 bg-transparent px-0 py-0 border-0"
+                            )}
+                        >
+                            {data.word}
+                            {!nearbyWordsExpanded &&
+                                i < wordsNearby.length - 1 && (
+                                    <span className="ml-2 text-slate-600/50">
+                                        |
+                                    </span>
+                                )}
+                        </motion.span>
+                    ))}
+                </div>
+            )}
+
+            {/* Expand Chevron - Only visible when expanded or hovered */}
+            {showWords && (
+                <div
+                    className={cn(
+                        "absolute top-0 right-0 transition-opacity duration-300 pointer-events-none",
+                        nearbyWordsExpanded ? "top-2 opacity-100" : "opacity-0" // Hide chevron in collapsed mode to save space, relies on user knowing they can click
+                    )}
+                >
+                    <ChevronUp
+                        size={14}
+                        className="rotate-180 text-slate-500"
+                    />
+                </div>
+            )}
+        </motion.div>
     );
 };
 

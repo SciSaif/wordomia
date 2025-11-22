@@ -217,3 +217,9 @@
     50% { opacity: 0.8; }
 }
 
+
+
+.mask-linear-fade {
+    mask-image: linear-gradient(to right, black 85%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  }
