@@ -126,7 +126,7 @@ const Home = () => {
 
             {/* Sidebar Button */}
             <div className="fixed bottom-6 left-6 z-20">
-                <SidebarButton />
+                <SidebarButton gameType={gameMode} />
             </div>
 
             {/* Admin Button */}
