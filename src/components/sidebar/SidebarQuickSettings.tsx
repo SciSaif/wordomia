@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "../ui/button";
 import { Slider } from "../ui/slider";
 import {
@@ -15,6 +15,7 @@ import { backgroundMusicManager } from "@/utils/backgroundMusicManager";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setShowGrid } from "@/redux/features/slices/mainSlice";
 import { motion, AnimatePresence } from "framer-motion";
+import { cn } from "@/lib/utils";
 
 const SidebarQuickSettings = () => {
     const dispatch = useAppDispatch();
@@ -26,16 +27,11 @@ const SidebarQuickSettings = () => {
     const [soundVolume, setSoundVolume] = useState(100);
 
     useEffect(() => {
-        // Load preferences on mount
         audioManager.loadMutePreference();
         setIsMuted(audioManager.isMutedState());
         setIsMusicEnabled(backgroundMusicManager.isEnabledState());
-
-        // Load volume levels
         const savedMusicVolume = backgroundMusicManager.getVolume() * 100;
         setMusicVolume(savedMusicVolume);
-
-        // Sound effects volume (normalize from 0-5 scale to 0-100)
         const savedSoundVolume =
             localStorage.getItem("soundEffectsVolume") || "100";
         setSoundVolume(parseFloat(savedSoundVolume));
@@ -64,13 +60,9 @@ const SidebarQuickSettings = () => {
     const handleSoundVolumeChange = (value: number[]) => {
         const volume = value[0];
         setSoundVolume(volume);
-
-        // Convert from 0-100 to 0-2 scale for audioManager
         const normalizedVolume = (volume / 100) * 2;
         audioManager.setClickVolume(normalizedVolume);
         audioManager.setBubblePopVolume(normalizedVolume);
-
-        // Save preference
         localStorage.setItem("soundEffectsVolume", volume.toString());
     };
 
@@ -90,275 +82,147 @@ const SidebarQuickSettings = () => {
     };
 
     return (
-        <motion.div
-            layout
-            className="overflow-hidden p-4 rounded-2xl bg-muted/20"
-            transition={{
-                duration: isExpanded ? 0.5 : 0,
-                ease: [0.4, 0, 0.2, 1],
-            }}
-        >
-            <motion.div
-                layout
-                className={`flex justify-center items-center ${
-                    isExpanded ? "flex-col gap-6 pt-4" : "flex-row gap-4"
-                }`}
-                transition={{
-                    duration: isExpanded ? 0.5 : 0,
-                    ease: [0.4, 0, 0.2, 1],
-                }}
-            >
-                {/* Background Music Control */}
-                <motion.div
-                    layout
-                    className={`flex items-center ${
-                        isExpanded ? "gap-4 w-full" : "gap-3"
-                    }`}
-                    transition={{
-                        duration: isExpanded ? 0.5 : 0,
-                        ease: [0.4, 0, 0.2, 1],
-                    }}
+        <div className="overflow-hidden relative rounded-2xl border border-white/10 bg-white/5">
+            {/* Main Row */}
+            <div className="flex justify-between items-center p-2">
+                {/* Music Toggle */}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleToggleMusic}
+                    className={cn(
+                        "w-12 h-12 rounded-xl transition-all duration-300",
+                        isMusicEnabled
+                            ? "text-violet-300 bg-violet-500/20 hover:bg-violet-500/30 hover:text-violet-200"
+                            : "text-slate-500 hover:bg-white/5 hover:text-slate-300"
+                    )}
                 >
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleToggleMusic}
-                        className="flex-shrink-0 w-16 h-16 rounded-full transition-all hover:bg-muted/50"
-                        title="Background Music"
-                    >
-                        <div className="relative scale-[150%]">
-                            <Music
-                                size={28}
-                                className={
-                                    isMusicEnabled
-                                        ? "text-primary"
-                                        : "text-muted-foreground"
-                                }
-                            />
-                            {!isMusicEnabled && (
-                                <div className="flex absolute inset-0 justify-center items-center">
-                                    <div className="w-[2px] h-9 rotate-45 bg-muted-foreground rounded-full" />
-                                </div>
-                            )}
-                        </div>
-                    </Button>
+                    <Music size={20} />
+                </Button>
 
-                    <AnimatePresence mode="wait">
-                        {isExpanded && (
-                            <motion.div
-                                initial={{ width: 0, opacity: 0, scale: 0.8 }}
-                                animate={{
-                                    width: "100%",
-                                    opacity: 1,
-                                    scale: 1,
-                                    transition: {
-                                        width: {
-                                            duration: 0.4,
-                                            ease: [0.4, 0, 0.2, 1],
-                                        },
-                                        opacity: { duration: 0.3, delay: 0.1 },
-                                        scale: { duration: 0.3, delay: 0.1 },
-                                    },
-                                }}
-                                exit={{
-                                    width: 0,
-                                    opacity: 0,
-                                    scale: 0.8,
-                                    transition: {
-                                        duration: 0,
-                                    },
-                                }}
-                                className="flex overflow-hidden gap-3 items-center"
-                            >
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => adjustMusicVolume(-10)}
-                                    className="flex-shrink-0 w-9 h-9 rounded-full transition-all hover:bg-muted/50"
-                                    disabled={!isMusicEnabled}
-                                    title="Decrease volume"
-                                >
-                                    <Minus size={18} />
-                                </Button>
-                                <Slider
-                                    value={[musicVolume]}
-                                    onValueChange={handleMusicVolumeChange}
-                                    max={100}
-                                    step={1}
-                                    className="flex-1"
-                                    disabled={!isMusicEnabled}
-                                />
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => adjustMusicVolume(10)}
-                                    className="flex-shrink-0 w-9 h-9 rounded-full transition-all hover:bg-muted/50"
-                                    disabled={!isMusicEnabled}
-                                    title="Increase volume"
-                                >
-                                    <Plus size={18} />
-                                </Button>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </motion.div>
-
-                {/* Sound Effects Control */}
-                <motion.div
-                    layout
-                    className={`flex items-center ${
-                        isExpanded ? "gap-4 w-full" : "gap-3"
-                    }`}
-                    transition={{
-                        duration: isExpanded ? 0.5 : 0,
-                        ease: [0.4, 0, 0.2, 1],
-                    }}
+                {/* SFX Toggle */}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleToggleMute}
+                    className={cn(
+                        "w-12 h-12 rounded-xl transition-all duration-300",
+                        !isMuted
+                            ? "text-cyan-300 bg-cyan-500/20 hover:bg-cyan-500/30 hover:text-cyan-200"
+                            : "text-slate-500 hover:bg-white/5 hover:text-slate-300"
+                    )}
                 >
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleToggleMute}
-                        className="flex-shrink-0 w-16 h-16 rounded-full transition-all hover:bg-muted/50"
-                        title="Sound Effects"
-                    >
-                        <div className="scale-[150%]">
-                            {isMuted ? (
-                                <VolumeX
-                                    size={28}
-                                    className="text-muted-foreground"
-                                />
-                            ) : (
-                                <Volume2 size={28} className="text-primary" />
-                            )}
-                        </div>
-                    </Button>
-
-                    <AnimatePresence mode="wait">
-                        {isExpanded && (
-                            <motion.div
-                                initial={{ width: 0, opacity: 0, scale: 0.8 }}
-                                animate={{
-                                    width: "100%",
-                                    opacity: 1,
-                                    scale: 1,
-                                    transition: {
-                                        width: {
-                                            duration: 0.4,
-                                            ease: [0.4, 0, 0.2, 1],
-                                        },
-                                        opacity: { duration: 0.3, delay: 0.1 },
-                                        scale: { duration: 0.3, delay: 0.1 },
-                                    },
-                                }}
-                                exit={{
-                                    width: 0,
-                                    opacity: 0,
-                                    scale: 0.8,
-                                    transition: {
-                                        duration: 0,
-                                    },
-                                }}
-                                className="flex overflow-hidden gap-3 items-center"
-                            >
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => adjustSoundVolume(-10)}
-                                    className="flex-shrink-0 w-9 h-9 rounded-full transition-all hover:bg-muted/50"
-                                    disabled={isMuted}
-                                    title="Decrease volume"
-                                >
-                                    <Minus size={18} />
-                                </Button>
-                                <Slider
-                                    value={[soundVolume]}
-                                    onValueChange={handleSoundVolumeChange}
-                                    max={100}
-                                    step={1}
-                                    className="flex-1"
-                                    disabled={isMuted}
-                                />
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={() => adjustSoundVolume(10)}
-                                    className="flex-shrink-0 w-9 h-9 rounded-full transition-all hover:bg-muted/50"
-                                    disabled={isMuted}
-                                    title="Increase volume"
-                                >
-                                    <Plus size={18} />
-                                </Button>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-                </motion.div>
+                    {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+                </Button>
 
                 {/* Grid Toggle */}
-                <motion.div
-                    layout
-                    transition={{
-                        duration: isExpanded ? 0.5 : 0,
-                        ease: [0.4, 0, 0.2, 1],
-                    }}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleToggleGrid}
+                    className={cn(
+                        "w-12 h-12 rounded-xl transition-all duration-300",
+                        showGrid
+                            ? "text-fuchsia-300 bg-fuchsia-500/20 hover:bg-fuchsia-500/30 hover:text-fuchsia-200"
+                            : "text-slate-500 hover:bg-white/5 hover:text-slate-300"
+                    )}
                 >
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={handleToggleGrid}
-                        className="flex-shrink-0 w-16 h-16 rounded-full transition-all hover:bg-muted/50"
-                        title="Show Grid"
-                    >
-                        <div className="relative scale-[150%]">
-                            <Grid3x3
-                                size={28}
-                                className={
-                                    showGrid
-                                        ? "text-primary"
-                                        : "text-muted-foreground"
-                                }
-                            />
-                            {!showGrid && (
-                                <div className="flex absolute inset-0 justify-center items-center">
-                                    <div className="w-[2px] h-9 rotate-45 bg-muted-foreground rounded-full" />
-                                </div>
-                            )}
-                        </div>
-                    </Button>
-                </motion.div>
+                    <Grid3x3 size={20} />
+                </Button>
 
-                {/* Expand/Collapse Button */}
-                <motion.div
-                    layout
-                    transition={{
-                        duration: isExpanded ? 0.5 : 0,
-                        ease: [0.4, 0, 0.2, 1],
-                    }}
+                {/* Expand Trigger */}
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setIsExpanded(!isExpanded)}
+                    className="w-12 h-12 rounded-xl transition-all text-slate-400 hover:bg-white/5 hover:text-white"
                 >
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => setIsExpanded(!isExpanded)}
-                        className="flex-shrink-0 w-16 h-16 rounded-full transition-all hover:bg-muted/50"
-                        title={
-                            isExpanded
-                                ? "Hide Volume Controls"
-                                : "Show Volume Controls"
-                        }
+                    <motion.div animate={{ rotate: isExpanded ? 180 : 0 }}>
+                        <ChevronDown size={20} />
+                    </motion.div>
+                </Button>
+            </div>
+
+            {/* Expanded Sliders */}
+            <AnimatePresence>
+                {isExpanded && (
+                    <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.3, ease: "circOut" }}
                     >
-                        <motion.div
-                            animate={{ rotate: isExpanded ? 180 : 0 }}
-                            transition={{
-                                duration: isExpanded ? 0.4 : 0,
-                                ease: [0.4, 0, 0.2, 1],
-                            }}
-                            className="scale-[150%]"
-                        >
-                            <ChevronDown size={28} className="text-primary" />
-                        </motion.div>
-                    </Button>
-                </motion.div>
-            </motion.div>
-        </motion.div>
+                        <div className="px-4 pt-2 pb-4 space-y-4 border-t bg-black/20 border-white/5">
+                            {/* Music Slider */}
+                            <div className="space-y-2">
+                                <div className="flex justify-between text-[10px] uppercase tracking-widest font-bold text-slate-500">
+                                    <span>Music</span>
+                                    <span>{Math.round(musicVolume)}%</span>
+                                </div>
+                                <div className="flex gap-3 items-center">
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="w-6 h-6 rounded-full hover:bg-white/10 text-slate-400"
+                                        onClick={() => adjustMusicVolume(-10)}
+                                    >
+                                        <Minus size={12} />
+                                    </Button>
+                                    <Slider
+                                        value={[musicVolume]}
+                                        onValueChange={handleMusicVolumeChange}
+                                        max={100}
+                                        step={1}
+                                        className="flex-1 cursor-grab active:cursor-grabbing"
+                                    />
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="w-6 h-6 rounded-full hover:bg-white/10 text-slate-400"
+                                        onClick={() => adjustMusicVolume(10)}
+                                    >
+                                        <Plus size={12} />
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* SFX Slider */}
+                            <div className="space-y-2">
+                                <div className="flex justify-between text-[10px] uppercase tracking-widest font-bold text-slate-500">
+                                    <span>Sound FX</span>
+                                    <span>{Math.round(soundVolume)}%</span>
+                                </div>
+                                <div className="flex gap-3 items-center">
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="w-6 h-6 rounded-full hover:bg-white/10 text-slate-400"
+                                        onClick={() => adjustSoundVolume(-10)}
+                                    >
+                                        <Minus size={12} />
+                                    </Button>
+                                    <Slider
+                                        value={[soundVolume]}
+                                        onValueChange={handleSoundVolumeChange}
+                                        max={100}
+                                        step={1}
+                                        className="flex-1 cursor-grab active:cursor-grabbing"
+                                    />
+                                    <Button
+                                        size="icon"
+                                        variant="ghost"
+                                        className="w-6 h-6 rounded-full hover:bg-white/10 text-slate-400"
+                                        onClick={() => adjustSoundVolume(10)}
+                                    >
+                                        <Plus size={12} />
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
+        </div>
     );
 };
 

@@ -7,37 +7,36 @@ import {
     useGetMapLeaderboardQuery,
     useGetUserMapStatsQuery,
 } from "@/redux/features/apis/mapApi";
+import { cn } from "@/lib/utils";
 
-// Position Badge Component
+// Improved Badge Component
 const PositionBadge = ({ position }: { position: number }) => {
-    const getBadgeColor = () => {
+    const getBadgeStyle = () => {
         switch (position) {
             case 1:
-                return "text-yellow-500";
+                return "text-yellow-400 bg-yellow-500/10 border-yellow-500/20";
             case 2:
-                return "text-gray-400";
+                return "text-slate-300 bg-slate-500/10 border-slate-500/20";
             case 3:
-                return "text-amber-600";
+                return "text-amber-600 bg-amber-600/10 border-amber-600/20";
             default:
-                return "text-muted-foreground";
+                return "text-slate-500 bg-transparent border-transparent";
         }
     };
 
-    if (position <= 3) {
-        return (
-            <div className="flex gap-0.5 items-center">
-                <span className="text-xs font-bold text-foreground">
-                    #{position}
-                </span>
-                <Award size={18} className={getBadgeColor()} />
-            </div>
-        );
-    }
-
     return (
-        <span className="text-xs font-semibold text-muted-foreground">
-            #{position}
-        </span>
+        <div
+            className={cn(
+                "flex justify-center items-center w-8 h-8 rounded-full border",
+                getBadgeStyle()
+            )}
+        >
+            {position <= 3 ? (
+                <Award size={16} />
+            ) : (
+                <span className="text-xs font-bold">#{position}</span>
+            )}
+        </div>
     );
 };
 
@@ -53,7 +52,6 @@ const SidebarLeaderboard = ({
     onToggleView,
 }: SidebarLeaderboardProps) => {
     const { user } = useAppSelector((state) => state.user);
-
     const { data: leaderboardData } = useGetMapLeaderboardQuery(
         { map_id: mapId, limit: 100 },
         { skip: !mapId }
@@ -65,174 +63,151 @@ const SidebarLeaderboard = ({
 
     if (!leaderboardData) return null;
 
-    // Full Leaderboard View
+    const LeaderboardItem = ({
+        entry,
+        rank,
+        isMe,
+    }: {
+        entry: any;
+        rank: number;
+        isMe: boolean;
+    }) => (
+        <div
+            className={cn(
+                "flex items-center gap-3 p-3 rounded-xl border transition-all duration-200",
+                isMe
+                    ? "bg-violet-500/10 border-violet-500/30 shadow-[0_0_15px_rgba(139,92,246,0.1)]"
+                    : "bg-white/5 border-white/5 hover:bg-white/10"
+            )}
+        >
+            <PositionBadge position={rank} />
+
+            <div className="flex-1 min-w-0">
+                <div className="flex gap-2 items-center">
+                    <p
+                        className={cn(
+                            "text-sm font-bold truncate",
+                            isMe ? "text-violet-200" : "text-slate-200"
+                        )}
+                    >
+                        {entry.username}
+                    </p>
+                    {isMe && (
+                        <span className="text-[10px] font-bold bg-violet-500 text-white px-1.5 py-0.5 rounded-sm">
+                            YOU
+                        </span>
+                    )}
+                </div>
+                <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
+                    {entry.wordsFound} Words Found
+                </p>
+            </div>
+
+            <Avatar className="w-8 h-8 ring-2 ring-white/10">
+                <AvatarImage src={entry.avatar} />
+                <AvatarFallback className="text-xs bg-slate-800 text-slate-200">
+                    {entry.username[0]?.toUpperCase()}
+                </AvatarFallback>
+            </Avatar>
+        </div>
+    );
+
+    // Full View
     if (showFull) {
         return (
-            <div className="flex flex-col h-full">
-                <div className="flex-shrink-0 p-6 pb-4 border-b border-border/50">
+            <div className="flex flex-col h-full bg-slate-950">
+                <div className="z-10 flex-shrink-0 p-6 border-b backdrop-blur-xl border-white/10 bg-slate-900/50">
                     <Button
                         variant="ghost"
-                        className="gap-2 px-3 py-2 mb-4 text-base font-medium hover:bg-muted/50"
+                        className="gap-2 pl-0 mb-2 text-slate-400 hover:text-white hover:bg-transparent"
                         onClick={() => onToggleView(false)}
                     >
-                        <ArrowLeft size={20} /> Back
+                        <ArrowLeft size={18} />
+                        <span className="text-xs font-bold tracking-widest uppercase">
+                            Back to Game
+                        </span>
                     </Button>
-                    <div className="flex gap-3 items-center">
-                        <Trophy className="text-primary" size={28} />
-                        <h2 className="text-3xl font-bold tracking-tight">
-                            Leaderboard
-                        </h2>
+                    <div className="flex justify-between items-end">
+                        <div>
+                            <h2 className="text-2xl font-black tracking-tight text-white">
+                                Leaderboard
+                            </h2>
+                            <p className="text-sm text-slate-400">
+                                Top players on this map
+                            </p>
+                        </div>
+                        <Trophy className="mb-1 text-yellow-500" size={32} />
                     </div>
-                    <p className="mt-2 text-sm tracking-tight text-muted-foreground">
-                        Top {leaderboardData.leaderboard.length} players on this
-                        map
-                    </p>
                 </div>
 
-                <div className="overflow-y-auto flex-1 px-6">
-                    <div className="space-y-0">
-                        {leaderboardData.leaderboard.map((entry, index) => {
-                            const isCurrentUser = user?._id === entry._id;
-                            const position = index + 1;
-
-                            return (
-                                <div key={entry._id}>
-                                    <div
-                                        className={`flex gap-3 items-center py-3 px-2 rounded-lg ${
-                                            isCurrentUser ? "bg-accent/30" : ""
-                                        }`}
-                                    >
-                                        <Avatar className="w-10 h-10">
-                                            <AvatarImage src={entry.avatar} />
-                                            <AvatarFallback>
-                                                {entry.username[0]?.toUpperCase()}
-                                            </AvatarFallback>
-                                        </Avatar>
-                                        <div className="flex-1 min-w-0">
-                                            <p className="font-semibold tracking-tight truncate">
-                                                {entry.username}
-                                                {isCurrentUser && (
-                                                    <span className="ml-2 text-xs text-muted-foreground">
-                                                        (You)
-                                                    </span>
-                                                )}
-                                            </p>
-                                            <p className="text-xs tracking-tight text-muted-foreground">
-                                                {entry.wordsFound} words
-                                            </p>
-                                        </div>
-                                        <div className="flex-shrink-0">
-                                            <PositionBadge position={position} />
-                                        </div>
-                                    </div>
-                                    {index <
-                                        leaderboardData.leaderboard.length -
-                                            1 && (
-                                        <div className="h-px bg-border/50" />
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
+                <div className="overflow-y-auto flex-1 p-4 space-y-2">
+                    {leaderboardData.leaderboard.map((entry, index) => (
+                        <LeaderboardItem
+                            key={entry._id}
+                            entry={entry}
+                            rank={index + 1}
+                            isMe={user?._id === entry._id}
+                        />
+                    ))}
                 </div>
             </div>
         );
     }
 
-    // Leaderboard Preview
+    // Widget View
     return (
-        <div className="space-y-2">
+        <div className="pt-2 space-y-3">
             <div className="flex justify-between items-center">
                 <div className="flex gap-2 items-center">
-                    <Trophy className="text-primary" size={20} />
-                    <h3 className="text-lg font-bold tracking-tight">
-                        Leaderboard
-                    </h3>
+                    <Trophy size={16} className="text-yellow-500" />
+                    <span className="text-xs font-bold tracking-widest uppercase text-slate-400">
+                        Top Players
+                    </span>
                 </div>
                 <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => onToggleView(true)}
-                    className="gap-1 text-xs tracking-tight hover:bg-transparent hover:text-primary"
+                    className="h-6 text-[10px] font-bold text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 px-2"
                 >
-                    View All
-                    <ChevronRight size={14} />
+                    VIEW ALL <ChevronRight size={12} className="ml-1" />
                 </Button>
             </div>
 
-            {/* Top 3 Players List */}
-            <div className="space-y-0">
-                {leaderboardData.leaderboard.slice(0, 3).map((entry, index) => {
-                    const isCurrentUser = user?._id === entry._id;
-                    return (
-                        <div key={entry._id}>
-                            <div
-                                className={`flex gap-2 items-center py-2 px-2 rounded-lg ${
-                                    isCurrentUser ? "bg-accent/30" : ""
-                                }`}
-                            >
-                                <Avatar className="w-8 h-8">
-                                    <AvatarImage src={entry.avatar} />
-                                    <AvatarFallback className="text-xs">
-                                        {entry.username[0]?.toUpperCase()}
-                                    </AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-semibold tracking-tight truncate">
-                                        {entry.username}
-                                        {isCurrentUser && (
-                                            <span className="ml-1 text-xs text-muted-foreground">
-                                                (You)
-                                            </span>
-                                        )}
-                                    </p>
-                                    <p className="text-[10px] tracking-tight text-muted-foreground">
-                                        {entry.wordsFound} words
-                                    </p>
-                                </div>
-                                <div className="flex-shrink-0">
-                                    <PositionBadge position={index + 1} />
-                                </div>
-                            </div>
-                            {index < 2 && (
-                                <div className="h-px bg-border/50" />
-                            )}
-                        </div>
-                    );
-                })}
-            </div>
+            <div className="space-y-2">
+                {leaderboardData.leaderboard.slice(0, 3).map((entry, index) => (
+                    <LeaderboardItem
+                        key={entry._id}
+                        entry={entry}
+                        rank={index + 1}
+                        isMe={user?._id === entry._id}
+                    />
+                ))}
 
-            {/* Current User Position (if not in top 3) */}
-            {user && userStats && userStats.position && userStats.position > 3 && (
-                <>
-                    <div className="h-px bg-border" />
-                    <div className="flex gap-2 items-center px-2 py-2 rounded-lg bg-accent/30">
-                        <Avatar className="w-8 h-8">
-                            <AvatarImage src={user.avatar} />
-                            <AvatarFallback className="text-xs">
-                                {user.username[0]?.toUpperCase()}
-                            </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold tracking-tight truncate">
-                                {user.username}{" "}
-                                <span className="text-xs text-muted-foreground">
-                                    (You)
-                                </span>
-                            </p>
-                            <p className="text-[10px] tracking-tight text-muted-foreground">
-                                {userStats.wordsFound} words
-                            </p>
-                        </div>
-                        <div className="flex-shrink-0">
-                            <PositionBadge position={userStats.position} />
-                        </div>
-                    </div>
-                </>
-            )}
+                {/* Show user if not in top 3 */}
+                {user &&
+                    userStats &&
+                    userStats.position &&
+                    userStats.position > 3 && (
+                        <>
+                            <div className="flex justify-center items-center py-1">
+                                <div className="h-1 w-1 bg-slate-700 rounded-full mx-0.5" />
+                                <div className="h-1 w-1 bg-slate-700 rounded-full mx-0.5" />
+                                <div className="h-1 w-1 bg-slate-700 rounded-full mx-0.5" />
+                            </div>
+                            <LeaderboardItem
+                                entry={{
+                                    ...user,
+                                    wordsFound: userStats.wordsFound,
+                                }}
+                                rank={userStats.position}
+                                isMe={true}
+                            />
+                        </>
+                    )}
+            </div>
         </div>
     );
 };
 
 export default SidebarLeaderboard;
-

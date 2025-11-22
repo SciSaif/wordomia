@@ -8,6 +8,7 @@ import SidebarMapProgress from "./SidebarMapProgress";
 import SidebarLeaderboard from "./SidebarLeaderboard";
 import ProfileEdit from "./ProfileEdit";
 import { useGetMapProgressQuery } from "@/redux/features/apis/mapApi";
+import { cn } from "@/lib/utils";
 
 interface SidebarProps {
     trigger: React.ReactNode;
@@ -27,9 +28,7 @@ const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
     );
 
     const handleOutsideClick = (event: React.MouseEvent<HTMLDivElement>) => {
-        // Only handle clicks on desktop (non-touch devices)
         if (window.matchMedia("(pointer: fine)").matches) {
-            // Check if click is outside the inner sidebar content
             if (
                 sidebarContentRef.current &&
                 !sidebarContentRef.current.contains(event.target as Node)
@@ -45,97 +44,119 @@ const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
             onOpenChange={(open) => {
                 setIsOpen(open);
                 if (!open) {
-                    setShowLeaderboard(false);
-                    setShowProfileEdit(false);
+                    // Small delay to reset views after closing animation
+                    setTimeout(() => {
+                        setShowLeaderboard(false);
+                        setShowProfileEdit(false);
+                    }, 300);
                 }
             }}
         >
             <SheetTrigger asChild>{trigger}</SheetTrigger>
             <SheetContent
-                side="fullscreen"
+                side="left" // Changed to left to match trigger position usually
+                className="p-0 border-r border-white/10 bg-slate-950/80 backdrop-blur-xl w-full max-w-md sm:w-[400px] shadow-[0_0_50px_rgba(0,0,0,0.5)]"
                 hideClose
                 onPointerDownOutside={(e) => {
-                    // Only close on desktop when clicking outside
-                    if (window.matchMedia("(pointer: fine)").matches) {
-                        // Allow the default behavior (closing)
-                        return;
-                    }
-                    // Prevent closing on mobile/touch devices
+                    if (window.matchMedia("(pointer: fine)").matches) return;
                     e.preventDefault();
                 }}
-                className="flex overflow-hidden flex-col items-center p-0 backdrop-blur-xl bg-white/30 dark:bg-black/30"
                 onClick={handleOutsideClick}
             >
                 <div
                     ref={sidebarContentRef}
-                    className="flex overflow-hidden relative flex-col w-full max-w-md h-full rounded-3xl border shadow-2xl backdrop-blur-2xl border-white/20 dark:border-white/10 bg-white/40 dark:bg-black/40 shadow-black/10 dark:shadow-black/50"
+                    className="flex relative flex-col w-full h-full"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    {/* Custom Close Button */}
-                    <SheetClose asChild>
-                        <Button
-                            variant="ghost"
-                            size="icon"
-                            className="absolute -top-4 -right-4 z-10 w-20 h-20 rounded-full shadow-lg transition-all bg-primary/90 hover:bg-primary hover:scale-105"
-                        >
-                            <X
-                                width={50}
-                                height={50}
-                                className="scale-[200%] -translate-x-2 translate-y-2 text-primary-foreground"
-                            />
-                        </Button>
-                    </SheetClose>
+                    {/* Header / Close Area */}
+                    <div className="absolute top-4 right-4 z-50">
+                        <SheetClose asChild>
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                className="w-8 h-8 rounded-full border transition-all bg-white/5 hover:bg-white/20 text-slate-400 hover:text-white border-white/5"
+                            >
+                                <X size={18} />
+                            </Button>
+                        </SheetClose>
+                    </div>
 
                     {/* Profile Edit View */}
                     {showProfileEdit ? (
-                        <ProfileEdit onBack={() => setShowProfileEdit(false)} />
+                        <div className="flex flex-col flex-1 p-6 pt-14 duration-300 animate-in fade-in slide-in-from-left-5">
+                            <ProfileEdit
+                                onBack={() => setShowProfileEdit(false)}
+                            />
+                        </div>
                     ) : (
                         <>
                             {/* Main View */}
                             {!showLeaderboard && (
-                                <>
-                                    {/* Top Section */}
-                                    <div className="flex-shrink-0 p-6 pb-4 space-y-4">
-                                        <SidebarQuickSettings />
-                                        {mapId && mapProgress && (
-                                            <SidebarMapProgress
-                                                progress={mapProgress.progress}
-                                                found={mapProgress.foundWords}
-                                                total={mapProgress.totalWords}
-                                            />
-                                        )}
-                                        {children}
+                                <div className="flex flex-col h-full">
+                                    {/* Scrollable Content */}
+                                    <div className="overflow-y-auto overflow-x-hidden flex-1">
+                                        <div className="p-6 pt-14 space-y-6">
+                                            {/* Title */}
+                                            <div>
+                                                <h2 className="text-2xl font-black tracking-tighter text-white">
+                                                    MENU
+                                                </h2>
+                                                <div className="mt-1 w-12 h-1 bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full" />
+                                            </div>
+
+                                            {/* Quick Settings Block */}
+                                            <SidebarQuickSettings />
+
+                                            {/* Progress Block */}
+                                            {mapId && mapProgress && (
+                                                <div className="p-4 rounded-2xl border bg-white/5 border-white/5">
+                                                    <SidebarMapProgress
+                                                        progress={
+                                                            mapProgress.progress
+                                                        }
+                                                        found={
+                                                            mapProgress.foundWords
+                                                        }
+                                                        total={
+                                                            mapProgress.totalWords
+                                                        }
+                                                    />
+                                                </div>
+                                            )}
+
+                                            {children}
+
+                                            {/* Mini Leaderboard */}
+                                            {mapId && (
+                                                <SidebarLeaderboard
+                                                    mapId={mapId}
+                                                    showFull={false}
+                                                    onToggleView={
+                                                        setShowLeaderboard
+                                                    }
+                                                />
+                                            )}
+                                        </div>
                                     </div>
 
-                                    {/* Middle Section - Scrollable Content */}
-                                    <div className="overflow-y-auto flex-1 px-6 pb-4">
-                                        {mapId && (
-                                            <SidebarLeaderboard
-                                                mapId={mapId}
-                                                showFull={false}
-                                                onToggleView={
-                                                    setShowLeaderboard
-                                                }
-                                            />
-                                        )}
-                                    </div>
-
-                                    {/* Profile Section - Bottom */}
+                                    {/* Footer / Profile Fixed at Bottom */}
                                     <SidebarProfile
                                         onEditClick={() =>
                                             setShowProfileEdit(true)
                                         }
                                     />
-                                </>
+                                </div>
                             )}
 
-                            {/* Full Leaderboard View */}
+                            {/* Full Leaderboard View Overlay */}
                             {showLeaderboard && mapId && (
-                                <SidebarLeaderboard
-                                    mapId={mapId}
-                                    showFull={true}
-                                    onToggleView={setShowLeaderboard}
-                                />
+                                <div className="flex absolute inset-0 z-40 flex-col duration-300 bg-slate-950 animate-in slide-in-from-right">
+                                    <SidebarLeaderboard
+                                        mapId={mapId}
+                                        showFull={true}
+                                        onToggleView={setShowLeaderboard}
+                                    />
+                                </div>
                             )}
                         </>
                     )}
