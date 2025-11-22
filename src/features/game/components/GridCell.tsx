@@ -28,7 +28,6 @@ const GridCellComponent: React.FC<GridCellProps> = ({
     const letterColor = isSelected
         ? LETTER_COLORS[selectionIndex % LETTER_COLORS.length]
         : "";
-    console.log("render grid cell", cell.letter);
     return (
         <div
             className={cn(
