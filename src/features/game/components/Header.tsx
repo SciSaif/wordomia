@@ -1,32 +1,47 @@
 import React from "react";
 import { AlignJustifyIcon } from "lucide-react";
-import { Button } from "../../../components/ui/button";
 import { Link } from "react-router-dom";
 import Sidebar from "@/components/sidebar/Sidebar";
 
 const Header = ({ mapId }: { mapId?: string }) => {
     return (
-        <header className="absolute top-0 left-0 z-10 w-full md:w-fit">
-            <div className="flex flex-row gap-2 items-center backdrop-blur-sm md:rounded-r-full bg-white/70 dark:bg-black/70">
+        <header className="fixed top-4 left-4 z-50 animate-fade-in-down">
+            {/* Glass Container */}
+            <div
+                className="flex items-center gap-1 pl-2 pr-6 py-2 
+                bg-slate-900/40 backdrop-blur-xl 
+                border border-white/10 rounded-full 
+                shadow-[0_0_15px_rgba(0,0,0,0.5)] 
+                hover:border-white/20 transition-colors duration-300"
+            >
+                {/* Sidebar Trigger */}
                 <Sidebar
                     mapId={mapId}
                     trigger={
-                        <Button
-                            variant="outline"
-                            className="w-20 h-16 bg-transparent border-none outline-none hover:bg-black/10 dark:hover:bg-white/10"
-                        >
-                            <AlignJustifyIcon size={24} />
-                        </Button>
+                        <button className="flex relative justify-center items-center w-10 h-10 rounded-full border border-transparent transition-all duration-300 group bg-white/5 hover:bg-white/10 hover:border-white/10 active:scale-95">
+                            <AlignJustifyIcon
+                                size={20}
+                                className="transition-colors text-slate-200 group-hover:text-white"
+                            />
+                        </button>
                     }
                 />
-                <div className="">
-                    <Link
-                        to={"/"}
-                        className="pr-4 text-4xl font-bold text-black dark:text-white"
-                    >
-                        <span className="text-accent">Word</span>omia
-                    </Link>
-                </div>
+
+                {/* Divider */}
+                <div className="mx-2 w-px h-6 bg-white/10" />
+
+                {/* Logo */}
+                <Link
+                    to={"/"}
+                    className="flex gap-1 items-center select-none group"
+                >
+                    <span className="text-2xl font-black tracking-tighter text-white group-hover:drop-shadow-[0_0_8px_rgba(255,255,255,0.5)] transition-all">
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 group-hover:from-purple-300 group-hover:to-pink-300">
+                            Word
+                        </span>
+                        omia
+                    </span>
+                </Link>
             </div>
         </header>
     );

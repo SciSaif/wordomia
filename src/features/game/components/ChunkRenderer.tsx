@@ -40,7 +40,6 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
 }) => {
     const newlyFoundWords = useNewWordAnimation(chunk.nearby_words);
     const interactionHandlers = useWordInteractions(onWordHover, onMouseMove);
-    console.log("render chunk", chunk.id);
 
     // // Memoize words to display to avoid recalculating filter on every render
     const visibleWords = useMemo(() => {
