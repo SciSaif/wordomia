@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Button } from "../ui/button";
-import { Trophy, ChevronRight, ArrowLeft, Award } from "lucide-react";
+import { ChevronRight, ArrowLeft, Crown } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import { useAppSelector } from "@/redux/hooks";
 import {
@@ -9,34 +8,25 @@ import {
 } from "@/redux/features/apis/mapApi";
 import { cn } from "@/lib/utils";
 
-// Improved Badge Component
-const PositionBadge = ({ position }: { position: number }) => {
-    const getBadgeStyle = () => {
-        switch (position) {
-            case 1:
-                return "text-yellow-400 bg-yellow-500/10 border-yellow-500/20";
-            case 2:
-                return "text-slate-300 bg-slate-500/10 border-slate-500/20";
-            case 3:
-                return "text-amber-600 bg-amber-600/10 border-amber-600/20";
-            default:
-                return "text-slate-500 bg-transparent border-transparent";
-        }
-    };
+// Badge Component
+const PositionBadge = ({
+    position,
+    gameType,
+}: {
+    position: number;
+    gameType: string;
+}) => {
+    if (position === 1)
+        return (
+            <Crown size={16} className="text-yellow-400 fill-yellow-400/20" />
+        );
+    if (position === 2) return <Crown size={16} className="text-slate-300" />;
+    if (position === 3) return <Crown size={16} className="text-amber-700" />;
 
     return (
-        <div
-            className={cn(
-                "flex justify-center items-center w-8 h-8 rounded-full border",
-                getBadgeStyle()
-            )}
-        >
-            {position <= 3 ? (
-                <Award size={16} />
-            ) : (
-                <span className="text-xs font-bold">#{position}</span>
-            )}
-        </div>
+        <span className="text-[10px] font-bold text-slate-500 font-mono">
+            #{position}
+        </span>
     );
 };
 
@@ -44,12 +34,14 @@ interface SidebarLeaderboardProps {
     mapId: string;
     showFull: boolean;
     onToggleView: (show: boolean) => void;
+    gameType?: "classic" | "curved";
 }
 
 const SidebarLeaderboard = ({
     mapId,
     showFull,
     onToggleView,
+    gameType = "classic",
 }: SidebarLeaderboardProps) => {
     const { user } = useAppSelector((state) => state.user);
     const { data: leaderboardData } = useGetMapLeaderboardQuery(
@@ -61,149 +53,162 @@ const SidebarLeaderboard = ({
         { skip: !mapId || !user }
     );
 
+    const themeColor =
+        gameType === "curved" ? "text-cyan-400" : "text-fuchsia-400";
+
     if (!leaderboardData) return null;
 
-    const LeaderboardItem = ({
-        entry,
-        rank,
-        isMe,
-    }: {
-        entry: any;
-        rank: number;
-        isMe: boolean;
-    }) => (
-        <div
-            className={cn(
-                "flex items-center gap-3 p-3 rounded-xl border transition-all duration-200",
-                isMe
-                    ? "bg-violet-500/10 border-violet-500/30 shadow-[0_0_15px_rgba(139,92,246,0.1)]"
-                    : "bg-white/5 border-white/5 hover:bg-white/10"
-            )}
-        >
-            <PositionBadge position={rank} />
-
-            <div className="flex-1 min-w-0">
-                <div className="flex gap-2 items-center">
-                    <p
-                        className={cn(
-                            "text-sm font-bold truncate",
-                            isMe ? "text-violet-200" : "text-slate-200"
-                        )}
-                    >
-                        {entry.username}
-                    </p>
-                    {isMe && (
-                        <span className="text-[10px] font-bold bg-violet-500 text-white px-1.5 py-0.5 rounded-sm">
-                            YOU
-                        </span>
-                    )}
-                </div>
-                <p className="text-[11px] text-slate-400 font-medium uppercase tracking-wide">
-                    {entry.wordsFound} Words Found
-                </p>
-            </div>
-
-            <Avatar className="w-8 h-8 ring-2 ring-white/10">
-                <AvatarImage src={entry.avatar} />
-                <AvatarFallback className="text-xs bg-slate-800 text-slate-200">
-                    {entry.username[0]?.toUpperCase()}
-                </AvatarFallback>
-            </Avatar>
-        </div>
-    );
-
-    // Full View
+    // --- Full View ---
     if (showFull) {
         return (
-            <div className="flex flex-col h-full bg-slate-950">
-                <div className="z-10 flex-shrink-0 p-6 border-b backdrop-blur-xl border-white/10 bg-slate-900/50">
+            <div className="flex flex-col h-full duration-300 animate-in fade-in slide-in-from-right-4">
+                <div className="flex sticky top-0 z-10 gap-2 items-center py-2 mb-4 backdrop-blur-md bg-slate-900/80">
                     <Button
                         variant="ghost"
-                        className="gap-2 pl-0 mb-2 text-slate-400 hover:text-white hover:bg-transparent"
+                        size="icon"
+                        className="w-8 h-8 rounded-full hover:bg-white/10 text-slate-300"
                         onClick={() => onToggleView(false)}
                     >
-                        <ArrowLeft size={18} />
-                        <span className="text-xs font-bold tracking-widest uppercase">
-                            Back to Game
-                        </span>
+                        <ArrowLeft size={16} />
                     </Button>
-                    <div className="flex justify-between items-end">
-                        <div>
-                            <h2 className="text-2xl font-black tracking-tight text-white">
-                                Leaderboard
-                            </h2>
-                            <p className="text-sm text-slate-400">
-                                Top players on this map
-                            </p>
-                        </div>
-                        <Trophy className="mb-1 text-yellow-500" size={32} />
+                    <div>
+                        <h2 className="text-lg font-bold leading-none text-white">
+                            Leaderboard
+                        </h2>
+                        <p className="text-[10px] text-slate-400 font-medium mt-0.5">
+                            Global Rankings
+                        </p>
                     </div>
                 </div>
 
-                <div className="overflow-y-auto flex-1 p-4 space-y-2">
-                    {leaderboardData.leaderboard.map((entry, index) => (
-                        <LeaderboardItem
-                            key={entry._id}
-                            entry={entry}
-                            rank={index + 1}
-                            isMe={user?._id === entry._id}
-                        />
-                    ))}
+                <div className="pb-4 space-y-1">
+                    {leaderboardData.leaderboard.map((entry, index) => {
+                        const isMe = user?._id === entry._id;
+                        return (
+                            <div
+                                key={entry._id}
+                                className={cn(
+                                    "flex gap-3 items-center p-2 rounded-xl border transition-colors",
+                                    isMe
+                                        ? "bg-white/10 border-white/20"
+                                        : "border-transparent hover:bg-white/5"
+                                )}
+                            >
+                                <span className="flex justify-center w-6 shrink-0">
+                                    <PositionBadge
+                                        position={index + 1}
+                                        gameType={gameType}
+                                    />
+                                </span>
+                                <Avatar className="w-8 h-8 ring-1 ring-white/10">
+                                    <AvatarImage src={entry.avatar} />
+                                    <AvatarFallback className="text-[10px] bg-slate-800 text-slate-300">
+                                        {entry.username[0]?.toUpperCase()}
+                                    </AvatarFallback>
+                                </Avatar>
+                                <div className="flex-1 min-w-0">
+                                    <p
+                                        className={cn(
+                                            "text-xs font-bold truncate",
+                                            isMe
+                                                ? "text-white"
+                                                : "text-slate-300"
+                                        )}
+                                    >
+                                        {entry.username}
+                                    </p>
+                                    <p className="text-[10px] text-slate-500">
+                                        {entry.wordsFound} words
+                                    </p>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         );
     }
 
-    // Widget View
+    // --- Preview View ---
     return (
-        <div className="pt-2 space-y-3">
-            <div className="flex justify-between items-center">
-                <div className="flex gap-2 items-center">
-                    <Trophy size={16} className="text-yellow-500" />
-                    <span className="text-xs font-bold tracking-widest uppercase text-slate-400">
-                        Top Players
-                    </span>
-                </div>
-                <Button
-                    variant="ghost"
-                    size="sm"
+        <div className="space-y-3">
+            <div className="flex justify-between items-end px-1">
+                <span className="text-xs font-bold tracking-wider uppercase text-slate-400">
+                    Top Players
+                </span>
+                <button
                     onClick={() => onToggleView(true)}
-                    className="h-6 text-[10px] font-bold text-violet-400 hover:text-violet-300 hover:bg-violet-500/10 px-2"
+                    className={cn(
+                        "flex gap-1 items-center font-bold text-[10px] hover:underline",
+                        themeColor
+                    )}
                 >
-                    VIEW ALL <ChevronRight size={12} className="ml-1" />
-                </Button>
+                    VIEW ALL <ChevronRight size={10} />
+                </button>
             </div>
 
-            <div className="space-y-2">
-                {leaderboardData.leaderboard.slice(0, 3).map((entry, index) => (
-                    <LeaderboardItem
-                        key={entry._id}
-                        entry={entry}
-                        rank={index + 1}
-                        isMe={user?._id === entry._id}
-                    />
-                ))}
+            <div className="overflow-hidden rounded-xl border bg-slate-950/30 border-white/5">
+                {leaderboardData.leaderboard.slice(0, 3).map((entry, index) => {
+                    const isMe = user?._id === entry._id;
+                    return (
+                        <div
+                            key={entry._id}
+                            className={cn(
+                                "flex items-center gap-3 p-2.5 border-b border-white/5 last:border-0",
+                                isMe && "bg-white/5"
+                            )}
+                        >
+                            <PositionBadge
+                                position={index + 1}
+                                gameType={gameType}
+                            />
+                            <Avatar className="w-6 h-6 ring-1 ring-white/10">
+                                <AvatarImage src={entry.avatar} />
+                                <AvatarFallback className="text-[9px] bg-slate-800 text-slate-300">
+                                    {entry.username[0]?.toUpperCase()}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-1 justify-between items-center min-w-0">
+                                <span
+                                    className={cn(
+                                        "text-xs font-medium truncate",
+                                        isMe ? "text-white" : "text-slate-300"
+                                    )}
+                                >
+                                    {entry.username}
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-500 bg-white/5 px-1.5 py-0.5 rounded-md">
+                                    {entry.wordsFound}
+                                </span>
+                            </div>
+                        </div>
+                    );
+                })}
 
-                {/* Show user if not in top 3 */}
+                {/* User Stats Stick to bottom of list if not in top 3 */}
                 {user &&
                     userStats &&
                     userStats.position &&
                     userStats.position > 3 && (
-                        <>
-                            <div className="flex justify-center items-center py-1">
-                                <div className="h-1 w-1 bg-slate-700 rounded-full mx-0.5" />
-                                <div className="h-1 w-1 bg-slate-700 rounded-full mx-0.5" />
-                                <div className="h-1 w-1 bg-slate-700 rounded-full mx-0.5" />
+                        <div className="flex items-center gap-3 p-2.5 bg-white/5 border-t border-white/10">
+                            <span className="text-[10px] font-bold text-slate-500 font-mono w-4 text-center">
+                                #{userStats.position}
+                            </span>
+                            <Avatar className="w-6 h-6 ring-1 ring-white/20">
+                                <AvatarImage src={user.avatar} />
+                                <AvatarFallback className="text-[9px] bg-slate-800 text-slate-300">
+                                    {user.username[0]?.toUpperCase()}
+                                </AvatarFallback>
+                            </Avatar>
+                            <div className="flex flex-1 justify-between items-center min-w-0">
+                                <span className="text-xs font-bold text-white truncate">
+                                    You
+                                </span>
+                                <span className="text-[10px] font-bold text-slate-400">
+                                    {userStats.wordsFound}
+                                </span>
                             </div>
-                            <LeaderboardItem
-                                entry={{
-                                    ...user,
-                                    wordsFound: userStats.wordsFound,
-                                }}
-                                rank={userStats.position}
-                                isMe={true}
-                            />
-                        </>
+                        </div>
                     )}
             </div>
         </div>

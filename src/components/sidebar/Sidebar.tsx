@@ -14,13 +14,36 @@ interface SidebarProps {
     trigger: React.ReactNode;
     children?: React.ReactNode;
     mapId?: string;
+    gameType?: "classic" | "curved";
 }
 
-const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
+const SIDEBAR_THEMES = {
+    classic: {
+        border: "border-fuchsia-500/20",
+        glow: "shadow-[0_0_40px_-10px_rgba(168,85,247,0.3)]",
+        closeBtn: "bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-300",
+        bgGradient: "bg-gradient-to-b from-slate-900/95 to-slate-950/95",
+    },
+    curved: {
+        border: "border-cyan-500/20",
+        glow: "shadow-[0_0_40px_-10px_rgba(6,182,212,0.3)]",
+        closeBtn: "bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300",
+        bgGradient: "bg-gradient-to-b from-slate-900/95 to-slate-950/95",
+    },
+};
+
+const Sidebar = ({
+    trigger,
+    children,
+    mapId,
+    gameType = "classic",
+}: SidebarProps) => {
     const [showLeaderboard, setShowLeaderboard] = useState(false);
     const [showProfileEdit, setShowProfileEdit] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const sidebarContentRef = useRef<HTMLDivElement>(null);
+
+    const theme = SIDEBAR_THEMES[gameType] || SIDEBAR_THEMES.classic;
 
     const { data: mapProgress } = useGetMapProgressQuery(
         { map_id: mapId || "" },
@@ -44,122 +67,100 @@ const Sidebar = ({ trigger, children, mapId }: SidebarProps) => {
             onOpenChange={(open) => {
                 setIsOpen(open);
                 if (!open) {
-                    // Small delay to reset views after closing animation
-                    setTimeout(() => {
-                        setShowLeaderboard(false);
-                        setShowProfileEdit(false);
-                    }, 300);
+                    setShowLeaderboard(false);
+                    setShowProfileEdit(false);
                 }
             }}
         >
             <SheetTrigger asChild>{trigger}</SheetTrigger>
             <SheetContent
-                side="left" // Changed to left to match trigger position usually
-                className="p-0 border-r border-white/10 bg-slate-950/80 backdrop-blur-xl w-full max-w-md sm:w-[400px] shadow-[0_0_50px_rgba(0,0,0,0.5)]"
-                hideClose
-                onPointerDownOutside={(e) => {
-                    if (window.matchMedia("(pointer: fine)").matches) return;
-                    e.preventDefault();
-                }}
+                side="left"
+                className="p-0 w-full sm:w-[400px] border-none bg-transparent shadow-none"
                 onClick={handleOutsideClick}
+                hideClose={true}
             >
                 <div
                     ref={sidebarContentRef}
-                    className="flex relative flex-col w-full h-full"
+                    className={cn(
+                        "flex flex-col h-[100dvh] sm:h-[calc(100dvh-32px)] sm:my-4 sm:ml-4 rounded-none sm:rounded-3xl overflow-hidden border backdrop-blur-2xl transition-all duration-500",
+                        theme.bgGradient,
+                        theme.border,
+                        theme.glow
+                    )}
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Header / Close Area */}
-                    <div className="absolute top-4 right-4 z-50">
+                    <div className="flex justify-between items-center p-5 pb-2 shrink-0">
+                        <h2 className="text-lg font-bold tracking-tight text-white">
+                            Menu
+                        </h2>
                         <SheetClose asChild>
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                className="w-8 h-8 rounded-full border transition-all bg-white/5 hover:bg-white/20 text-slate-400 hover:text-white border-white/5"
+                                className={cn(
+                                    "h-8 w-8 rounded-full transition-colors",
+                                    theme.closeBtn
+                                )}
                             >
                                 <X size={18} />
                             </Button>
                         </SheetClose>
                     </div>
 
-                    {/* Profile Edit View */}
-                    {showProfileEdit ? (
-                        <div className="flex flex-col flex-1 p-6 pt-14 duration-300 animate-in fade-in slide-in-from-left-5">
-                            <ProfileEdit
-                                onBack={() => setShowProfileEdit(false)}
-                            />
-                        </div>
-                    ) : (
-                        <>
-                            {/* Main View */}
-                            {!showLeaderboard && (
-                                <div className="flex flex-col h-full">
-                                    {/* Scrollable Content */}
-                                    <div className="overflow-y-auto overflow-x-hidden flex-1">
-                                        <div className="p-6 pt-14 space-y-6">
-                                            {/* Title */}
-                                            <div>
-                                                <h2 className="text-2xl font-black tracking-tighter text-white">
-                                                    MENU
-                                                </h2>
-                                                <div className="mt-1 w-12 h-1 bg-gradient-to-r from-violet-500 to-fuchsia-500 rounded-full" />
-                                            </div>
-
-                                            {/* Quick Settings Block */}
-                                            <SidebarQuickSettings />
-
-                                            {/* Progress Block */}
-                                            {mapId && mapProgress && (
-                                                <div className="p-4 rounded-2xl border bg-white/5 border-white/5">
-                                                    <SidebarMapProgress
-                                                        progress={
-                                                            mapProgress.progress
-                                                        }
-                                                        found={
-                                                            mapProgress.foundWords
-                                                        }
-                                                        total={
-                                                            mapProgress.totalWords
-                                                        }
-                                                    />
-                                                </div>
-                                            )}
-
-                                            {children}
-
-                                            {/* Mini Leaderboard */}
-                                            {mapId && (
-                                                <SidebarLeaderboard
-                                                    mapId={mapId}
-                                                    showFull={false}
-                                                    onToggleView={
-                                                        setShowLeaderboard
-                                                    }
-                                                />
-                                            )}
-                                        </div>
+                    {/* Main Content Area - Flex Grow to avoid scroll on parent */}
+                    <div className="flex overflow-hidden relative flex-col flex-1 min-h-0">
+                        {showProfileEdit ? (
+                            <div className="overflow-y-auto flex-1 p-5">
+                                <ProfileEdit
+                                    onBack={() => setShowProfileEdit(false)}
+                                />
+                            </div>
+                        ) : (
+                            <div className="flex flex-col h-full">
+                                {/* Top Section: Settings & Progress (Fixed) */}
+                                {!showLeaderboard && (
+                                    <div className="px-5 pt-2 pb-4 space-y-4 shrink-0">
+                                        <SidebarQuickSettings
+                                            gameType={gameType}
+                                        />
+                                        {mapId && mapProgress && (
+                                            <SidebarMapProgress
+                                                progress={mapProgress.progress}
+                                                found={mapProgress.foundWords}
+                                                total={mapProgress.totalWords}
+                                            />
+                                        )}
+                                        {children}
                                     </div>
+                                )}
 
-                                    {/* Footer / Profile Fixed at Bottom */}
-                                    <SidebarProfile
-                                        onEditClick={() =>
-                                            setShowProfileEdit(true)
-                                        }
-                                    />
+                                {/* Middle Section: Leaderboard (Scrollable) */}
+                                <div className="overflow-y-auto flex-1 px-5 pb-2 min-h-0 custom-scrollbar">
+                                    {mapId && (
+                                        <SidebarLeaderboard
+                                            mapId={mapId}
+                                            showFull={showLeaderboard}
+                                            onToggleView={setShowLeaderboard}
+                                            gameType={gameType}
+                                        />
+                                    )}
                                 </div>
-                            )}
 
-                            {/* Full Leaderboard View Overlay */}
-                            {showLeaderboard && mapId && (
-                                <div className="flex absolute inset-0 z-40 flex-col duration-300 bg-slate-950 animate-in slide-in-from-right">
-                                    <SidebarLeaderboard
-                                        mapId={mapId}
-                                        showFull={true}
-                                        onToggleView={setShowLeaderboard}
-                                    />
-                                </div>
-                            )}
-                        </>
-                    )}
+                                {/* Bottom Section: Profile (Fixed) */}
+                                {!showLeaderboard && (
+                                    <div className="mt-auto shrink-0">
+                                        <SidebarProfile
+                                            onEditClick={() =>
+                                                setShowProfileEdit(true)
+                                            }
+                                            gameType={gameType}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
                 </div>
             </SheetContent>
         </Sheet>
