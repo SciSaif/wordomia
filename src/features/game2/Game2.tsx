@@ -1,7 +1,4 @@
-import {
-    TransformWrapper,
-    TransformComponent,
-} from "react-zoom-pan-pinch";
+import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import {
     MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS,
     NEARBY_WORDS_MARGIN,
@@ -10,9 +7,7 @@ import { generateScatteredImages } from "../../config/backgroundImages";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Grid2 from "./components/Grid2";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
-import {
-    setWordsNearby,
-} from "../../redux/features/slices/mainSlice";
+import { setWordsNearby } from "../../redux/features/slices/mainSlice";
 import {
     MapChunk2,
     NearbyWord2,
@@ -37,9 +32,7 @@ import {
     saveMapPosition,
     loadMapPosition,
 } from "../../utils/mapPositionStorage";
-import {
-    generateBorderChunk2,
-} from "../../utils/borderChunkUtils";
+import { generateBorderChunk2 } from "../../utils/borderChunkUtils";
 import {
     hasSeenInstructions,
     markInstructionsSeen,
@@ -466,8 +459,8 @@ const Game2 = () => {
                     </>
                 )}
             </TransformWrapper>
-            {wordSelectMode && <WordSelectModeBorders />}
-            <Header mapId={map_id} />
+            {wordSelectMode && <WordSelectModeBorders gameType="curved" />}
+            <Header mapId={map_id} gameType="curved" />
             <Footer
                 mapId={map_id!}
                 onNavigateToChunk={handleNavigateToChunk}

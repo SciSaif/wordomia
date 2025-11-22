@@ -524,7 +524,7 @@ const Game = () => {
                 )}
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
-            <Header mapId={map_id} />
+            <Header mapId={map_id} gameType="classic" />
             <Footer
                 mapId={map_id!}
                 onNavigateToChunk={handleNavigateToChunk}

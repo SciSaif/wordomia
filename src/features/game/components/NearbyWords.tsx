@@ -18,12 +18,14 @@ type NearbyWordsProps = {
     wordsNearby: NearbyWord[];
     mapId: string;
     onNavigateToChunk: (x: number, y: number) => void;
+    gameType?: "classic" | "curved"; // Add Prop
 };
 
 const NearbyWords = ({
     wordsNearby,
     mapId,
     onNavigateToChunk,
+    gameType = "classic",
 }: NearbyWordsProps) => {
     const [isLoadingChunk, setIsLoadingChunk] = useState(false);
     const [isMapComplete, setIsMapComplete] = useState(false);
@@ -33,6 +35,12 @@ const NearbyWords = ({
     );
     const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWordsQuery();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+
+    // THEME CONFIGURATION
+    const linkColor =
+        gameType === "curved"
+            ? "text-cyan-400 group-hover:text-cyan-300"
+            : "text-purple-400 group-hover:text-purple-300";
 
     useEffect(() => {
         if (scrollContainerRef.current)
@@ -48,7 +56,7 @@ const NearbyWords = ({
     }, [viewport.scale]);
 
     const handleFindWords = async (e: React.MouseEvent) => {
-        e.stopPropagation(); // Prevent expanding when clicking the button
+        e.stopPropagation();
         setIsLoadingChunk(true);
         try {
             const result = await triggerGetChunkWithWords({
@@ -73,10 +81,9 @@ const NearbyWords = ({
             layout
             className={cn(
                 "relative w-full overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.25,0.1,0.25,1.0)]",
-                nearbyWordsExpanded ? "h-[180px]" : "h-[28px]" // h-28px matches roughly one line of text
+                nearbyWordsExpanded ? "h-[180px]" : "h-[28px]"
             )}
         >
-            {/* Zoom Warning */}
             {showZoomMessage && (
                 <div className="flex gap-2 items-center h-full text-xs text-slate-400">
                     <ZoomIn size={12} />
@@ -84,26 +91,29 @@ const NearbyWords = ({
                 </div>
             )}
 
-            {/* Map Complete */}
             {isMapComplete && (
                 <div className="flex items-center h-full text-sm font-bold text-green-400 animate-pulse">
                     🎉 Solved!
                 </div>
             )}
 
-            {/* Find Button (Styled to look like text) */}
             {showEmptyMessage && !isMapComplete && (
                 <button
                     onClick={handleFindWords}
                     disabled={isLoadingChunk}
-                    className="flex gap-2 items-center h-full text-sm text-left transition-colors text-slate-300 hover:text-white"
+                    className="flex gap-2 items-center h-full text-sm text-left transition-colors group text-slate-300 hover:text-white"
                 >
                     {isLoadingChunk ? (
                         <Loader2 className="w-3 h-3 animate-spin" />
                     ) : (
                         <span className="truncate">
-                            No words here.{" "}
-                            <span className="font-medium text-purple-400 hover:underline">
+                            No words here.
+                            <span
+                                className={cn(
+                                    "ml-1 font-medium transition-colors hover:underline",
+                                    linkColor
+                                )}
+                            >
                                 Find others?
                             </span>
                         </span>
@@ -111,7 +121,6 @@ const NearbyWords = ({
                 </button>
             )}
 
-            {/* Words List */}
             {showWords && (
                 <div
                     ref={scrollContainerRef}
@@ -147,12 +156,11 @@ const NearbyWords = ({
                 </div>
             )}
 
-            {/* Expand Chevron - Only visible when expanded or hovered */}
             {showWords && (
                 <div
                     className={cn(
                         "absolute top-0 right-0 transition-opacity duration-300 pointer-events-none",
-                        nearbyWordsExpanded ? "top-2 opacity-100" : "opacity-0" // Hide chevron in collapsed mode to save space, relies on user knowing they can click
+                        nearbyWordsExpanded ? "top-2 opacity-100" : "opacity-0"
                     )}
                 >
                     <ChevronUp
