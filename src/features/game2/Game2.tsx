@@ -1,11 +1,8 @@
 import {
     TransformWrapper,
     TransformComponent,
-    ReactZoomPanPinchRef,
 } from "react-zoom-pan-pinch";
 import {
-    CELL_SIZE,
-    CHUNK_SIZE,
     MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS,
     NEARBY_WORDS_MARGIN,
 } from "../../settings";
@@ -15,8 +12,6 @@ import Grid2 from "./components/Grid2";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import {
     setWordsNearby,
-    updateCoordinates,
-    updateViewport,
 } from "../../redux/features/slices/mainSlice";
 import {
     MapChunk2,
@@ -44,7 +39,6 @@ import {
 } from "../../utils/mapPositionStorage";
 import {
     generateBorderChunk2,
-    calculateMapChunkBoundaries,
 } from "../../utils/borderChunkUtils";
 import {
     hasSeenInstructions,
@@ -242,7 +236,11 @@ const Game2 = () => {
 
     const isWordVisible = useCallback(
         (chunk: Chunk2, word: NearbyWord2, bounds: VisibleBounds) => {
-            // For path-based words, check if any point in the path is visible
+            // Require at least the first 3 letters to be visible
+            if (word.path.length < 3) {
+                return false;
+            }
+
             const chunkX = chunk.x;
             const chunkY = chunk.y;
 
@@ -251,24 +249,23 @@ const Game2 = () => {
             const adjustedTop = bounds.top + NEARBY_WORDS_MARGIN.TOP;
             const adjustedBottom = bounds.bottom - NEARBY_WORDS_MARGIN.BOTTOM;
 
-            // Check first few points of the path
-            const pointsToCheck = Math.min(4, word.path.length);
-            for (let i = 0; i < pointsToCheck; i++) {
+            // Check that the first 3 points are all visible
+            for (let i = 0; i < 3; i++) {
                 const point = word.path[i];
                 const absoluteX = chunkX + point.x;
                 const absoluteY = chunkY + point.y;
 
                 if (
-                    absoluteX >= adjustedLeft &&
-                    absoluteX <= adjustedRight &&
-                    absoluteY >= adjustedTop &&
-                    absoluteY <= adjustedBottom
+                    absoluteX < adjustedLeft ||
+                    absoluteX > adjustedRight ||
+                    absoluteY < adjustedTop ||
+                    absoluteY > adjustedBottom
                 ) {
-                    return true;
+                    return false;
                 }
             }
 
-            return false;
+            return true;
         },
         []
     );
