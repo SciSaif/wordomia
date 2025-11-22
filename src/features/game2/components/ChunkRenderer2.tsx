@@ -1,5 +1,4 @@
-// components/ChunkRenderer2.tsx
-import React, { useEffect, useRef, useState, memo } from "react";
+import React, { memo } from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { cn } from "@/lib/utils";
 import { BorderChunkWarning } from "../../game/components/BorderChunkWarning";
@@ -102,32 +101,25 @@ const ChunkRenderer2Component: React.FC<ChunkRenderer2Props> = ({
                     <div
                         key={`${chunk.id}-${cell.x}-${cell.y}`}
                         className={cn(
-                            "flex absolute justify-center items-center text-xl font-game font-medium capitalize pointer-events-none cell",
-                            showGrid && "border border-white/5"
+                            "flex absolute justify-center items-center text-xl font-game font-medium capitalize pointer-events-none cell select-none letter-cell",
+                            showGrid && "border border-white/5",
+                            isSelected
+                                ? "z-50 font-bold letter-pop warp-effect"
+                                : "transition-all text-slate-600 dark:text-slate-100"
                         )}
                         style={{
                             top: cell.y * CELL_SIZE,
                             left: cell.x * CELL_SIZE,
                             width: CELL_SIZE,
                             height: CELL_SIZE,
+                            color: isSelected ? letterColor : "",
                         }}
                         data-absolute-x={absoluteX}
                         data-absolute-y={absoluteY}
                         data-chunk-id={chunk.id}
-                    >
-                        <div
-                            className={`select-none font-game letter-cell ${
-                                isSelected
-                                    ? "z-50 font-bold letter-pop warp-effect"
-                                    : "transition-all text-slate-600 dark:text-slate-100"
-                            }`}
-                            style={{
-                                color: isSelected ? letterColor : "",
-                            }}
-                            data-letter={cell.letter}
-                            aria-label={cell.letter}
-                        ></div>
-                    </div>
+                        data-letter={cell.letter}
+                        aria-label={cell.letter}
+                    />
                 );
             })}
         </div>

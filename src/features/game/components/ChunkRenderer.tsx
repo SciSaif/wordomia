@@ -2,10 +2,8 @@
 import React, { memo, useMemo } from "react";
 import { CELL_SIZE, CHUNK_SIZE } from "../../../settings";
 import { Chunk } from "../../../types";
-// import { BorderChunkWarning } from "./BorderChunkWarning";
 import { calculateMapChunkBoundaries } from "@/utils/borderChunkUtils";
 
-// import { WordHighlight } from "./WordHighlight";
 import { GridCell } from "./GridCell";
 import {
     useNewWordAnimation,
@@ -13,10 +11,6 @@ import {
 } from "../hooks/useChunkLogic";
 import { WordHighlight } from "./WordHighlight";
 import { BorderChunkWarning } from "./BorderChunkWarning";
-// import {
-//     useNewWordAnimation,
-//     useWordInteractions,
-// } from "../hooks/useChunkLogic";
 
 interface ChunkRendererProps {
     chunk: Chunk;
