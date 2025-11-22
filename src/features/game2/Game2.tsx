@@ -43,19 +43,12 @@ import {
 import {
     generateBorderChunk2,
     calculateMapChunkBoundaries,
-    isBorderChunk,
 } from "../../utils/borderChunkUtils";
 import {
     hasSeenInstructions,
     markInstructionsSeen,
 } from "../../utils/instructionsStorage";
-
-type VisibleBounds = {
-    left: number;
-    top: number;
-    right: number;
-    bottom: number;
-};
+import { useGameViewport, VisibleBounds } from "../game/hooks/useGameViewport";
 
 const Game2 = () => {
     const dispatch = useAppDispatch();
@@ -65,13 +58,8 @@ const Game2 = () => {
     const { user } = useAppSelector((state) => state.user);
     const [chunks, setChunks] = useState<Chunk2[]>([]);
     const chunksRef = useRef<Chunk2[]>([]);
-    const transformRef = useRef<ReactZoomPanPinchRef>(null);
     const [mapSize, setMapSize] = useState<number | null>(null);
     const mapSizeSetRef = useRef(false);
-
-    const [mapBoundaries, setMapBoundaries] = useState<ReturnType<
-        typeof calculateMapChunkBoundaries
-    > | null>(null);
 
     const [isSelecting, setIsSelecting] = useState(false);
 
@@ -89,13 +77,6 @@ const Game2 = () => {
         handlePopupClose,
     } = useWordFoundPopup();
 
-    const [visibleBounds, setVisibleBounds] = useState<VisibleBounds>({
-        left: 0,
-        top: 0,
-        right: window.innerWidth / CELL_SIZE,
-        bottom: window.innerHeight / CELL_SIZE,
-    });
-
     const { map_id: map_id_from_params } = useParams<{ map_id: string }>();
     const [searchParams] = useSearchParams();
 
@@ -108,7 +89,6 @@ const Game2 = () => {
     const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWords2Query();
 
     const hasInitializedPositionRef = useRef(false);
-    const currentCoordinatesRef = useRef({ x: 0, y: 0 });
 
     useAudioInitialization();
 
@@ -165,159 +145,22 @@ const Game2 = () => {
         [map_id, triggerGetMapChunk]
     );
 
-    const handleViewChange = useCallback(
-        (ref: ReactZoomPanPinchRef) => {
-            if (!ref.state) {
-                console.error("ref.state is undefined");
-                return;
-            }
-            const { positionX, positionY, scale } = ref.state;
-
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-            const cellSizeScaled = CELL_SIZE * scale;
-
-            const x_grid_left = -positionX / cellSizeScaled;
-            const y_grid_top = -positionY / cellSizeScaled;
-            const x_grid_right = (viewportWidth - positionX) / cellSizeScaled;
-            const y_grid_bottom = (viewportHeight - positionY) / cellSizeScaled;
-
-            const newCoords = {
-                x: Math.floor(x_grid_left),
-                y: Math.floor(y_grid_top),
-            };
-            dispatch(updateCoordinates(newCoords));
-            dispatch(
-                updateViewport({
-                    x: positionX / scale,
-                    y: positionY / scale,
-                    scale,
-                })
-            );
-
-            currentCoordinatesRef.current = newCoords;
-
-            setVisibleBounds({
-                left: x_grid_left,
-                top: y_grid_top,
-                right: x_grid_right,
-                bottom: y_grid_bottom,
-            });
-
-            const bufferChunks = 0;
-            const chunk_x_min =
-                Math.floor(x_grid_left / CHUNK_SIZE) - bufferChunks;
-            const chunk_x_max =
-                Math.floor(x_grid_right / CHUNK_SIZE) + bufferChunks;
-            const chunk_y_min =
-                Math.floor(y_grid_top / CHUNK_SIZE) - bufferChunks;
-            const chunk_y_max =
-                Math.floor(y_grid_bottom / CHUNK_SIZE) + bufferChunks;
-
-            const visibleChunkIds = new Set<string>();
-            const borderChunkIds = new Set<string>();
-
-            let boundaries: ReturnType<
-                typeof calculateMapChunkBoundaries
-            > | null = null;
-            if (mapSize) {
-                boundaries = calculateMapChunkBoundaries(mapSize);
-                setMapBoundaries(boundaries);
-
-                for (
-                    let chunkX = chunk_x_min;
-                    chunkX <= chunk_x_max;
-                    chunkX++
-                ) {
-                    for (
-                        let chunkY = chunk_y_min;
-                        chunkY <= chunk_y_max;
-                        chunkY++
-                    ) {
-                        const chunkXCoord = chunkX * CHUNK_SIZE;
-                        const chunkYCoord = chunkY * CHUNK_SIZE;
-
-                        const isBorder = isBorderChunk(
-                            chunkX,
-                            chunkY,
-                            boundaries
-                        );
-
-                        if (isBorder) {
-                            const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
-                            borderChunkIds.add(chunkId);
-                            visibleChunkIds.add(chunkId);
-
-                            if (
-                                !chunksRef.current.some(
-                                    (chunk) => chunk.id === chunkId
-                                )
-                            ) {
-                                const borderChunk = generateBorderChunk2(
-                                    chunkXCoord,
-                                    chunkYCoord
-                                );
-                                setChunks((prev) => {
-                                    const updatedChunks = prev.some(
-                                        (chunk) => chunk.id === borderChunk.id
-                                    )
-                                        ? prev
-                                        : [...prev, borderChunk];
-                                    chunksRef.current = updatedChunks;
-                                    return updatedChunks;
-                                });
-                            }
-                        }
-                    }
-                }
-            }
-
-            for (let chunkX = chunk_x_min; chunkX <= chunk_x_max; chunkX++) {
-                for (
-                    let chunkY = chunk_y_min;
-                    chunkY <= chunk_y_max;
-                    chunkY++
-                ) {
-                    if (boundaries) {
-                        if (
-                            chunkX < boundaries.mapChunkXMin ||
-                            chunkX > boundaries.mapChunkXMax ||
-                            chunkY < boundaries.mapChunkYMin ||
-                            chunkY > boundaries.mapChunkYMax
-                        ) {
-                            continue;
-                        }
-                    }
-
-                    const chunkXCoord = chunkX * CHUNK_SIZE;
-                    const chunkYCoord = chunkY * CHUNK_SIZE;
-                    const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
-
-                    if (borderChunkIds.has(chunkId)) continue;
-
-                    visibleChunkIds.add(chunkId);
-
-                    if (
-                        !chunksRef.current.some((chunk) => chunk.id === chunkId)
-                    ) {
-                        fetchChunk(chunkXCoord, chunkYCoord, chunkId);
-                    }
-                }
-            }
-
-            setChunks((prevChunks) => {
-                if (isSelecting) {
-                    return prevChunks;
-                }
-                const filteredChunks = prevChunks.filter((chunk) =>
-                    visibleChunkIds.has(chunk.id)
-                );
-                chunksRef.current = filteredChunks;
-                return filteredChunks;
-            });
-        },
-        [dispatch, isSelecting, mapSize, fetchChunk]
-    );
+    const {
+        transformRef,
+        visibleBounds,
+        mapBoundaries,
+        handleViewChange,
+        handleNavigateToChunk,
+        currentCoordinatesRef,
+    } = useGameViewport({
+        mapId: map_id,
+        mapSize,
+        chunksRef,
+        setChunks,
+        fetchChunk,
+        generateBorderChunk: generateBorderChunk2,
+        isSelecting,
+    });
 
     const isWordVisible = useCallback(
         (chunk: Chunk2, word: NearbyWord2, bounds: VisibleBounds) => {
@@ -456,37 +299,7 @@ const Game2 = () => {
         setIsSelecting(selecting);
     }, []);
 
-    const handleNavigateToChunk = useCallback(
-        (x: number, y: number) => {
-            if (!transformRef.current) return;
 
-            const targetX = x * CELL_SIZE;
-            const targetY = y * CELL_SIZE;
-
-            const viewportWidth = window.innerWidth;
-            const viewportHeight = window.innerHeight;
-
-            const scale = 0.9;
-
-            const positionX = -targetX * scale + viewportWidth / 2;
-            const positionY = -targetY * scale + viewportHeight / 2;
-
-            transformRef.current.setTransform(positionX, positionY, scale, 500);
-
-            setTimeout(() => {
-                const mockRef = {
-                    state: {
-                        positionX,
-                        positionY,
-                        scale,
-                    },
-                } as ReactZoomPanPinchRef;
-
-                handleViewChange(mockRef);
-            }, 600);
-        },
-        [handleViewChange]
-    );
 
     useEffect(() => {
         if (!map_id || hasInitializedPositionRef.current) return;

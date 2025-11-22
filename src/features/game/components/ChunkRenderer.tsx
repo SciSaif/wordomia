@@ -345,7 +345,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 <div
                     key={`found-word-${index}`}
                     className={`absolute z-10 ${
-                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""}`}
+                        shouldShowPopup ? "cursor-pointer found-word-bar" : ""
+                    }`}
                     style={{
                         top,
                         left,
@@ -390,7 +391,8 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 >
                     <div
                         className={`w-full h-full rounded-full ${bgColor} ${
-                            isNewlyFound ? "word-found-animation-bounce" : ""}`}
+                            isNewlyFound ? "word-found-animation-bounce" : ""
+                        }`}
                         style={{
                             transformOrigin: "center center",
                         }}
