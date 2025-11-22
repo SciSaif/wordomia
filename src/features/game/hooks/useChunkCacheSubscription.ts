@@ -1,8 +1,7 @@
 import { useEffect, useRef } from "react";
-import { apiSlice } from "../../../redux/features/apiSlice";
 import { store } from "../../../redux/store";
-import { MapChunk } from "../../../redux/features/apis/mapApi";
-import { MapChunk2 } from "../../../redux/features/apis/mapApi2";
+import { MapChunk, mapApi } from "../../../redux/features/apis/mapApi";
+import { MapChunk2, mapApi2 } from "../../../redux/features/apis/mapApi2";
 
 type ChunkIdentifier = {
     x: number;
@@ -16,10 +15,10 @@ const CACHE_CHECK_INTERVAL_MS = 1000; // Check cache every second
  * Hook to monitor cache updates for loaded chunks.
  * When chunks are refetched after cache invalidation, this hook
  * detects the updates and triggers a callback to update the component state.
- * 
+ *
  * Uses polling to check for cache updates, which is more efficient than
  * subscribing to the entire store.
- * 
+ *
  * @param loadedChunks - Array of chunk identifiers that are currently loaded
  * @param onChunkUpdate - Callback when a chunk is updated in cache
  * @param mapId - The current map ID
@@ -47,8 +46,8 @@ export const useChunkCacheSubscription = <TChunk extends MapChunk | MapChunk2>({
         // Get the appropriate API endpoint
         const endpoint =
             apiEndpoint === "getMapChunk"
-                ? apiSlice.endpoints.getMapChunk
-                : apiSlice.endpoints.getMapChunk2;
+                ? mapApi.endpoints.getMapChunk
+                : mapApi2.endpoints.getMapChunk2;
 
         // Poll the cache for updates
         intervalRef.current = setInterval(() => {
@@ -59,18 +58,25 @@ export const useChunkCacheSubscription = <TChunk extends MapChunk | MapChunk2>({
                 if (cachedResult?.data) {
                     const currentData = cachedResult.data as TChunk;
                     const cacheKey = `${identifier.x}-${identifier.y}-${identifier.map_id}`;
-                    
+
                     // Serialize current data for comparison
                     const currentSerialized = JSON.stringify(currentData);
-                    const previousSerialized = previousCacheRef.current.get(cacheKey);
+                    const previousSerialized =
+                        previousCacheRef.current.get(cacheKey);
 
                     if (currentSerialized !== previousSerialized) {
                         // Data has changed, update the previous cache and notify
-                        previousCacheRef.current.set(cacheKey, currentSerialized);
+                        previousCacheRef.current.set(
+                            cacheKey,
+                            currentSerialized
+                        );
                         onChunkUpdate(currentData, identifier);
                     } else if (!previousSerialized) {
                         // First time seeing this chunk, store it
-                        previousCacheRef.current.set(cacheKey, currentSerialized);
+                        previousCacheRef.current.set(
+                            cacheKey,
+                            currentSerialized
+                        );
                     }
                 }
             });
@@ -85,4 +91,3 @@ export const useChunkCacheSubscription = <TChunk extends MapChunk | MapChunk2>({
         };
     }, [loadedChunks, onChunkUpdate, mapId, apiEndpoint]);
 };
-

@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { apiSlice } from "../../../redux/features/apiSlice";
 import { store } from "../../../redux/store";
+import { mapApi } from "../../../redux/features/apis/mapApi";
+import { mapApi2 } from "../../../redux/features/apis/mapApi2";
 
 const CACHE_INVALIDATION_INTERVAL_MS = 10000; // 10 seconds
 
@@ -36,8 +38,8 @@ export const useChunkCacheInvalidation = (
         // Get the appropriate API endpoint
         const endpoint =
             apiEndpoint === "getMapChunk"
-                ? apiSlice.endpoints.getMapChunk
-                : apiSlice.endpoints.getMapChunk2;
+                ? mapApi.endpoints.getMapChunk
+                : mapApi2.endpoints.getMapChunk2;
 
         const tagType =
             apiEndpoint === "getMapChunk" ? "MapChunk" : "MapChunk2";
@@ -59,10 +61,8 @@ export const useChunkCacheInvalidation = (
                 );
 
                 // Trigger a refetch for this specific chunk
-                // RTK Query will use cached data if fresh, or refetch if stale
-                store.dispatch(
-                    endpoint.initiate(identifier, { forceRefetch: false })
-                );
+                // Since we invalidated the tag above, RTK Query will refetch it
+                store.dispatch(endpoint.initiate(identifier) as any);
             });
         };
 
