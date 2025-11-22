@@ -10,7 +10,7 @@ import {
     NEARBY_WORDS_MARGIN,
 } from "../../settings";
 import { generateScatteredImages } from "../../config/backgroundImages";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Grid2 from "./components/Grid2";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import {
@@ -24,7 +24,9 @@ import {
     Chunk2,
     useLazyGetMapChunk2Query,
     useLazyGetChunkWithUnfoundWords2Query,
+    mapApi2,
 } from "../../redux/features/apis/mapApi2";
+import { store } from "../../redux/store";
 import { useParams, useSearchParams } from "react-router-dom";
 import WordSelectModeBorders from "../game/components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
@@ -49,6 +51,8 @@ import {
     markInstructionsSeen,
 } from "../../utils/instructionsStorage";
 import { useGameViewport, VisibleBounds } from "../game/hooks/useGameViewport";
+import { useChunkCacheInvalidation } from "../game/hooks/useChunkCacheInvalidation";
+import { useChunkCacheSubscription } from "../game/hooks/useChunkCacheSubscription";
 
 const Game2 = () => {
     const dispatch = useAppDispatch();
@@ -105,10 +109,33 @@ const Game2 = () => {
         setShowInstructions(false);
     }, []);
 
+    // Function to prefetch a chunk (cache it without adding to state)
+    const prefetchChunk = useCallback(
+        (x: number, y: number) => {
+            if (!map_id) return;
+            // Use RTK Query's initiate to prefetch and cache the chunk
+            store.dispatch(
+                mapApi2.endpoints.getMapChunk2.initiate({
+                    x,
+                    y,
+                    map_id,
+                })
+            );
+        },
+        [map_id]
+    );
+
+    // Function to fetch a chunk from the backend
+    // RTK Query automatically handles caching and stale data:
+    // - Returns cached data immediately if fresh
+    // - Returns cached data and refetches in background if stale
+    // - Fetches from network if not cached
     const fetchChunk = useCallback(
         async (x: number, y: number, chunkId: string) => {
             try {
                 if (!map_id) return;
+
+                // Always trigger the query - RTK Query handles cache/stale logic automatically
                 const data: MapChunk2 = await triggerGetMapChunk(
                     {
                         x,
@@ -158,8 +185,59 @@ const Game2 = () => {
         chunksRef,
         setChunks,
         fetchChunk,
+        prefetchChunk,
         generateBorderChunk: generateBorderChunk2,
         isSelecting,
+    });
+
+    // Subscribe to cache updates for loaded chunks
+    // This ensures that when chunks are refetched after cache invalidation,
+    // the component rerenders with the updated data
+    const handleChunkCacheUpdate = useCallback(
+        (
+            mapChunk: MapChunk2,
+            identifier: { x: number; y: number; map_id: string }
+        ) => {
+            const updatedChunk = parseChunkContent(mapChunk);
+
+            setChunks((prev) => {
+                const updatedChunks = prev.map((chunk) =>
+                    chunk.id === updatedChunk.id ? updatedChunk : chunk
+                );
+
+                // Update the ref
+                chunksRef.current = updatedChunks;
+
+                return updatedChunks;
+            });
+        },
+        []
+    );
+
+    // Get chunk identifiers for cache subscription and invalidation (memoized to avoid unnecessary re-renders)
+    const loadedChunkIdentifiers = useMemo(
+        () =>
+            chunks.map((chunk) => ({
+                x: chunk.x,
+                y: chunk.y,
+                map_id: map_id!,
+            })),
+        [chunks, map_id]
+    );
+
+    // Periodically invalidate and refetch only visible chunk caches
+    useChunkCacheInvalidation(
+        loadedChunkIdentifiers,
+        map_id,
+        !!map_id,
+        "getMapChunk2"
+    );
+
+    useChunkCacheSubscription<MapChunk2>({
+        loadedChunks: loadedChunkIdentifiers,
+        onChunkUpdate: handleChunkCacheUpdate,
+        mapId: map_id,
+        apiEndpoint: "getMapChunk2",
     });
 
     const isWordVisible = useCallback(
@@ -299,8 +377,6 @@ const Game2 = () => {
         setIsSelecting(selecting);
     }, []);
 
-
-
     useEffect(() => {
         if (!map_id || hasInitializedPositionRef.current) return;
 
@@ -395,7 +471,11 @@ const Game2 = () => {
             </TransformWrapper>
             {wordSelectMode && <WordSelectModeBorders />}
             <Header mapId={map_id} />
-            <Footer mapId={map_id!} onNavigateToChunk={handleNavigateToChunk} gameType="curved" />
+            <Footer
+                mapId={map_id!}
+                onNavigateToChunk={handleNavigateToChunk}
+                gameType="curved"
+            />
 
             <WordFoundPopup
                 isOpen={isWordFoundPopupOpen}

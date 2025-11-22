@@ -11,7 +11,7 @@ import {
 } from "../../settings";
 import { generateScatteredImages } from "../../config/backgroundImages";
 import { Chunk, Cell } from "../../types";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // Removed generateGrid and getChunk imports
 import Grid from "./components/Grid";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
@@ -25,7 +25,9 @@ import {
     NearbyWord,
     useLazyGetMapChunkQuery,
     useLazyGetChunkWithUnfoundWordsQuery,
+    mapApi,
 } from "../../redux/features/apis/mapApi";
+import { store } from "../../redux/store";
 import { useParams, useSearchParams } from "react-router-dom";
 import WordSelectModeBorders from "./components/WordSelectModeBorders";
 import WordFoundPopup from "../../components/WordFoundPopup";
@@ -51,6 +53,8 @@ import {
 } from "../../utils/instructionsStorage";
 import { DIRECTION_MAP } from "./constants";
 import { useGameViewport } from "./hooks/useGameViewport";
+import { useChunkCacheInvalidation } from "./hooks/useChunkCacheInvalidation";
+import { useChunkCacheSubscription } from "./hooks/useChunkCacheSubscription";
 
 // Add a type that represents the visible bounds in grid (cell) coordinates:
 type VisibleBounds = {
@@ -109,6 +113,25 @@ const Game = () => {
     // Enable audio on first user interaction to handle browser autoplay restrictions
     useAudioInitialization();
 
+    // Get chunk identifiers for cache invalidation (memoized to avoid unnecessary re-renders)
+    const loadedChunkIdentifiersForInvalidation = useMemo(
+        () =>
+            chunks.map((chunk) => ({
+                x: chunk.x,
+                y: chunk.y,
+                map_id: map_id!,
+            })),
+        [chunks, map_id]
+    );
+
+    // Periodically invalidate and refetch only visible chunk caches
+    useChunkCacheInvalidation(
+        loadedChunkIdentifiersForInvalidation,
+        map_id,
+        !!map_id,
+        "getMapChunk"
+    );
+
     // Check if instructions should be shown on mount
     useEffect(() => {
         if (!hasSeenInstructions()) {
@@ -155,11 +178,33 @@ const Game = () => {
         };
     }
 
+    // Function to prefetch a chunk (cache it without adding to state)
+    const prefetchChunk = useCallback(
+        (x: number, y: number) => {
+            if (!map_id) return;
+            // Use RTK Query's initiate to prefetch and cache the chunk
+            store.dispatch(
+                mapApi.endpoints.getMapChunk.initiate({
+                    x,
+                    y,
+                    map_id,
+                })
+            );
+        },
+        [map_id]
+    );
+
     // Function to fetch a chunk from the backend
+    // RTK Query automatically handles caching and stale data:
+    // - Returns cached data immediately if fresh
+    // - Returns cached data and refetches in background if stale
+    // - Fetches from network if not cached
     const fetchChunk = useCallback(
         async (x: number, y: number, chunkId: string) => {
             try {
                 if (!map_id) return;
+
+                // Always trigger the query - RTK Query handles cache/stale logic automatically
                 const data: MapChunk = await triggerGetMapChunk(
                     {
                         x,
@@ -213,8 +258,51 @@ const Game = () => {
         chunksRef,
         setChunks,
         fetchChunk,
+        prefetchChunk,
         generateBorderChunk,
         isSelecting,
+    });
+
+    // Subscribe to cache updates for loaded chunks
+    // This ensures that when chunks are refetched after cache invalidation,
+    // the component rerenders with the updated data
+    const handleChunkCacheUpdate = useCallback(
+        (
+            mapChunk: MapChunk,
+            identifier: { x: number; y: number; map_id: string }
+        ) => {
+            const updatedChunk = parseChunkContent(mapChunk);
+
+            setChunks((prev) => {
+                const updatedChunks = prev.map((chunk) =>
+                    chunk.id === updatedChunk.id ? updatedChunk : chunk
+                );
+
+                // Update the ref
+                chunksRef.current = updatedChunks;
+
+                return updatedChunks;
+            });
+        },
+        []
+    );
+
+    // Get chunk identifiers for cache subscription (memoized to avoid unnecessary re-renders)
+    const loadedChunkIdentifiers = useMemo(
+        () =>
+            chunks.map((chunk) => ({
+                x: chunk.x,
+                y: chunk.y,
+                map_id: map_id!,
+            })),
+        [chunks, map_id]
+    );
+
+    useChunkCacheSubscription<MapChunk>({
+        loadedChunks: loadedChunkIdentifiers,
+        onChunkUpdate: handleChunkCacheUpdate,
+        mapId: map_id,
+        apiEndpoint: "getMapChunk",
     });
 
     const isWordVisible = useCallback(
@@ -254,8 +342,6 @@ const Game = () => {
         },
         []
     );
-
-
 
     useEffect(() => {
         if (chunks.length === 0) return;
@@ -337,8 +423,6 @@ const Game = () => {
     const handleSelectionStateChange = useCallback((selecting: boolean) => {
         setIsSelecting(selecting);
     }, []);
-
-
 
     // Effect: Initialize position on mount - load from localStorage or navigate to nearest word
     useEffect(() => {

@@ -25,6 +25,7 @@ type UseGameViewportProps<TChunk> = {
     chunksRef: React.MutableRefObject<TChunk[]>;
     setChunks: React.Dispatch<React.SetStateAction<TChunk[]>>;
     fetchChunk: (x: number, y: number, chunkId: string) => Promise<void>;
+    prefetchChunk?: (x: number, y: number) => void;
     generateBorderChunk: (x: number, y: number) => TChunk;
     isSelecting: boolean;
 };
@@ -35,6 +36,7 @@ export const useGameViewport = <TChunk extends { id: string }>({
     chunksRef,
     setChunks,
     fetchChunk,
+    prefetchChunk,
     generateBorderChunk,
     isSelecting,
 }: UseGameViewportProps<TChunk>) => {
@@ -99,7 +101,8 @@ export const useGameViewport = <TChunk extends { id: string }>({
             });
 
             // Determine which chunks are in view (including any buffer you wish)
-            const bufferChunks = 0; // Adjustable
+            const bufferChunks = 0; // Adjustable for visible chunks
+            const prefetchBuffer = 2; // Prefetch chunks 2 chunks away from visible area
             const chunk_x_min =
                 Math.floor(x_grid_left / CHUNK_SIZE) - bufferChunks;
             const chunk_x_max =
@@ -108,6 +111,12 @@ export const useGameViewport = <TChunk extends { id: string }>({
                 Math.floor(y_grid_top / CHUNK_SIZE) - bufferChunks;
             const chunk_y_max =
                 Math.floor(y_grid_bottom / CHUNK_SIZE) + bufferChunks;
+
+            // Calculate prefetch boundaries (extended area for prefetching)
+            const prefetch_x_min = chunk_x_min - prefetchBuffer;
+            const prefetch_x_max = chunk_x_max + prefetchBuffer;
+            const prefetch_y_min = chunk_y_min - prefetchBuffer;
+            const prefetch_y_max = chunk_y_max + prefetchBuffer;
 
             const visibleChunkIds = new Set<string>();
             const borderChunkIds = new Set<string>();
@@ -210,6 +219,60 @@ export const useGameViewport = <TChunk extends { id: string }>({
                 }
             }
 
+            // Prefetch nearby chunks that are not yet visible
+            if (prefetchChunk && mapId) {
+                for (
+                    let chunkX = prefetch_x_min;
+                    chunkX <= prefetch_x_max;
+                    chunkX++
+                ) {
+                    for (
+                        let chunkY = prefetch_y_min;
+                        chunkY <= prefetch_y_max;
+                        chunkY++
+                    ) {
+                        // Skip chunks that are already visible (already fetched above)
+                        if (
+                            chunkX >= chunk_x_min &&
+                            chunkX <= chunk_x_max &&
+                            chunkY >= chunk_y_min &&
+                            chunkY <= chunk_y_max
+                        ) {
+                            continue;
+                        }
+
+                        // If we have boundaries, skip chunks that are outside the map boundaries
+                        if (boundaries) {
+                            if (
+                                chunkX < boundaries.mapChunkXMin ||
+                                chunkX > boundaries.mapChunkXMax ||
+                                chunkY < boundaries.mapChunkYMin ||
+                                chunkY > boundaries.mapChunkYMax
+                            ) {
+                                continue;
+                            }
+                        }
+
+                        const chunkXCoord = chunkX * CHUNK_SIZE;
+                        const chunkYCoord = chunkY * CHUNK_SIZE;
+                        const chunkId = `x${chunkXCoord}y${chunkYCoord}`;
+
+                        // Skip if chunk is already loaded or is a border chunk
+                        if (
+                            chunksRef.current.some(
+                                (chunk) => chunk.id === chunkId
+                            ) ||
+                            borderChunkIds.has(chunkId)
+                        ) {
+                            continue;
+                        }
+
+                        // Prefetch the chunk (cache it without adding to state)
+                        prefetchChunk(chunkXCoord, chunkYCoord);
+                    }
+                }
+            }
+
             // Remove chunks that are no longer visible
             // Keep all chunks loaded during active word selection to prevent
             // words spanning multiple chunks from being invalidated mid-selection
@@ -230,9 +293,11 @@ export const useGameViewport = <TChunk extends { id: string }>({
             isSelecting,
             mapSize,
             fetchChunk,
+            prefetchChunk,
             generateBorderChunk,
             chunksRef,
             setChunks,
+            mapId,
         ]
     );
 
