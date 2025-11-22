@@ -57,7 +57,6 @@ const ChunkRendererComponent: React.FC<ChunkRendererProps> = ({
                 left: chunk.x * CELL_SIZE,
                 width: CELL_SIZE * CHUNK_SIZE,
                 height: CELL_SIZE * CHUNK_SIZE,
-                contain: "layout style paint",
             }}
         >
             {showGrid && (

@@ -110,7 +110,6 @@ const ChunkRenderer2Component: React.FC<ChunkRenderer2Props> = ({
                             left: cell.x * CELL_SIZE,
                             width: CELL_SIZE,
                             height: CELL_SIZE,
-                            contain: "layout style paint",
                         }}
                         data-absolute-x={absoluteX}
                         data-absolute-y={absoluteY}
