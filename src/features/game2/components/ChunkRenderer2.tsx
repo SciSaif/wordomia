@@ -110,6 +110,7 @@ const ChunkRenderer2Component: React.FC<ChunkRenderer2Props> = ({
                             left: cell.x * CELL_SIZE,
                             width: CELL_SIZE,
                             height: CELL_SIZE,
+                            contain: "layout style paint",
                         }}
                         data-absolute-x={absoluteX}
                         data-absolute-y={absoluteY}
@@ -118,8 +119,8 @@ const ChunkRenderer2Component: React.FC<ChunkRenderer2Props> = ({
                         <div
                             className={`select-none font-game letter-cell ${
                                 isSelected
-                                    ? "z-50 font-bold letter-pop warp-effect"
-                                    : "transition-all text-slate-600 dark:text-slate-100"
+                                    ? "z-50 font-bold transition-all letter-pop warp-effect"
+                                    : "text-slate-600 dark:text-slate-100"
                             }`}
                             style={{
                                 color: isSelected ? letterColor : "",

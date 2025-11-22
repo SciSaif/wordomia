@@ -48,8 +48,8 @@ const GridCellComponent: React.FC<GridCellProps> = ({
                 className={cn(
                     "select-none font-game letter-cell",
                     isSelected
-                        ? "z-50 font-bold letter-pop warp-effect"
-                        : "transition-all text-slate-600 dark:text-slate-100"
+                        ? "z-50 font-bold transition-all letter-pop warp-effect"
+                        : "text-slate-600 dark:text-slate-100"
                 )}
                 style={{ color: letterColor }}
                 data-letter={cell.letter}
