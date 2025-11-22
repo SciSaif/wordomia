@@ -5,6 +5,11 @@ class BackgroundMusicManager {
     private isInitialized = false;
     private currentTrackIndex = -1;
     private wasPlayingBeforeHidden = false;
+    private userVolume = 0.3; // Store user-facing volume (0-1)
+
+    // Volume scale factor to reduce overall volume
+    // This scales down all volume operations so even at 100% it's quieter
+    private readonly VOLUME_SCALE = 0.5;
 
     // List of background music URLs
     // You can add local files (place them in the public/music folder) or external URLs
@@ -40,12 +45,15 @@ class BackgroundMusicManager {
             if (savedVolume !== null) {
                 const volume = parseFloat(savedVolume);
                 if (!isNaN(volume) && volume >= 0 && volume <= 1) {
-                    this.audio.volume = volume;
+                    this.userVolume = volume;
+                    this.audio.volume = volume * this.VOLUME_SCALE;
                 } else {
-                    this.audio.volume = 0.3; // Default: 30%
+                    this.userVolume = 0.3; // Default: 30%
+                    this.audio.volume = 0.3 * this.VOLUME_SCALE; // Default: 30% scaled
                 }
             } else {
-                this.audio.volume = 0.3; // Default: 30%
+                this.userVolume = 0.3; // Default: 30%
+                this.audio.volume = 0.3 * this.VOLUME_SCALE; // Default: 30% scaled
             }
 
             // Handle track ending - play next random track
@@ -227,15 +235,16 @@ class BackgroundMusicManager {
             return;
         }
 
-        this.audio.volume = Math.max(0, Math.min(1, volume));
+        this.userVolume = Math.max(0, Math.min(1, volume));
+        this.audio.volume = this.userVolume * this.VOLUME_SCALE;
         this.saveVolumePreference();
     }
 
     /**
-     * Get current volume
+     * Get current volume (returns user-facing volume, 0.0 to 1.0)
      */
     public getVolume(): number {
-        return this.audio?.volume ?? 0.3;
+        return this.userVolume;
     }
 
     /**
@@ -262,12 +271,10 @@ class BackgroundMusicManager {
      * Save volume preference to localStorage
      */
     private saveVolumePreference(): void {
-        if (this.audio) {
-            localStorage.setItem(
-                "backgroundMusicVolume",
-                this.audio.volume.toString()
-            );
-        }
+        localStorage.setItem(
+            "backgroundMusicVolume",
+            this.userVolume.toString()
+        );
     }
 
     /**
