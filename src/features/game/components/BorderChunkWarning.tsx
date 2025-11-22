@@ -66,7 +66,9 @@ function getBorderChunkLetter(
     }
 
     // Handle negative indices by making them positive and cycle through the word
-    index = ((index % BORDER_WORD.length) + BORDER_WORD.length) % BORDER_WORD.length;
+    index =
+        ((index % BORDER_WORD.length) + BORDER_WORD.length) %
+        BORDER_WORD.length;
 
     return BORDER_WORD[index];
 }
@@ -122,4 +124,3 @@ export const BorderChunkWarning: React.FC<BorderChunkWarningProps> = ({
         </div>
     );
 };
-
