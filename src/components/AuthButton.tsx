@@ -20,6 +20,7 @@ import {
 } from "@/redux/features/apis/userApi";
 import { setUser } from "@/redux/features/slices/userSlice";
 import CustomInput from "./CustomInput";
+import { getRandomAvatar } from "@/utils/avatarConstants";
 
 const AuthButton = () => {
     const { theme } = useTheme();
@@ -141,7 +142,7 @@ const AuthButton = () => {
                     email,
                     username,
                     password,
-                    avatar: "/avatar/1",
+                    avatar: getRandomAvatar(),
                     signup_mode: "local",
                 }).unwrap();
                 dispatch(setUser(user));

@@ -18,6 +18,7 @@ import {
 } from "@/redux/features/apis/userApi";
 import { setUser } from "@/redux/features/slices/userSlice";
 import CustomInput from "./CustomInput";
+import { getRandomAvatar } from "@/utils/avatarConstants";
 
 interface AuthDialogProps {
     isOpen: boolean;
@@ -143,7 +144,7 @@ const AuthDialog: React.FC<AuthDialogProps> = ({ isOpen, onClose }) => {
                     email,
                     username,
                     password,
-                    avatar: "/avatar/1",
+                    avatar: getRandomAvatar(),
                     signup_mode: "local",
                 }).unwrap();
                 dispatch(setUser(user));
