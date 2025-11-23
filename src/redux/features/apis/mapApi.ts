@@ -48,6 +48,14 @@ export type MapProgress = {
     progress: number;
 };
 
+export type MapDetails = {
+    map_id: string;
+    map_name?: string;
+    map_description?: string;
+    game_type: "classic" | "curved";
+    publishedAt?: string | Date;
+};
+
 export type ChunkWithWords = {
     x: number | null;
     y: number | null;
@@ -148,6 +156,13 @@ export const mapApi = apiSlice.injectEndpoints({
             }),
             providesTags: ["MapProgress"],
         }),
+        getMapDetails: build.query<MapDetails, { map_id: string }>({
+            query: (data) => ({
+                url: constructUrlWithQueryParams("map/details", data),
+                method: "GET",
+            }),
+            providesTags: ["MapDetails"],
+        }),
         getChunkWithUnfoundWords: build.query<
             ChunkWithWords,
             { map_id: string }
@@ -176,6 +191,7 @@ export const {
     useGetMapLeaderboardQuery,
     useGetUserMapStatsQuery,
     useGetMapProgressQuery,
+    useGetMapDetailsQuery,
     useLazyGetChunkWithUnfoundWordsQuery,
     useGetHallOfFameQuery,
 } = mapApi;

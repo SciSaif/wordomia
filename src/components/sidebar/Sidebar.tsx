@@ -4,10 +4,13 @@ import { Button } from "../ui/button";
 import { X } from "lucide-react";
 import SidebarProfile from "./SidebarProfile";
 import SidebarQuickSettings from "./SidebarQuickSettings";
-import SidebarMapProgress from "./SidebarMapProgress";
+import SidebarMapDetail from "./SidebarMapDetail";
 import SidebarLeaderboard from "./SidebarLeaderboard";
 import ProfileEdit from "./ProfileEdit";
-import { useGetMapProgressQuery } from "@/redux/features/apis/mapApi";
+import {
+    useGetMapProgressQuery,
+    useGetMapDetailsQuery,
+} from "@/redux/features/apis/mapApi";
 import { cn } from "@/lib/utils";
 
 interface SidebarProps {
@@ -46,6 +49,11 @@ const Sidebar = ({
     const theme = SIDEBAR_THEMES[gameType] || SIDEBAR_THEMES.classic;
 
     const { data: mapProgress } = useGetMapProgressQuery(
+        { map_id: mapId || "" },
+        { skip: !mapId }
+    );
+
+    const { data: mapDetails } = useGetMapDetailsQuery(
         { map_id: mapId || "" },
         { skip: !mapId }
     );
@@ -125,10 +133,21 @@ const Sidebar = ({
                                             gameType={gameType}
                                         />
                                         {mapId && mapProgress && (
-                                            <SidebarMapProgress
+                                            <SidebarMapDetail
                                                 progress={mapProgress.progress}
                                                 found={mapProgress.foundWords}
                                                 total={mapProgress.totalWords}
+                                                mapName={mapDetails?.map_name}
+                                                mapDescription={
+                                                    mapDetails?.map_description
+                                                }
+                                                gameType={
+                                                    mapDetails?.game_type ||
+                                                    gameType
+                                                }
+                                                publishedAt={
+                                                    mapDetails?.publishedAt
+                                                }
                                             />
                                         )}
                                         {children}
