@@ -256,6 +256,30 @@ export const useWordSelection2 = (
             return true; // Same cell, no update needed
         }
 
+        // Check if cell is already in the path (backtracking)
+        const existingIndex = mousePathRef.current.findIndex(
+            (cell) => cell.x === cellData.x && cell.y === cellData.y
+        );
+
+        if (existingIndex !== -1) {
+            // User is backtracking - remove all cells after this point
+            const newPath = mousePathRef.current.slice(0, existingIndex + 1);
+            mousePathRef.current = newPath;
+            setSelectedCells([...newPath]);
+            lastCellRef.current = cellData;
+
+            // Play sound when backtracking
+            playThrottledClickSound();
+
+            const viewport = getTransformState();
+            setCurrentPosition({
+                x: clientX / viewport.scale - viewport.x,
+                y: clientY / viewport.scale - viewport.y,
+            });
+
+            return true;
+        }
+
         // Check if cell is adjacent to last cell (to prevent jumping)
         if (lastCellRef.current) {
             const dx = Math.abs(cellData.x - lastCellRef.current.x);
@@ -268,18 +292,12 @@ export const useWordSelection2 = (
             }
         }
 
-        // Add cell to path if not already present (prevent duplicates)
-        const isDuplicate = mousePathRef.current.some(
-            (cell) => cell.x === cellData.x && cell.y === cellData.y
-        );
+        // Add cell to path (new cell, not a duplicate)
+        mousePathRef.current.push(cellData);
+        setSelectedCells([...mousePathRef.current]);
 
-        if (!isDuplicate) {
-            mousePathRef.current.push(cellData);
-            setSelectedCells([...mousePathRef.current]);
-
-            // Play sound when adding new cell
-            playThrottledClickSound();
-        }
+        // Play sound when adding new cell
+        playThrottledClickSound();
 
         lastCellRef.current = cellData;
 
