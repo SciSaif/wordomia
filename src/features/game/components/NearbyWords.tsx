@@ -4,6 +4,9 @@ import {
     NearbyWord,
     useLazyGetChunkWithUnfoundWordsQuery,
 } from "@/redux/features/apis/mapApi";
+import {
+    useLazyGetChunkWithUnfoundWords2Query,
+} from "@/redux/features/apis/mapApi2";
 import { useAppSelector } from "@/redux/hooks";
 import { motion } from "framer-motion";
 import { CELL_SIZE, MIN_VISIBLE_LETTERS_FOR_NEARBY_WORDS } from "@/settings";
@@ -34,6 +37,7 @@ const NearbyWords = ({
         (state) => state.main
     );
     const [triggerGetChunkWithWords] = useLazyGetChunkWithUnfoundWordsQuery();
+    const [triggerGetChunkWithWords2] = useLazyGetChunkWithUnfoundWords2Query();
     const scrollContainerRef = useRef<HTMLDivElement>(null);
 
     // THEME CONFIGURATION
@@ -47,6 +51,13 @@ const NearbyWords = ({
             scrollContainerRef.current.scrollTop = 0;
     }, [nearbyWordsExpanded]);
 
+    // Reset isMapComplete when wordsNearby changes (new words found or navigation)
+    useEffect(() => {
+        if (wordsNearby.length > 0) {
+            setIsMapComplete(false);
+        }
+    }, [wordsNearby.length]);
+
     const isTooZoomedIn = useMemo(() => {
         const visibleLettersCount = Math.floor(
             (window.innerWidth / (CELL_SIZE * viewport.scale)) *
@@ -59,9 +70,14 @@ const NearbyWords = ({
         e.stopPropagation();
         setIsLoadingChunk(true);
         try {
-            const result = await triggerGetChunkWithWords({
-                map_id: mapId,
-            }).unwrap();
+            const result =
+                gameType === "curved"
+                    ? await triggerGetChunkWithWords2({
+                          map_id: mapId,
+                      }).unwrap()
+                    : await triggerGetChunkWithWords({
+                          map_id: mapId,
+                      }).unwrap();
             if (result.isMapComplete) setIsMapComplete(true);
             else if (result.x !== null && result.y !== null)
                 onNavigateToChunk(result.x, result.y);
