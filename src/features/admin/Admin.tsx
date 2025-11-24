@@ -6,7 +6,9 @@ import {
     useDeleteMap2Mutation,
     useUpdateMapMutation,
     useUpdateMap2Mutation,
+    useGetAllUsersQuery,
     AdminMap,
+    AdminUser,
 } from "../../redux/features/apis/adminApi";
 import { Button } from "../../components/ui/button";
 import { Input } from "../../components/ui/input";
@@ -29,19 +31,19 @@ import {
     ExternalLink,
     Eye,
     Edit,
-    BarChart3,
-    UserCheck,
+    Mail,
+    Shield,
+    CheckCircle,
+    XCircle,
 } from "lucide-react";
 import { Switch } from "../../components/ui/switch";
 import { useAudioInitialization } from "../../hooks/useAudioInitialization";
-import { useGetAnalyticsStatsQuery } from "../../redux/features/apis/analyticsApi";
 import MapCreatorWithPreview from "./components/MapCreatorWithPreview";
 
 const Admin: React.FC = () => {
     const { data, isLoading, error } = useGetAllMapsQuery();
     const { data: data2, isLoading: isLoading2 } = useGetAllMaps2Query();
-    const { data: analyticsData, isLoading: analyticsLoading } =
-        useGetAnalyticsStatsQuery();
+    const { data: usersData, isLoading: usersLoading } = useGetAllUsersQuery();
     const [deleteMap] = useDeleteMapMutation();
     const [deleteMap2] = useDeleteMap2Mutation();
     const [updateMap] = useUpdateMapMutation();
@@ -51,6 +53,7 @@ const Admin: React.FC = () => {
     // Enable audio on first user interaction to handle browser autoplay restrictions
     useAudioInitialization();
 
+    const [activeTab, setActiveTab] = useState<"maps" | "users">("maps");
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
     const [editMap, setEditMap] = useState<{
@@ -150,6 +153,7 @@ const Admin: React.FC = () => {
 
     // Combine both map types
     const maps = [...(data?.maps || []), ...(data2?.maps || [])];
+    const users = usersData?.users || [];
 
     return (
         <div className="p-6 min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
@@ -161,34 +165,60 @@ const Admin: React.FC = () => {
                             Admin Dashboard
                         </h1>
                         <p className="text-slate-300">
-                            Manage your word search maps
+                            Manage your word search maps and users
                         </p>
                     </div>
 
-                    <Dialog
-                        open={isCreateDialogOpen}
-                        onOpenChange={setIsCreateDialogOpen}
+                    {activeTab === "maps" && (
+                        <Dialog
+                            open={isCreateDialogOpen}
+                            onOpenChange={setIsCreateDialogOpen}
+                        >
+                            <DialogTrigger asChild>
+                                <Button className="tracking-tight text-white bg-purple-600 hover:bg-purple-700">
+                                    <Plus className="mr-2 w-4 h-4" />
+                                    Create New Map
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent className="max-w-[95vw] text-white bg-slate-800 border-slate-700 max-h-[95vh] p-6">
+                                <DialogHeader>
+                                    <DialogTitle className="text-white">
+                                        Create New Map with Preview
+                                    </DialogTitle>
+                                </DialogHeader>
+                                <MapCreatorWithPreview
+                                    onClose={() => setIsCreateDialogOpen(false)}
+                                    onSuccess={() => {
+                                        // Map list will automatically refresh due to invalidatesTags
+                                    }}
+                                />
+                            </DialogContent>
+                        </Dialog>
+                    )}
+                </div>
+
+                {/* Tabs */}
+                <div className="flex mb-6 space-x-2 border-b border-slate-700">
+                    <button
+                        onClick={() => setActiveTab("maps")}
+                        className={`px-4 py-2 font-medium tracking-tight transition-colors border-b-2 ${
+                            activeTab === "maps"
+                                ? "text-purple-400 border-purple-400"
+                                : "text-slate-400 border-transparent hover:text-slate-300"
+                        }`}
                     >
-                        <DialogTrigger asChild>
-                            <Button className="tracking-tight text-white bg-purple-600 hover:bg-purple-700">
-                                <Plus className="mr-2 w-4 h-4" />
-                                Create New Map
-                            </Button>
-                        </DialogTrigger>
-                        <DialogContent className="max-w-[95vw] text-white bg-slate-800 border-slate-700 max-h-[95vh] p-6">
-                            <DialogHeader>
-                                <DialogTitle className="text-white">
-                                    Create New Map with Preview
-                                </DialogTitle>
-                            </DialogHeader>
-                            <MapCreatorWithPreview
-                                onClose={() => setIsCreateDialogOpen(false)}
-                                onSuccess={() => {
-                                    // Map list will automatically refresh due to invalidatesTags
-                                }}
-                            />
-                        </DialogContent>
-                    </Dialog>
+                        Maps
+                    </button>
+                    <button
+                        onClick={() => setActiveTab("users")}
+                        className={`px-4 py-2 font-medium tracking-tight transition-colors border-b-2 ${
+                            activeTab === "users"
+                                ? "text-purple-400 border-purple-400"
+                                : "text-slate-400 border-transparent hover:text-slate-300"
+                        }`}
+                    >
+                        Users
+                    </button>
                 </div>
 
                 {/* Edit Map Dialog */}
@@ -372,67 +402,10 @@ const Admin: React.FC = () => {
                     </DialogContent>
                 </Dialog>
 
-                {/* Analytics Section */}
-                <div className="grid grid-cols-1 gap-6 mb-8 md:grid-cols-3">
-                    <div className="p-6 rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <p className="text-sm text-slate-400">
-                                    Total Visits
-                                </p>
-                                <p className="mt-2 text-3xl font-bold text-white">
-                                    {analyticsLoading
-                                        ? "..."
-                                        : analyticsData?.stats.totalVisits.toLocaleString() ||
-                                          "0"}
-                                </p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-purple-600/20">
-                                <BarChart3 className="w-8 h-8 text-purple-400" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="p-6 rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <p className="text-sm text-slate-400">
-                                    Unique Guests
-                                </p>
-                                <p className="mt-2 text-3xl font-bold text-white">
-                                    {analyticsLoading
-                                        ? "..."
-                                        : analyticsData?.stats.totalUniqueGuests.toLocaleString() ||
-                                          "0"}
-                                </p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-blue-600/20">
-                                <Users className="w-8 h-8 text-blue-400" />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="p-6 rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
-                        <div className="flex justify-between items-center">
-                            <div>
-                                <p className="text-sm text-slate-400">
-                                    Logged In Users
-                                </p>
-                                <p className="mt-2 text-3xl font-bold text-white">
-                                    {analyticsLoading
-                                        ? "..."
-                                        : analyticsData?.stats.totalGuestsLoggedIn.toLocaleString() ||
-                                          "0"}
-                                </p>
-                            </div>
-                            <div className="p-3 rounded-lg bg-green-600/20">
-                                <UserCheck className="w-8 h-8 text-green-400" />
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Maps Grid */}
+                {/* Maps Tab */}
+                {activeTab === "maps" && (
+                    <>
+                        {/* Maps Grid */}
                 <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
                     {maps.map((map: AdminMap) => (
                         <div
@@ -589,15 +562,149 @@ const Admin: React.FC = () => {
                     ))}
                 </div>
 
-                {maps.length === 0 && (
-                    <div className="py-12 text-center">
-                        <MapPin className="mx-auto mb-4 w-16 h-16 text-slate-600" />
-                        <h3 className="mb-2 text-xl font-semibold text-slate-400">
-                            No maps found
-                        </h3>
-                        <p className="text-slate-500">
-                            Create your first map to get started!
-                        </p>
+                        {maps.length === 0 && (
+                            <div className="py-12 text-center">
+                                <MapPin className="mx-auto mb-4 w-16 h-16 text-slate-600" />
+                                <h3 className="mb-2 text-xl font-semibold text-slate-400">
+                                    No maps found
+                                </h3>
+                                <p className="text-slate-500">
+                                    Create your first map to get started!
+                                </p>
+                            </div>
+                        )}
+                    </>
+                )}
+
+                {/* Users Tab */}
+                {activeTab === "users" && (
+                    <div className="overflow-x-auto rounded-lg border backdrop-blur-sm bg-slate-800/50 border-slate-700">
+                        {usersLoading ? (
+                            <div className="flex justify-center items-center py-12">
+                                <div className="text-xl text-white">
+                                    Loading users...
+                                </div>
+                            </div>
+                        ) : users.length === 0 ? (
+                            <div className="py-12 text-center">
+                                <Users className="mx-auto mb-4 w-16 h-16 text-slate-600" />
+                                <h3 className="mb-2 text-xl font-semibold text-slate-400">
+                                    No users found
+                                </h3>
+                            </div>
+                        ) : (
+                            <table className="w-full">
+                                <thead className="border-b bg-slate-800/70 border-slate-700">
+                                    <tr>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            User
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            Email
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            Role
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            Signup Mode
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            Status
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            Words Found
+                                        </th>
+                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                            Joined
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-700">
+                                    {users.map((user: AdminUser) => (
+                                        <tr
+                                            key={user._id}
+                                            className="transition-colors hover:bg-slate-800/50"
+                                        >
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div className="flex items-center space-x-3">
+                                                    <img
+                                                        src={user.avatar}
+                                                        alt={user.username}
+                                                        className="w-10 h-10 rounded-full"
+                                                    />
+                                                    <div>
+                                                        <div className="font-medium text-white">
+                                                            {user.username}
+                                                        </div>
+                                                        {user.name && (
+                                                            <div className="text-sm text-slate-400">
+                                                                {user.name}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div className="flex items-center space-x-2 text-slate-300">
+                                                    <Mail className="w-4 h-4 text-slate-500" />
+                                                    <span>{user.email}</span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <span
+                                                    className={`inline-flex items-center px-2.5 py-0.5 text-xs font-medium tracking-tight rounded-full ${
+                                                        user.role === "admin"
+                                                            ? "text-purple-700 bg-purple-200"
+                                                            : "text-blue-700 bg-blue-200"
+                                                    }`}
+                                                >
+                                                    {user.role === "admin" && (
+                                                        <Shield className="mr-1 w-3 h-3" />
+                                                    )}
+                                                    {user.role === "admin"
+                                                        ? "Admin"
+                                                        : "User"}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <span className="text-sm text-slate-300">
+                                                    {user.signup_mode === "google"
+                                                        ? "Google"
+                                                        : "Local"}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div className="flex items-center space-x-2">
+                                                    {user.verified ? (
+                                                        <CheckCircle className="w-5 h-5 text-green-400" />
+                                                    ) : (
+                                                        <XCircle className="w-5 h-5 text-red-400" />
+                                                    )}
+                                                    <span className="text-sm text-slate-300">
+                                                        {user.verified
+                                                            ? "Verified"
+                                                            : "Unverified"}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap">
+                                                <div className="flex items-center space-x-2">
+                                                    <Target className="w-4 h-4 text-green-400" />
+                                                    <span className="text-sm font-semibold text-white">
+                                                        {user.totalWordsFound.toLocaleString()}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-400">
+                                                {new Date(
+                                                    user.createdAt
+                                                ).toLocaleString()}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
                     </div>
                 )}
             </div>

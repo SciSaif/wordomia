@@ -95,6 +95,20 @@ export type FinalizePreviewMapRequest = {
     no_help?: boolean;
 };
 
+export type AdminUser = {
+    _id: string;
+    email: string;
+    username: string;
+    avatar: string;
+    verified: boolean;
+    signup_mode: "local" | "google";
+    role: "user" | "admin";
+    name?: string;
+    totalWordsFound: number;
+    createdAt: string;
+    updatedAt: string;
+};
+
 export const adminApi = apiSlice.injectEndpoints({
     endpoints: (build) => ({
         getAllMaps: build.query<{ maps: AdminMap[] }, void>({
@@ -211,6 +225,13 @@ export const adminApi = apiSlice.injectEndpoints({
                 method: "DELETE",
             }),
         }),
+        getAllUsers: build.query<{ users: AdminUser[] }, void>({
+            query: () => ({
+                url: "admin/users",
+                method: "GET",
+            }),
+            providesTags: ["AdminUsers"],
+        }),
     }),
     overrideExisting: false,
 });
@@ -230,4 +251,5 @@ export const {
     useGeneratePreviewMap2Mutation,
     useFinalizePreviewMap2Mutation,
     useDeletePreviewMap2Mutation,
+    useGetAllUsersQuery,
 } = adminApi;

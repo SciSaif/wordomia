@@ -5,6 +5,7 @@ import HallOfFame from "./features/home/HallOfFame";
 import Game from "./features/game/Game";
 import Game2 from "./features/game2/Game2";
 import AdminRoute from "./features/admin/AdminRoute";
+import AnalyticsRoute from "./features/admin/AnalyticsRoute";
 import { useAppDispatch, useAppSelector } from "./redux/hooks";
 import { updateThemeColor } from "./redux/features/slices/mainSlice";
 import { CredentialResponse, useGoogleOneTapLogin } from "@react-oauth/google";
@@ -138,6 +139,7 @@ const App: React.FC = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/hall-of-fame" element={<HallOfFame />} />
                     <Route path="/admin" element={<AdminRoute />} />
+                    <Route path="/admin/analytics" element={<AnalyticsRoute />} />
                 </Routes>
             </div>
         </Router>
