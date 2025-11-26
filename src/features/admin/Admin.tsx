@@ -113,7 +113,7 @@ const Admin: React.FC = () => {
             if (editMap.game_type === "curved") {
                 await updateMap2(editMap).unwrap();
             } else {
-            await updateMap(editMap).unwrap();
+                await updateMap(editMap).unwrap();
             }
             toast({
                 title: "Success",
@@ -406,161 +406,171 @@ const Admin: React.FC = () => {
                 {activeTab === "maps" && (
                     <>
                         {/* Maps Grid */}
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {maps.map((map: AdminMap) => (
-                        <div
-                            key={map._id}
-                            className="p-6 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer bg-slate-800/50 border-slate-700 hover:bg-slate-800/70"
-                            onClick={() =>
-                                window.open(
-                                    `/${map.game_type === "curved" ? "game2" : "game"}/${map.map_id}`,
-                                    "_blank"
-                                )
-                            }
-                        >
-                            <div className="flex justify-between items-start mb-4">
-                                <div className="flex items-center space-x-2">
-                                    <div>
-                                        <div className="flex flex-wrap gap-2 items-center mb-1">
-                                            <h3 className="text-xl font-semibold text-white">
-                                                {map.map_name || map.map_id}
-                                            </h3>
-                                            {map.is_main && (
-                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-purple-700 bg-purple-200 rounded">
-                                                    Main Map
-                                                </span>
-                                            )}
-                                            {map.is_draft && (
-                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-amber-700 bg-amber-200 rounded">
-                                                    Draft
-                                                </span>
-                                            )}
-                                            {!map.is_draft && (
-                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-green-700 bg-green-200 rounded">
-                                                    Published
-                                                </span>
-                                            )}
-                                            {map.game_type === "curved" && (
-                                                <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-blue-700 bg-blue-200 rounded">
-                                                    Curved
-                                                </span>
-                                            )}
+                        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {maps.map((map: AdminMap) => (
+                                <div
+                                    key={map._id}
+                                    className="p-6 rounded-lg border backdrop-blur-sm transition-all duration-200 cursor-pointer bg-slate-800/50 border-slate-700 hover:bg-slate-800/70"
+                                    onClick={() =>
+                                        window.open(
+                                            `/${
+                                                map.game_type === "curved"
+                                                    ? "game2"
+                                                    : "game"
+                                            }/${map.map_id}`,
+                                            "_blank"
+                                        )
+                                    }
+                                >
+                                    <div className="flex justify-between items-start mb-4">
+                                        <div className="flex items-center space-x-2">
+                                            <div>
+                                                <div className="flex flex-wrap gap-2 items-center mb-1">
+                                                    <h3 className="text-xl font-semibold text-white">
+                                                        {map.map_name ||
+                                                            map.map_id}
+                                                    </h3>
+                                                    {map.is_main && (
+                                                        <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-purple-700 bg-purple-200 rounded">
+                                                            Main Map
+                                                        </span>
+                                                    )}
+                                                    {map.is_draft && (
+                                                        <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-amber-700 bg-amber-200 rounded">
+                                                            Draft
+                                                        </span>
+                                                    )}
+                                                    {!map.is_draft && (
+                                                        <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-green-700 bg-green-200 rounded">
+                                                            Published
+                                                        </span>
+                                                    )}
+                                                    {map.game_type ===
+                                                        "curved" && (
+                                                        <span className="px-2 py-0.5 text-xs font-medium tracking-tight text-blue-700 bg-blue-200 rounded">
+                                                            Curved
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <p className="text-sm text-slate-400">
+                                                    {map.map_id}
+                                                </p>
+                                            </div>
+                                            <ExternalLink className="w-4 h-4 text-slate-500" />
                                         </div>
-                                        <p className="text-sm text-slate-400">
-                                            {map.map_id}
-                                        </p>
+                                        <div className="flex space-x-1">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleEditMapClick(map);
+                                                }}
+                                                className="text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
+                                                title="Edit map"
+                                            >
+                                                <Edit className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleViewWithAnswers(map);
+                                                }}
+                                                className="text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
+                                                title="View with answers"
+                                            >
+                                                <Eye className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    handleDeleteMap(map);
+                                                }}
+                                                className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
+                                                title="Delete map"
+                                            >
+                                                <Trash2 className="w-4 h-4" />
+                                            </Button>
+                                        </div>
                                     </div>
-                                    <ExternalLink className="w-4 h-4 text-slate-500" />
-                                </div>
-                                <div className="flex space-x-1">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleEditMapClick(map);
-                                        }}
-                                        className="text-purple-400 hover:text-purple-300 hover:bg-purple-900/20"
-                                        title="Edit map"
-                                    >
-                                        <Edit className="w-4 h-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleViewWithAnswers(map);
-                                        }}
-                                        className="text-blue-400 hover:text-blue-300 hover:bg-blue-900/20"
-                                        title="View with answers"
-                                    >
-                                        <Eye className="w-4 h-4" />
-                                    </Button>
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleDeleteMap(map);
-                                        }}
-                                        className="text-red-400 hover:text-red-300 hover:bg-red-900/20"
-                                        title="Delete map"
-                                    >
-                                        <Trash2 className="w-4 h-4" />
-                                    </Button>
-                                </div>
-                            </div>
 
-                            {map.map_description && (
-                                <p className="mb-4 text-sm text-slate-300">
-                                    {map.map_description}
-                                </p>
-                            )}
+                                    {map.map_description && (
+                                        <p className="mb-4 text-sm text-slate-300">
+                                            {map.map_description}
+                                        </p>
+                                    )}
 
-                            {/* Stats */}
-                            <div className="grid grid-cols-2 gap-4 mb-4">
-                                <div className="flex items-center space-x-2">
-                                    <MapPin className="w-4 h-4 text-blue-400" />
-                                    <div>
-                                        <p className="text-xs text-slate-400">
-                                            Chunks
-                                        </p>
-                                        <p className="text-sm font-semibold text-white">
-                                            {map.stats.totalChunks}
-                                        </p>
+                                    {/* Stats */}
+                                    <div className="grid grid-cols-2 gap-4 mb-4">
+                                        <div className="flex items-center space-x-2">
+                                            <MapPin className="w-4 h-4 text-blue-400" />
+                                            <div>
+                                                <p className="text-xs text-slate-400">
+                                                    Chunks
+                                                </p>
+                                                <p className="text-sm font-semibold text-white">
+                                                    {map.stats.totalChunks}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <Target className="w-4 h-4 text-green-400" />
+                                            <div>
+                                                <p className="text-xs text-slate-400">
+                                                    Words
+                                                </p>
+                                                <p className="text-sm font-semibold text-white">
+                                                    {map.stats.totalWords}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <Users className="w-4 h-4 text-purple-400" />
+                                            <div>
+                                                <p className="text-xs text-slate-400">
+                                                    Found
+                                                </p>
+                                                <p className="text-sm font-semibold text-white">
+                                                    {map.stats.foundWords}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-center space-x-2">
+                                            <Calendar className="w-4 h-4 text-orange-400" />
+                                            <div>
+                                                <p className="text-xs text-slate-400">
+                                                    Size
+                                                </p>
+                                                <p className="text-sm font-semibold text-white">
+                                                    {map.size}x{map.size}
+                                                </p>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <Target className="w-4 h-4 text-green-400" />
-                                    <div>
-                                        <p className="text-xs text-slate-400">
-                                            Words
-                                        </p>
-                                        <p className="text-sm font-semibold text-white">
-                                            {map.stats.totalWords}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <Users className="w-4 h-4 text-purple-400" />
-                                    <div>
-                                        <p className="text-xs text-slate-400">
-                                            Found
-                                        </p>
-                                        <p className="text-sm font-semibold text-white">
-                                            {map.stats.foundWords}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center space-x-2">
-                                    <Calendar className="w-4 h-4 text-orange-400" />
-                                    <div>
-                                        <p className="text-xs text-slate-400">
-                                            Size
-                                        </p>
-                                        <p className="text-sm font-semibold text-white">
-                                            {map.size}x{map.size}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
 
-                            {/* Additional Info */}
-                            <div className="flex justify-between items-center text-xs text-slate-500">
-                                <span>Category: {map.category || "None"}</span>
-                                <span>
-                                    {map.no_help ? "No Help" : "Help Available"}
-                                </span>
-                            </div>
+                                    {/* Additional Info */}
+                                    <div className="flex justify-between items-center text-xs text-slate-500">
+                                        <span>
+                                            Category: {map.category || "None"}
+                                        </span>
+                                        <span>
+                                            {map.no_help
+                                                ? "No Help"
+                                                : "Help Available"}
+                                        </span>
+                                    </div>
 
-                            {/* Click hint */}
-                            <div className="mt-3 text-xs text-center text-slate-600">
-                                Click to play this map
-                            </div>
+                                    {/* Click hint */}
+                                    <div className="mt-3 text-xs text-center text-slate-600">
+                                        Click to play this map
+                                    </div>
+                                </div>
+                            ))}
                         </div>
-                    ))}
-                </div>
 
                         {maps.length === 0 && (
                             <div className="py-12 text-center">
@@ -596,25 +606,25 @@ const Admin: React.FC = () => {
                             <table className="w-full">
                                 <thead className="border-b bg-slate-800/70 border-slate-700">
                                     <tr>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             User
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             Email
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             Role
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             Signup Mode
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             Status
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             Words Found
                                         </th>
-                                        <th className="px-6 py-3 text-left text-xs font-medium tracking-tight text-slate-400 uppercase">
+                                        <th className="px-6 py-3 text-xs font-medium tracking-tight text-left uppercase text-slate-400">
                                             Joined
                                         </th>
                                     </tr>
@@ -668,7 +678,8 @@ const Admin: React.FC = () => {
                                             </td>
                                             <td className="px-6 py-4 whitespace-nowrap">
                                                 <span className="text-sm text-slate-300">
-                                                    {user.signup_mode === "google"
+                                                    {user.signup_mode ===
+                                                    "google"
                                                         ? "Google"
                                                         : "Local"}
                                                 </span>
@@ -695,7 +706,7 @@ const Admin: React.FC = () => {
                                                     </span>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-400">
+                                            <td className="px-6 py-4 text-sm whitespace-nowrap text-slate-400">
                                                 {new Date(
                                                     user.createdAt
                                                 ).toLocaleString()}

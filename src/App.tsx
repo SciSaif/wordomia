@@ -139,7 +139,10 @@ const App: React.FC = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/hall-of-fame" element={<HallOfFame />} />
                     <Route path="/admin" element={<AdminRoute />} />
-                    <Route path="/admin/analytics" element={<AnalyticsRoute />} />
+                    <Route
+                        path="/admin/analytics"
+                        element={<AnalyticsRoute />}
+                    />
                 </Routes>
             </div>
         </Router>

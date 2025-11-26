@@ -1,10 +1,6 @@
 import React from "react";
 import { useGetAnalyticsStatsQuery } from "../../redux/features/apis/analyticsApi";
-import {
-    BarChart3,
-    Users,
-    UserCheck,
-} from "lucide-react";
+import { BarChart3, Users, UserCheck } from "lucide-react";
 
 const Analytics: React.FC = () => {
     const { data: analyticsData, isLoading: analyticsLoading } =
@@ -96,4 +92,3 @@ const Analytics: React.FC = () => {
 };
 
 export default Analytics;
-
