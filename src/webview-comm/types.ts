@@ -3,6 +3,7 @@
 
 export const MessageTypes = {
     TEST: "test",
+    AUTH: "auth",
     CUSTOM: "custom",
 } as const;
 

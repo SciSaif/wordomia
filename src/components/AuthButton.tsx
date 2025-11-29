@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Dialog,
     DialogContent,
@@ -21,6 +21,11 @@ import {
 import { setUser } from "@/redux/features/slices/userSlice";
 import CustomInput from "./CustomInput";
 import { getRandomAvatar } from "@/utils/avatarConstants";
+import {
+    isReactNativeWebView,
+    sendMessageToRN,
+    setupRNMessageListener,
+} from "@/webview-comm";
 
 // Add interface for props
 interface AuthButtonProps {
@@ -153,9 +158,81 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
         }
     };
 
+    // Setup listener for auth messages from React Native
+    useEffect(() => {
+        if (!isReactNativeWebView()) {
+            return;
+        }
+
+        const cleanup = setupRNMessageListener(undefined, (authData) => {
+            if (authData.type === "success") {
+                handleGoogleAuthSuccess(authData);
+            } else if (authData.type === "error") {
+                setApiError(authData.error || "Failed to sign up with Google");
+            }
+        });
+
+        return cleanup;
+    }, []);
+
+    const handleGoogleAuthSuccess = async (authData: any) => {
+        const { email, name, picture, idToken } = authData;
+
+        if (!email || !name) {
+            setApiError("Failed to get user information from Google");
+            return;
+        }
+
+        const avatar = picture || getRandomAvatar();
+        const username = name.replace(/\s+/g, "_");
+
+        try {
+            // Use idToken as google_token if available, otherwise use accessToken
+            const googleToken = idToken || authData.accessToken;
+
+            const { user } = await signUp({
+                email,
+                username,
+                avatar,
+                name,
+                signup_mode: "google",
+                google_token: googleToken,
+            }).unwrap();
+            dispatch(setUser(user));
+            localStorage.setItem("wordomia_user", JSON.stringify(user));
+            setOpen(false);
+            resetForm();
+        } catch (err) {
+            console.error("Failed to sign up with Google:", err);
+            setApiError("Failed to sign up with Google");
+        }
+    };
+
+    const handleGoogleLoginClick = () => {
+        // Check if running in webview
+        if (isReactNativeWebView()) {
+            // Send message to React Native to initiate Google login
+            sendMessageToRN({
+                type: "auth",
+                payload: {
+                    action: "initiate-google-login",
+                    data: {
+                        timestamp: new Date().toISOString(),
+                    },
+                },
+            });
+        }
+        // If not in webview, the GoogleLogin component will handle it
+    };
+
     const handleGoogleLoginSuccess = async (
         credentialResponse: CredentialResponse
     ) => {
+        // Only handle this if NOT in webview
+        if (isReactNativeWebView()) {
+            return;
+        }
+
         const { credential } = credentialResponse;
         const payload = credential
             ? (decodeJwt(credential) as {
@@ -222,13 +299,25 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                 </DialogHeader>
 
                 <div className="flex justify-center mb-4 w-full">
-                    <GoogleLogin
-                        onSuccess={handleGoogleLoginSuccess}
-                        onError={() =>
-                            console.log("Failed to login with Google")
-                        }
-                        theme={theme === "dark" ? "filled_black" : undefined}
-                    />
+                    {isReactNativeWebView() ? (
+                        <Button
+                            onClick={handleGoogleLoginClick}
+                            className="w-full"
+                            variant="outline"
+                        >
+                            Continue with Google
+                        </Button>
+                    ) : (
+                        <GoogleLogin
+                            onSuccess={handleGoogleLoginSuccess}
+                            onError={() =>
+                                console.log("Failed to login with Google")
+                            }
+                            theme={
+                                theme === "dark" ? "filled_black" : undefined
+                            }
+                        />
+                    )}
                 </div>
 
                 <form onSubmit={onSubmit} className="flex flex-col gap-2">

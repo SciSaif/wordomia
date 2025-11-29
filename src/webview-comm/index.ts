@@ -3,6 +3,7 @@
 
 import { Message, MessageTypes, isReactNativeWebView } from "./types";
 import { testComm, TestMessageCallback } from "./testComm";
+import { authComm, AuthMessageCallback } from "./authComm";
 
 // Send message to React Native
 export const sendMessageToRN = (message: Message): void => {
@@ -24,7 +25,8 @@ export const sendMessageToRN = (message: Message): void => {
 
 // Setup listener for messages from React Native
 export const setupRNMessageListener = (
-    onTestMessage?: TestMessageCallback
+    onTestMessage?: TestMessageCallback,
+    onAuthMessage?: AuthMessageCallback
 ): (() => void) => {
     if (!isReactNativeWebView()) {
         console.warn(
@@ -43,6 +45,10 @@ export const setupRNMessageListener = (
             switch (message.type) {
                 case MessageTypes.TEST:
                     testComm(message.payload, onTestMessage);
+                    break;
+
+                case MessageTypes.AUTH:
+                    authComm(message.payload, onAuthMessage);
                     break;
 
                 default:
@@ -71,3 +77,4 @@ export const setupRNMessageListener = (
 export type { Message, MessageType } from "./types";
 export { MessageTypes, isReactNativeWebView } from "./types";
 export type { TestMessageCallback } from "./testComm";
+export type { AuthMessageCallback } from "./authComm";
