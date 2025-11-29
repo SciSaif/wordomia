@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose } from "../ui/sheet";
 import { Button } from "../ui/button";
 import { X } from "lucide-react";
@@ -68,6 +68,48 @@ const Sidebar = ({
             }
         }
     };
+
+    // Handle back button on mobile when sidebar is open
+    useEffect(() => {
+        const isMobile = window.matchMedia("(max-width: 640px)").matches;
+
+        if (!isMobile) {
+            return;
+        }
+
+        const handlePopState = () => {
+            if (isOpen) {
+                // Close the sidebar instead of navigating back
+                setIsOpen(false);
+                // Hash is automatically removed by browser navigation
+            }
+        };
+
+        if (isOpen) {
+            // Push state with hash to create a history entry we can intercept
+            // The hash ensures it's treated as a real navigation
+            const currentUrl = window.location.href.split("#")[0];
+            window.history.pushState(
+                { sidebarOpen: true },
+                "",
+                currentUrl + "#sidebar"
+            );
+            window.addEventListener("popstate", handlePopState);
+        } else {
+            // Clean up hash when sidebar closes normally (not via back button)
+            if (window.location.hash === "#sidebar") {
+                window.history.replaceState(
+                    window.history.state,
+                    "",
+                    window.location.href.replace("#sidebar", "")
+                );
+            }
+        }
+
+        return () => {
+            window.removeEventListener("popstate", handlePopState);
+        };
+    }, [isOpen]);
 
     return (
         <Sheet
