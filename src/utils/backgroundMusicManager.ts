@@ -41,7 +41,9 @@ class BackgroundMusicManager {
             this.audio.loop = false; // We'll handle looping manually to switch tracks
 
             // Load saved volume or use default
-            const savedVolume = localStorage.getItem("backgroundMusicVolume");
+            const savedVolume = localStorage.getItem(
+                "wordomia_backgroundMusicVolume"
+            );
             if (savedVolume !== null) {
                 const volume = parseFloat(savedVolume);
                 if (!isNaN(volume) && volume >= 0 && volume <= 1) {
@@ -251,14 +253,17 @@ class BackgroundMusicManager {
      * Save preference to localStorage
      */
     private savePreference(): void {
-        localStorage.setItem("backgroundMusicEnabled", String(this.isEnabled));
+        localStorage.setItem(
+            "wordomia_backgroundMusicEnabled",
+            String(this.isEnabled)
+        );
     }
 
     /**
      * Load preference from localStorage
      */
     private loadPreference(): void {
-        const saved = localStorage.getItem("backgroundMusicEnabled");
+        const saved = localStorage.getItem("wordomia_backgroundMusicEnabled");
         if (saved === null) {
             // Default: background music is ON
             this.isEnabled = true;
@@ -272,7 +277,7 @@ class BackgroundMusicManager {
      */
     private saveVolumePreference(): void {
         localStorage.setItem(
-            "backgroundMusicVolume",
+            "wordomia_backgroundMusicVolume",
             this.userVolume.toString()
         );
     }

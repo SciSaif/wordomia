@@ -38,12 +38,12 @@ const THEME_COLORS = [
 
 // Helper function to generate or retrieve guest_id
 const getOrCreateGuestId = (): string => {
-    let guestId = localStorage.getItem("guest_id");
+    let guestId = localStorage.getItem("wordomia_guest_id");
     if (!guestId) {
         guestId = `guest_${Date.now()}_${Math.random()
             .toString(36)
             .substring(2, 15)}`;
-        localStorage.setItem("guest_id", guestId);
+        localStorage.setItem("wordomia_guest_id", guestId);
     }
     return guestId;
 };
@@ -114,7 +114,7 @@ const App: React.FC = () => {
                     google_token: credential,
                 }).unwrap();
                 dispatch(setUser(user));
-                localStorage.setItem("user", JSON.stringify(user));
+                localStorage.setItem("wordomia_user", JSON.stringify(user));
             } catch (err) {
                 console.error("Failed to sign up with Google:", err);
             }

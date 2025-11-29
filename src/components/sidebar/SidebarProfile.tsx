@@ -23,7 +23,7 @@ const SidebarProfile = ({
 
     const handleLogout = () => {
         dispatch(logout());
-        localStorage.removeItem("user");
+        localStorage.removeItem("wordomia_user");
     };
 
     const activeBorder =

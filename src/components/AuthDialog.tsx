@@ -127,7 +127,7 @@ const AuthDialog: React.FC<AuthDialogProps> = ({ isOpen, onClose }) => {
                     password,
                 }).unwrap();
                 dispatch(setUser(res.user));
-                localStorage.setItem("user", JSON.stringify(res.user));
+                localStorage.setItem("wordomia_user", JSON.stringify(res.user));
                 onClose();
                 resetForm();
             } catch (error) {
@@ -148,7 +148,7 @@ const AuthDialog: React.FC<AuthDialogProps> = ({ isOpen, onClose }) => {
                     signup_mode: "local",
                 }).unwrap();
                 dispatch(setUser(user));
-                localStorage.setItem("user", JSON.stringify(user));
+                localStorage.setItem("wordomia_user", JSON.stringify(user));
                 onClose();
                 resetForm();
             } catch (error) {
@@ -188,7 +188,7 @@ const AuthDialog: React.FC<AuthDialogProps> = ({ isOpen, onClose }) => {
                     google_token: credential,
                 }).unwrap();
                 dispatch(setUser(user));
-                localStorage.setItem("user", JSON.stringify(user));
+                localStorage.setItem("wordomia_user", JSON.stringify(user));
                 onClose();
                 resetForm();
             } catch (err) {

@@ -33,7 +33,7 @@ const SidebarQuickSettings = ({ gameType = "classic" }: QuickSettingsProps) => {
         const savedMusicVolume = backgroundMusicManager.getVolume() * 100;
         setMusicVolume(savedMusicVolume);
         const savedSoundVolume =
-            localStorage.getItem("soundEffectsVolume") || "100";
+            localStorage.getItem("wordomia_soundEffectsVolume") || "100";
         setSoundVolume(parseFloat(savedSoundVolume));
     }, []);
 
@@ -146,7 +146,7 @@ const SidebarQuickSettings = ({ gameType = "classic" }: QuickSettingsProps) => {
                                     audioManager.setClickVolume(normalized);
                                     audioManager.setBubblePopVolume(normalized);
                                     localStorage.setItem(
-                                        "soundEffectsVolume",
+                                        "wordomia_soundEffectsVolume",
                                         v[0].toString()
                                     );
                                 }}

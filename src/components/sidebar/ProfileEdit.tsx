@@ -107,7 +107,7 @@ const ProfileEdit = ({ onBack }: ProfileEditProps) => {
             // Update user in Redux store and localStorage
             const updatedUser = { ...user, ...response.user };
             dispatch(setUser(updatedUser));
-            localStorage.setItem("user", JSON.stringify(updatedUser));
+            localStorage.setItem("wordomia_user", JSON.stringify(updatedUser));
 
             toast({
                 title: "Profile updated",

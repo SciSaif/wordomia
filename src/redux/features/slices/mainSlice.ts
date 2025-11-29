@@ -26,7 +26,7 @@ interface initialStateProps {
 
 // Load showGrid from localStorage, default to false
 const loadShowGridFromStorage = (): boolean => {
-    const saved = localStorage.getItem("showGrid");
+    const saved = localStorage.getItem("wordomia_showGrid");
     if (saved === null) {
         return false; // Default value
     }
@@ -81,7 +81,7 @@ export const mainSlice = createSlice({
         },
         setShowGrid: (state, action: PayloadAction<boolean>) => {
             state.showGrid = action.payload;
-            localStorage.setItem("showGrid", action.payload.toString());
+            localStorage.setItem("wordomia_showGrid", action.payload.toString());
         },
         resetState: () => initialState,
     },

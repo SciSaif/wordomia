@@ -2,7 +2,7 @@ import { createSlice } from "@reduxjs/toolkit";
 import type { PayloadAction } from "@reduxjs/toolkit";
 
 // get user from local storage
-let user = JSON.parse(localStorage.getItem("user") || "{}");
+let user = JSON.parse(localStorage.getItem("wordomia_user") || "{}");
 if (Object.keys(user).length === 0) {
     user = null;
 }

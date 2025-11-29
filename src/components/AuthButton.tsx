@@ -125,7 +125,7 @@ const AuthButton = () => {
                     password,
                 }).unwrap();
                 dispatch(setUser(res.user));
-                localStorage.setItem("user", JSON.stringify(res.user));
+                localStorage.setItem("wordomia_user", JSON.stringify(res.user));
                 setOpen(false);
                 resetForm();
             } catch (error) {
@@ -146,7 +146,7 @@ const AuthButton = () => {
                     signup_mode: "local",
                 }).unwrap();
                 dispatch(setUser(user));
-                localStorage.setItem("user", JSON.stringify(user));
+                localStorage.setItem("wordomia_user", JSON.stringify(user));
                 setOpen(false);
                 resetForm();
             } catch (error) {
@@ -186,7 +186,7 @@ const AuthButton = () => {
                     google_token: credential,
                 }).unwrap();
                 dispatch(setUser(user));
-                localStorage.setItem("user", JSON.stringify(user));
+                localStorage.setItem("wordomia_user", JSON.stringify(user));
                 setOpen(false);
                 resetForm();
             } catch (err) {

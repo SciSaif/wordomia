@@ -174,13 +174,13 @@ class AudioManager {
     public mute(): void {
         this.isMuted = true;
         // Save preference to localStorage
-        localStorage.setItem("audioMuted", "true");
+        localStorage.setItem("wordomia_audioMuted", "true");
     }
 
     public unmute(): void {
         this.isMuted = false;
         // Save preference to localStorage
-        localStorage.setItem("audioMuted", "false");
+        localStorage.setItem("wordomia_audioMuted", "false");
     }
 
     public toggleMute(): void {
@@ -197,7 +197,7 @@ class AudioManager {
 
     // Load mute preference from localStorage
     public loadMutePreference(): void {
-        const saved = localStorage.getItem("audioMuted");
+        const saved = localStorage.getItem("wordomia_audioMuted");
         if (saved === null) {
             // Default: sound is ON (not muted)
             this.isMuted = false;
@@ -208,7 +208,7 @@ class AudioManager {
 
     // Load volume preference from localStorage
     public loadVolumePreference(): void {
-        const saved = localStorage.getItem("soundEffectsVolume");
+        const saved = localStorage.getItem("wordomia_soundEffectsVolume");
         if (saved !== null) {
             const volume = parseFloat(saved);
             // Convert from 0-100 to 0-2 scale for audioManager
