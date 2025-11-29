@@ -106,7 +106,7 @@ export const useGameViewport = <TChunk extends { id: string }>({
 
             // Determine which chunks are in view (including any buffer you wish)
             const bufferChunks = 0; // Adjustable for visible chunks
-            const prefetchBuffer = 2; // Prefetch chunks 2 chunks away from visible area
+            const prefetchBuffer = 1; // Prefetch chunks 2 chunks away from visible area
             const chunk_x_min =
                 Math.floor(x_grid_left / CHUNK_SIZE) - bufferChunks;
             const chunk_x_max =
