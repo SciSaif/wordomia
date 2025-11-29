@@ -79,10 +79,14 @@ export const useGameViewport = <TChunk extends { id: string }>({
             const x_grid_right = (viewportWidth - positionX) / cellSizeScaled;
             const y_grid_bottom = (viewportHeight - positionY) / cellSizeScaled;
 
-            // Dispatch/update coordinates as before
+            // Calculate the CENTER coordinate of the viewport (instead of top-left)
+            // This ensures the displayed coordinate matches what's centered on screen
+            const centerX = (x_grid_left + x_grid_right) / 2;
+            const centerY = (y_grid_top + y_grid_bottom) / 2;
+
             const newCoords = {
-                x: Math.floor(x_grid_left),
-                y: Math.floor(y_grid_top),
+                x: Math.round(centerX),
+                y: Math.round(centerY),
             };
             dispatch(updateCoordinates(newCoords));
             dispatch(
