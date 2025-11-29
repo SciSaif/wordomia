@@ -28,6 +28,8 @@ type UseGameViewportProps<TChunk> = {
     prefetchChunk?: (x: number, y: number) => void;
     generateBorderChunk: (x: number, y: number) => TChunk;
     isSelecting: boolean;
+    checkChunkInCache?: (x: number, y: number) => boolean;
+    loadChunkFromCache?: (x: number, y: number, chunkId: string) => void;
 };
 
 export const useGameViewport = <TChunk extends { id: string }>({
@@ -39,6 +41,8 @@ export const useGameViewport = <TChunk extends { id: string }>({
     prefetchChunk,
     generateBorderChunk,
     isSelecting,
+    checkChunkInCache,
+    loadChunkFromCache,
 }: UseGameViewportProps<TChunk>) => {
     const dispatch = useAppDispatch();
     const transformRef = useRef<ReactZoomPanPinchRef>(null);
@@ -210,11 +214,20 @@ export const useGameViewport = <TChunk extends { id: string }>({
 
                     visibleChunkIds.add(chunkId);
 
-                    if (
-                        !chunksRef.current.some((chunk) => chunk.id === chunkId)
-                    ) {
-                        // Fetch the chunk from the backend
+                    // Only fetch if chunk is not in local state AND not in RTK Query cache
+                    const isInLocalState = chunksRef.current.some(
+                        (chunk) => chunk.id === chunkId
+                    );
+                    const isInCache =
+                        checkChunkInCache?.(chunkXCoord, chunkYCoord) ?? false;
+
+                    if (!isInLocalState && !isInCache) {
+                        // Chunk is not in local state and not in cache - fetch from API
                         fetchChunk(chunkXCoord, chunkYCoord, chunkId);
+                    } else if (!isInLocalState && isInCache) {
+                        // Chunk is in RTK Query cache but not in local state
+                        // Load directly from cache without making an API call
+                        loadChunkFromCache?.(chunkXCoord, chunkYCoord, chunkId);
                     }
                 }
             }
@@ -298,6 +311,8 @@ export const useGameViewport = <TChunk extends { id: string }>({
             chunksRef,
             setChunks,
             mapId,
+            checkChunkInCache,
+            loadChunkFromCache,
         ]
     );
 

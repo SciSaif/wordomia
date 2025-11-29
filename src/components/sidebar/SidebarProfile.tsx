@@ -60,7 +60,7 @@ const SidebarProfile = ({
                     >
                         <AvatarImage src={user.avatar} />
                         <AvatarFallback className="font-bold bg-slate-800 text-slate-200">
-                            {user.username[0]?.toUpperCase()}
+                            {user.username?.slice(0, 1)?.toUpperCase()}
                         </AvatarFallback>
                     </Avatar>
 

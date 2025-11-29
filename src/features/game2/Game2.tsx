@@ -112,6 +112,62 @@ const Game2 = () => {
         [map_id]
     );
 
+    // Function to check if chunk is in RTK Query cache
+    const checkChunkInCache = useCallback(
+        (x: number, y: number): boolean => {
+            if (!map_id) return false;
+            const state = store.getState();
+            const cachedResult = mapApi2.endpoints.getMapChunk2.select({
+                x,
+                y,
+                map_id,
+            })(state as any);
+            // Return true if we have cached data (even if stale, RTK Query will handle it)
+            return !!cachedResult?.data;
+        },
+        [map_id]
+    );
+
+    // Function to load chunk from RTK Query cache into local state (no API call)
+    const loadChunkFromCache = useCallback(
+        (x: number, y: number, chunkId: string) => {
+            if (!map_id) return;
+            const state = store.getState();
+            const cachedResult = mapApi2.endpoints.getMapChunk2.select({
+                x,
+                y,
+                map_id,
+            })(state as any);
+
+            if (cachedResult?.data) {
+                const data = cachedResult.data as MapChunk2;
+
+                // Store map_size from the first chunk we load
+                if (data && data.map_size && !mapSizeSetRef.current) {
+                    setMapSize(data.map_size);
+                    mapSizeSetRef.current = true;
+                }
+
+                if (data && data.chunk) {
+                    const newChunk = parseChunkContent(data);
+
+                    setChunks((prev) => {
+                        const updatedChunks = prev.some(
+                            (chunk) => chunk.id === newChunk.id
+                        )
+                            ? prev
+                            : [...prev, newChunk];
+
+                        chunksRef.current = updatedChunks;
+
+                        return updatedChunks;
+                    });
+                }
+            }
+        },
+        [map_id]
+    );
+
     // Function to fetch a chunk from the backend
     // RTK Query automatically handles caching and stale data:
     // - Returns cached data immediately if fresh
@@ -122,15 +178,13 @@ const Game2 = () => {
             try {
                 if (!map_id) return;
 
-                // Always trigger the query - RTK Query handles cache/stale logic automatically
-                const data: MapChunk2 = await triggerGetMapChunk(
-                    {
-                        x,
-                        y,
-                        map_id,
-                    },
-                    true
-                ).unwrap();
+                // Trigger the query - RTK Query will use cache if available
+                // Don't force refetch - let RTK Query handle cache/stale logic
+                const data: MapChunk2 = await triggerGetMapChunk({
+                    x,
+                    y,
+                    map_id,
+                }).unwrap();
 
                 if (data && data.map_size && !mapSizeSetRef.current) {
                     setMapSize(data.map_size);
@@ -175,6 +229,8 @@ const Game2 = () => {
         prefetchChunk,
         generateBorderChunk: generateBorderChunk2,
         isSelecting,
+        checkChunkInCache,
+        loadChunkFromCache,
     });
 
     // Subscribe to cache updates for loaded chunks

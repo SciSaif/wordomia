@@ -62,14 +62,13 @@ export const useChunkCacheInvalidation = (
 
                 // Trigger a refetch for this specific chunk
                 // Since we invalidated the tag above, RTK Query will refetch it
+                // RTK Query will respect its cache and only refetch if the data is stale
                 store.dispatch(endpoint.initiate(identifier) as any);
             });
         };
 
-        // Initial invalidation on mount to ensure fresh data
-        invalidateAndRefetchVisibleChunks();
-
-        // Set up periodic invalidation every 10 seconds
+        // Don't invalidate on initial mount - let RTK Query use its cache
+        // Only set up periodic invalidation every 10 seconds
         intervalRef.current = setInterval(
             invalidateAndRefetchVisibleChunks,
             CACHE_INVALIDATION_INTERVAL_MS
