@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { LogOut, BookOpen, UserCircle } from "lucide-react";
+import { LogOut, BookOpen, UserCircle, LogIn, Sparkles } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import AuthButton from "../AuthButton";
 import InstructionsDialog from "../InstructionsDialog";
@@ -26,10 +26,22 @@ const SidebarProfile = ({
         localStorage.removeItem("wordomia_user");
     };
 
+    // Theme definitions
+    const themeColor = gameType === "curved" ? "cyan" : "fuchsia";
+
     const activeBorder =
         gameType === "curved" ? "border-cyan-500/30" : "border-fuchsia-500/30";
     const activeBg =
         gameType === "curved" ? "bg-cyan-500/10" : "bg-fuchsia-500/10";
+
+    // Specific styles for the Login Button
+    const loginButtonStyles = cn(
+        "w-full relative overflow-hidden transition-all duration-300",
+        "border backdrop-blur-sm",
+        gameType === "curved"
+            ? "bg-cyan-950/30 hover:bg-cyan-900/40 border-cyan-500/30 hover:border-cyan-400/50 text-cyan-100"
+            : "bg-fuchsia-950/30 hover:bg-fuchsia-900/40 border-fuchsia-500/30 hover:border-fuchsia-400/50 text-fuchsia-100"
+    );
 
     return (
         <div className="p-5 border-t backdrop-blur-md bg-slate-950/50 border-white/5">
@@ -47,6 +59,7 @@ const SidebarProfile = ({
             </div>
 
             {user ? (
+                // LOGGED IN STATE
                 <div
                     className={cn(
                         "flex gap-3 items-center p-2 rounded-xl border transition-all group",
@@ -86,19 +99,55 @@ const SidebarProfile = ({
                     </Button>
                 </div>
             ) : (
-                <div className="space-y-3">
-                    <div className="flex gap-3 items-center text-slate-400">
-                        <div className="p-2 rounded-full bg-white/5">
+                // LOGGED OUT STATE
+                <div className="space-y-4">
+                    <div className="flex gap-3 items-center px-2 text-slate-400">
+                        <div
+                            className={cn(
+                                "p-2 rounded-full bg-white/5",
+                                gameType === "curved"
+                                    ? "text-cyan-400"
+                                    : "text-fuchsia-400"
+                            )}
+                        >
                             <UserCircle size={20} />
                         </div>
                         <div className="text-xs leading-tight">
-                            <p className="font-medium text-slate-300">
+                            <p className="font-medium text-slate-200">
                                 Guest Player
                             </p>
-                            <p>Sign in to save progress</p>
+                            <p className="text-slate-500">Progress not saved</p>
                         </div>
                     </div>
-                    <AuthButton />
+
+                    {/* Styled Auth Button Trigger */}
+                    <AuthButton
+                        trigger={
+                            <Button className={loginButtonStyles} size="lg">
+                                <div
+                                    className={cn(
+                                        "absolute inset-0 opacity-20",
+                                        gameType === "curved"
+                                            ? "bg-gradient-to-r from-cyan-500/0 via-cyan-500 to-cyan-500/0"
+                                            : "bg-gradient-to-r from-fuchsia-500/0 via-fuchsia-500 to-fuchsia-500/0"
+                                    )}
+                                />
+                                <span className="flex relative z-10 items-center font-semibold tracking-wide">
+                                    <LogIn size={16} className="mr-2" />
+                                    Sign In to Save
+                                    <Sparkles
+                                        size={14}
+                                        className={cn(
+                                            "ml-2",
+                                            gameType === "curved"
+                                                ? "text-cyan-300"
+                                                : "text-fuchsia-300"
+                                        )}
+                                    />
+                                </span>
+                            </Button>
+                        }
+                    />
                 </div>
             )}
 

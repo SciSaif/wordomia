@@ -22,10 +22,15 @@ import { setUser } from "@/redux/features/slices/userSlice";
 import CustomInput from "./CustomInput";
 import { getRandomAvatar } from "@/utils/avatarConstants";
 
-const AuthButton = () => {
+// Add interface for props
+interface AuthButtonProps {
+    trigger?: React.ReactNode;
+}
+
+const AuthButton = ({ trigger }: AuthButtonProps) => {
     const { theme } = useTheme();
     const dispatch = useDispatch();
-    const [isLogin, setIsLogin] = useState(true); // State to toggle between login and signup
+    const [isLogin, setIsLogin] = useState(true);
     const [open, setOpen] = useState(false);
     const [apiError, setApiError] = useState("");
 
@@ -74,24 +79,20 @@ const AuthButton = () => {
             confirmPassword: "",
         };
 
-        // Email validation
         newErrors.email = validateEmail(email);
 
-        // Username validation (only for signup)
         if (!isLogin) {
             if (!username) {
                 newErrors.username = "Username is required";
             }
         }
 
-        // Password validation
         if (!password) {
             newErrors.password = "Password is required";
         } else if (!isLogin && password.length < 6) {
             newErrors.password = "Password must be at least 6 characters long";
         }
 
-        // Confirm password validation (only for signup)
         if (!isLogin) {
             if (!confirmPassword) {
                 newErrors.confirmPassword = "Confirm Password is required";
@@ -104,8 +105,6 @@ const AuthButton = () => {
         }
 
         setErrors(newErrors);
-
-        // Return true if no errors
         return !Object.values(newErrors).some((error) => error !== "");
     };
 
@@ -118,12 +117,8 @@ const AuthButton = () => {
         }
 
         if (isLogin) {
-            // Handle login
             try {
-                const res = await login({
-                    email,
-                    password,
-                }).unwrap();
+                const res = await login({ email, password }).unwrap();
                 dispatch(setUser(res.user));
                 localStorage.setItem("wordomia_user", JSON.stringify(res.user));
                 setOpen(false);
@@ -136,7 +131,6 @@ const AuthButton = () => {
                 );
             }
         } else {
-            // Handle sign up
             try {
                 const { user } = await signUp({
                     email,
@@ -174,7 +168,7 @@ const AuthButton = () => {
             const email = payload.email;
             const name = payload.name;
             const avatar = payload.picture;
-            const username = name.replace(/\s+/g, "_"); // Replace spaces with underscores
+            const username = name.replace(/\s+/g, "_");
 
             try {
                 const { user } = await signUp({
@@ -206,12 +200,16 @@ const AuthButton = () => {
                     setApiError("");
                 }
             }}
-            aria-label="Sign In/Sign Up"
         >
             <DialogTrigger asChild>
-                <Button variant="outline" onClick={() => setOpen(true)}>
-                    <LogIn /> Sign Up / Login
-                </Button>
+                {trigger ? (
+                    trigger
+                ) : (
+                    // Fallback default button if no trigger passed
+                    <Button variant="outline" onClick={() => setOpen(true)}>
+                        <LogIn className="mr-2 w-4 h-4" /> Sign Up / Login
+                    </Button>
+                )}
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
