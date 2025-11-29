@@ -13,6 +13,7 @@ import { decodeJwt } from "jose";
 import { useSignUpMutation } from "./redux/features/apis/userApi";
 import { setUser } from "./redux/features/slices/userSlice";
 import { useTrackVisitMutation } from "./redux/features/apis/analyticsApi";
+import { WebViewTestButton } from "./components/WebViewTestButton";
 
 const GameRoute = () => {
     return <Game />;
@@ -144,6 +145,7 @@ const App: React.FC = () => {
                         element={<AnalyticsRoute />}
                     />
                 </Routes>
+                <WebViewTestButton />
             </div>
         </Router>
     );
