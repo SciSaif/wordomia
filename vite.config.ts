@@ -9,11 +9,15 @@ export default defineConfig({
         VitePWA({
             registerType: "autoUpdate",
             includeAssets: [
-                "vite.svg",
-                "bg.jpg",
-                "wood.png",
                 "bubble-pop.mp3",
                 "click.mp3",
+                "click3.mp3",
+                "assets/favicon.ico",
+                "assets/favicon-16x16.png",
+                "assets/favicon-32x32.png",
+                "assets/apple-touch-icon.png",
+                "assets/android-chrome-192x192.png",
+                "assets/android-chrome-512x512.png",
             ],
             manifest: {
                 name: "Wordomia - Massive Online Word Search",
@@ -28,23 +32,23 @@ export default defineConfig({
                 start_url: "/",
                 icons: [
                     {
-                        src: "pwa-64x64.png",
-                        sizes: "64x64",
+                        src: "assets/favicon-32x32.png",
+                        sizes: "32x32",
                         type: "image/png",
                     },
                     {
-                        src: "pwa-192x192.png",
+                        src: "assets/android-chrome-192x192.png",
                         sizes: "192x192",
                         type: "image/png",
                     },
                     {
-                        src: "pwa-512x512.png",
+                        src: "assets/android-chrome-512x512.png",
                         sizes: "512x512",
                         type: "image/png",
                         purpose: "any",
                     },
                     {
-                        src: "maskable-icon-512x512.png",
+                        src: "assets/android-chrome-512x512.png",
                         sizes: "512x512",
                         type: "image/png",
                         purpose: "maskable",
@@ -80,7 +84,9 @@ export default defineConfig({
                 ],
             },
             workbox: {
-                globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,mp3}"],
+                globPatterns: [
+                    "**/*.{js,css,html,ico,png,svg,jpg,jpeg,mp3,webp}",
+                ],
                 runtimeCaching: [
                     {
                         urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

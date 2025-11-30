@@ -1,5 +1,5 @@
 // Type definitions for webview communication
-// These should match the types in wordomia-rn/webview-comm/types.ts
+// These should match the types in  wordomia/webview-comm/types.ts
 
 export const MessageTypes = {
     TEST: "test",
