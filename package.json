@@ -8,7 +8,7 @@
         "build": "tsc -b && vite build",
         "lint": "eslint .",
         "preview": "vite preview",
-        "gpa": "pwa-asset-generator public/logo.png public/assets -m public/manifest.json -c -p 0% -f -i index.html"
+        "gpa": "pwa-asset-generator public/logo.png public/assets -m public/manifest.json -c -p 5%  -i index.html"
     },
     "dependencies": {
         "@radix-ui/react-avatar": "^1.1.11",
