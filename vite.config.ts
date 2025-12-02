@@ -32,14 +32,28 @@ export default defineConfig({
                 start_url: "/",
                 icons: [
                     {
-                        src: "assets/manifest-icon-192.png",
+                        src: "public/assets/manifest-icon-192.maskable.png",
                         sizes: "192x192",
                         type: "image/png",
+                        purpose: "any",
                     },
                     {
-                        src: "assets/manifest-icon-512.png",
+                        src: "public/assets/manifest-icon-192.maskable.png",
+                        sizes: "192x192",
+                        type: "image/png",
+                        purpose: "maskable",
+                    },
+                    {
+                        src: "public/assets/manifest-icon-512.maskable.png",
                         sizes: "512x512",
                         type: "image/png",
+                        purpose: "any",
+                    },
+                    {
+                        src: "public/assets/manifest-icon-512.maskable.png",
+                        sizes: "512x512",
+                        type: "image/png",
+                        purpose: "maskable",
                     },
                 ],
                 screenshots: [
