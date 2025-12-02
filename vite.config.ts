@@ -32,7 +32,7 @@ export default defineConfig({
                 start_url: "/",
                 icons: [
                     {
-                        src: "assets/manifest-icon-192.png",
+                        src: "assets/manifest-icon-192.maskable.png",
                         sizes: "192x192",
                         type: "image/png",
                         purpose: "any",
@@ -44,7 +44,7 @@ export default defineConfig({
                         purpose: "maskable",
                     },
                     {
-                        src: "assets/manifest-icon-512.png",
+                        src: "assets/manifest-icon-512.maskable.png",
                         sizes: "512x512",
                         type: "image/png",
                         purpose: "any",
@@ -54,34 +54,6 @@ export default defineConfig({
                         sizes: "512x512",
                         type: "image/png",
                         purpose: "maskable",
-                    },
-                ],
-                screenshots: [
-                    {
-                        src: "screenshot-mobile-1.png",
-                        sizes: "540x720",
-                        type: "image/png",
-                        label: "Wordomia game view on mobile",
-                    },
-                    {
-                        src: "screenshot-mobile-2.png",
-                        sizes: "540x720",
-                        type: "image/png",
-                        label: "Word discovery on mobile",
-                    },
-                    {
-                        src: "screenshot-desktop-1.png",
-                        sizes: "1280x720",
-                        type: "image/png",
-                        form_factor: "wide",
-                        label: "Wordomia game view on desktop",
-                    },
-                    {
-                        src: "screenshot-desktop-2.png",
-                        sizes: "1280x720",
-                        type: "image/png",
-                        form_factor: "wide",
-                        label: "Multiplayer word search on desktop",
                     },
                 ],
             },
