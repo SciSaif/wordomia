@@ -94,7 +94,7 @@ export const FoundWordPopup: React.FC<FoundWordPopupProps> = ({
             }}
         >
             <div className="p-3 rounded-lg border shadow-2xl backdrop-blur-2xl duration-150 bg-white/40 dark:bg-black/40 border-white/20 dark:border-white/10 shadow-black/10 dark:shadow-black/50 animate-in fade-in zoom-in">
-                <div className="flex gap-3 items-center">
+                <div className="flex gap-3 items-center min-w-[150px] ">
                     <Avatar className="w-10 h-10">
                         <AvatarImage src={user.avatar} alt={user.username} />
                         <AvatarFallback className="text-sm font-medium bg-primary text-primary-foreground">
