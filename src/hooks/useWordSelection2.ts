@@ -181,6 +181,28 @@ export const useWordSelection2 = (
         );
     };
 
+    // Find matching word by text in all loaded chunks
+    const findWordByText = (
+        wordText: string
+    ): {
+        chunk: Chunk2;
+        word: NearbyWord2;
+        chunkId: string;
+    } | null => {
+        const normalizedWord = wordText.toLowerCase();
+        
+        // Search through ALL loaded chunks, not just ones in the path
+        for (const chunk of chunks) {
+            for (const word of chunk.nearby_words) {
+                if (word.word.toLowerCase() === normalizedWord) {
+                    return { chunk, word, chunkId: chunk.id };
+                }
+            }
+        }
+        
+        return null;
+    };
+
     // Find matching word in chunks
     const findMatchingWord = (
         selectedPath: CellData[]
@@ -194,6 +216,7 @@ export const useWordSelection2 = (
         // Get unique chunks from path
         const chunkIds = new Set(selectedPath.map((cell) => cell.chunkId));
 
+        // First, try to match by path (original behavior)
         for (const chunkId of chunkIds) {
             const chunk = chunks.find((ch) => ch.id === chunkId);
             if (!chunk) continue;
@@ -206,6 +229,29 @@ export const useWordSelection2 = (
                 ) {
                     return { chunk, word, chunkId };
                 }
+            }
+        }
+
+        // If no path match found, try to match by the spelled-out word
+        // This handles cases where:
+        // 1. User draws a valid word but the path doesn't exactly match the stored path
+        // 2. The word is stored in a nearby chunk that the path doesn't touch
+        const letters = selectedPath.map((cell) => {
+            const chunk = chunks.find((ch) => ch.id === cell.chunkId);
+            if (!chunk) return "";
+            const relativeX = cell.x - chunk.x;
+            const relativeY = cell.y - chunk.y;
+            const cellData = chunk.cells.find(
+                (c) => c.x === relativeX && c.y === relativeY
+            );
+            return cellData ? cellData.letter : "";
+        });
+        
+        const spelledWord = letters.join("");
+        if (spelledWord.length >= 3) { // Only check if we have at least 3 letters
+            const wordMatch = findWordByText(spelledWord);
+            if (wordMatch) {
+                return wordMatch;
             }
         }
 

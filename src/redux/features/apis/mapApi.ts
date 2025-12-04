@@ -124,9 +124,9 @@ export const mapApi = apiSlice.injectEndpoints({
                 method: "POST",
                 body: data,
             }),
+            // Only invalidate the specific chunk where the word was found
             invalidatesTags: (result, error, arg) => [
                 { type: "MapChunk", id: arg.chunk_id },
-                "MapChunk", // Invalidate all MapChunk entries
                 "MapLeaderboard", // Invalidate leaderboard when a word is found
                 "UserMapStats", // Invalidate user stats
                 "MapProgress", // Invalidate map progress
