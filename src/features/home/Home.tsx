@@ -9,6 +9,7 @@ import PlayfulButton from "./components/PlayfulButton";
 import SidebarButton from "./components/SidebarButton";
 import GameModeToggle from "./components/GameModeToggle";
 import HallOfFameButton from "./components/HallOfFameButton";
+import FeedbackDialog from "../../components/FeedbackDialog";
 
 const Home = () => {
     const { user } = useAppSelector((state) => state.user);
@@ -20,6 +21,9 @@ const Home = () => {
 
     // State for toggle
     const [gameMode, setGameMode] = useState<"classic" | "curved">("classic");
+
+    // Feedback dialog state
+    const [showFeedbackDialog, setShowFeedbackDialog] = useState(false);
 
     // Logic to find the correct map based on toggle
     const mainMap = publishedMaps.find((map) => map.is_main);
@@ -47,6 +51,24 @@ const Home = () => {
             img.onload = () => setImageLoaded(true);
             img.onerror = () => setImageLoaded(true);
             img.src = randomImage;
+        }
+    }, []);
+
+    // Check if we should show feedback prompt after 10 words found
+    useEffect(() => {
+        const shouldShowPrompt =
+            localStorage.getItem("wordomia_show_feedback_prompt") === "true";
+        const alreadyPrompted =
+            localStorage.getItem("wordomia_feedback_prompted") === "true";
+
+        if (shouldShowPrompt && !alreadyPrompted) {
+            // Small delay to let the page render first
+            const timer = setTimeout(() => {
+                setShowFeedbackDialog(true);
+                // Clear the flag so it doesn't show again on next visit
+                localStorage.removeItem("wordomia_show_feedback_prompt");
+            }, 500);
+            return () => clearTimeout(timer);
         }
     }, []);
 
@@ -143,6 +165,12 @@ const Home = () => {
                     </PlayfulButton>
                 </div>
             )}
+
+            {/* Feedback Dialog */}
+            <FeedbackDialog
+                isOpen={showFeedbackDialog}
+                onClose={() => setShowFeedbackDialog(false)}
+            />
         </div>
     );
 };

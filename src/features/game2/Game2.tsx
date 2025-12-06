@@ -374,6 +374,29 @@ const Game2 = () => {
         (chunkId: string, word: string) => {
             audioManager.playWordFoundSound();
 
+            // Track words found for feedback prompt (only until 10 words)
+            const alreadyPrompted =
+                localStorage.getItem("wordomia_feedback_prompted") === "true";
+            if (!alreadyPrompted) {
+                const currentCount = parseInt(
+                    localStorage.getItem("wordomia_words_found_count") || "0",
+                    10
+                );
+                if (currentCount < 10) {
+                    const newCount = currentCount + 1;
+                    localStorage.setItem(
+                        "wordomia_words_found_count",
+                        newCount.toString()
+                    );
+                    if (newCount >= 10) {
+                        localStorage.setItem(
+                            "wordomia_show_feedback_prompt",
+                            "true"
+                        );
+                    }
+                }
+            }
+
             setChunks((prevChunks) => {
                 return prevChunks.map((chunk) => {
                     if (chunk._id === chunkId) {

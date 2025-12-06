@@ -1,9 +1,17 @@
 import React, { useState } from "react";
 import { Button } from "../ui/button";
-import { LogOut, BookOpen, UserCircle, LogIn, Sparkles } from "lucide-react";
+import {
+    LogOut,
+    BookOpen,
+    UserCircle,
+    LogIn,
+    Sparkles,
+    MessageSquare,
+} from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import AuthButton from "../AuthButton";
 import InstructionsDialog from "../InstructionsDialog";
+import FeedbackDialog from "../FeedbackDialog";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { logout } from "@/redux/features/slices/userSlice";
 import { cn } from "@/lib/utils";
@@ -20,6 +28,7 @@ const SidebarProfile = ({
     const dispatch = useAppDispatch();
     const { user } = useAppSelector((state) => state.user);
     const [showInstructions, setShowInstructions] = useState(false);
+    const [showFeedback, setShowFeedback] = useState(false);
 
     const handleLogout = () => {
         dispatch(logout());
@@ -53,8 +62,17 @@ const SidebarProfile = ({
                     onClick={() => setShowInstructions(true)}
                     className="flex-1 h-8 text-xs bg-transparent border-white/10 text-slate-400 hover:bg-white/5 hover:text-white"
                 >
-                    <BookOpen size={14} className="mr-2" />
+                    <BookOpen size={14} className="mr-1.5" />
                     How to Play
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setShowFeedback(true)}
+                    className="flex-1 h-8 text-xs bg-transparent border-white/10 text-slate-400 hover:bg-white/5 hover:text-white"
+                >
+                    <MessageSquare size={14} className="mr-1.5" />
+                    Feedback
                 </Button>
             </div>
 
@@ -154,6 +172,11 @@ const SidebarProfile = ({
             <InstructionsDialog
                 isOpen={showInstructions}
                 onClose={() => setShowInstructions(false)}
+            />
+
+            <FeedbackDialog
+                isOpen={showFeedback}
+                onClose={() => setShowFeedback(false)}
             />
         </div>
     );
