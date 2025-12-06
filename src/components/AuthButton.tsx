@@ -299,7 +299,7 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                 </DialogHeader>
 
                 <div className="flex justify-center mb-4 w-full">
-                    {!isReactNativeWebView() ? (
+                    {isReactNativeWebView() ? (
                         <button
                             onClick={handleGoogleLoginClick}
                             className="flex items-center justify-center gap-3 w-full px-4 py-2.5 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-md shadow-sm transition-all duration-150 ease-in-out"

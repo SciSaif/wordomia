@@ -49,7 +49,7 @@ const AccountDeletion = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+        <div className="min-h-screen bg-gradient-to-br via-purple-900 from-slate-900 to-slate-900">
             {/* Background pattern */}
             <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMyI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyek0zNiAyNHYySDI0di0yaDEyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-50" />
 
@@ -57,7 +57,7 @@ const AccountDeletion = () => {
                 {/* Back button */}
                 <Link
                     to="/"
-                    className="inline-flex items-center gap-2 mb-8 text-white/70 hover:text-white transition-colors"
+                    className="inline-flex gap-2 items-center mb-8 transition-colors text-white/70 hover:text-white"
                 >
                     <ArrowLeft className="w-4 h-4" />
                     Back to Wordomia
@@ -75,8 +75,8 @@ const AccountDeletion = () => {
 
                 {/* Success message */}
                 {deleteSuccess && (
-                    <div className="p-6 mb-8 bg-green-500/20 border border-green-500/30 rounded-2xl">
-                        <div className="flex items-center gap-3 mb-3">
+                    <div className="p-6 mb-8 rounded-2xl border bg-green-500/20 border-green-500/30">
+                        <div className="flex gap-3 items-center mb-3">
                             <CheckCircle2 className="w-6 h-6 text-green-400" />
                             <h3 className="text-lg font-semibold text-green-300">
                                 Account Deleted Successfully
@@ -98,15 +98,15 @@ const AccountDeletion = () => {
                 {!deleteSuccess && (
                     <>
                         {/* Steps to delete */}
-                        <div className="p-6 mb-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl">
-                            <h3 className="flex items-center gap-2 mb-6 text-xl font-semibold text-white">
+                        <div className="p-6 mb-8 rounded-2xl border backdrop-blur-sm bg-white/5 border-white/10">
+                            <h3 className="flex gap-2 items-center mb-6 text-xl font-semibold text-white">
                                 <User className="w-5 h-5 text-violet-400" />
                                 How to Delete Your Account
                             </h3>
 
                             <div className="space-y-4">
                                 <div className="flex gap-4">
-                                    <div className="flex justify-center items-center w-8 h-8 bg-violet-500/20 rounded-full shrink-0">
+                                    <div className="flex justify-center items-center w-8 h-8 rounded-full bg-violet-500/20 shrink-0">
                                         <span className="text-sm font-bold text-violet-300">
                                             1
                                         </span>
@@ -124,7 +124,7 @@ const AccountDeletion = () => {
                                 </div>
 
                                 <div className="flex gap-4">
-                                    <div className="flex justify-center items-center w-8 h-8 bg-violet-500/20 rounded-full shrink-0">
+                                    <div className="flex justify-center items-center w-8 h-8 rounded-full bg-violet-500/20 shrink-0">
                                         <span className="text-sm font-bold text-violet-300">
                                             2
                                         </span>
@@ -142,7 +142,7 @@ const AccountDeletion = () => {
                                 </div>
 
                                 <div className="flex gap-4">
-                                    <div className="flex justify-center items-center w-8 h-8 bg-violet-500/20 rounded-full shrink-0">
+                                    <div className="flex justify-center items-center w-8 h-8 rounded-full bg-violet-500/20 shrink-0">
                                         <span className="text-sm font-bold text-violet-300">
                                             3
                                         </span>
@@ -161,8 +161,8 @@ const AccountDeletion = () => {
                         </div>
 
                         {/* Data deletion info */}
-                        <div className="p-6 mb-8 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl">
-                            <h3 className="flex items-center gap-2 mb-6 text-xl font-semibold text-white">
+                        <div className="p-6 mb-8 rounded-2xl border backdrop-blur-sm bg-white/5 border-white/10">
+                            <h3 className="flex gap-2 items-center mb-6 text-xl font-semibold text-white">
                                 <Database className="w-5 h-5 text-violet-400" />
                                 What Data is Deleted
                             </h3>
@@ -170,28 +170,28 @@ const AccountDeletion = () => {
                             <div className="space-y-6">
                                 {/* Deleted immediately */}
                                 <div>
-                                    <h4 className="flex items-center gap-2 mb-3 font-medium text-red-300">
+                                    <h4 className="flex gap-2 items-center mb-3 font-medium text-red-300">
                                         <Trash2 className="w-4 h-4" />
                                         Deleted Immediately
                                     </h4>
                                     <ul className="space-y-2 text-sm text-white/70">
-                                        <li className="flex items-center gap-2">
+                                        <li className="flex gap-2 items-center">
                                             <span className="w-1.5 h-1.5 bg-red-400 rounded-full" />
                                             Email address
                                         </li>
-                                        <li className="flex items-center gap-2">
+                                        <li className="flex gap-2 items-center">
                                             <span className="w-1.5 h-1.5 bg-red-400 rounded-full" />
                                             Username and display name
                                         </li>
-                                        <li className="flex items-center gap-2">
+                                        <li className="flex gap-2 items-center">
                                             <span className="w-1.5 h-1.5 bg-red-400 rounded-full" />
                                             Profile avatar
                                         </li>
-                                        <li className="flex items-center gap-2">
+                                        <li className="flex gap-2 items-center">
                                             <span className="w-1.5 h-1.5 bg-red-400 rounded-full" />
                                             Password (if applicable)
                                         </li>
-                                        <li className="flex items-center gap-2">
+                                        <li className="flex gap-2 items-center">
                                             <span className="w-1.5 h-1.5 bg-red-400 rounded-full" />
                                             Analytics user association
                                         </li>
@@ -200,12 +200,12 @@ const AccountDeletion = () => {
 
                                 {/* Anonymized */}
                                 <div>
-                                    <h4 className="flex items-center gap-2 mb-3 font-medium text-amber-300">
+                                    <h4 className="flex gap-2 items-center mb-3 font-medium text-amber-300">
                                         <Shield className="w-4 h-4" />
                                         Anonymized (for game integrity)
                                     </h4>
                                     <ul className="space-y-2 text-sm text-white/70">
-                                        <li className="flex items-center gap-2">
+                                        <li className="flex gap-2 items-center">
                                             <span className="w-1.5 h-1.5 bg-amber-400 rounded-full" />
                                             Word discovery records - Your
                                             discoveries remain in the game but
@@ -221,7 +221,7 @@ const AccountDeletion = () => {
                                 </div>
 
                                 {/* Retention period */}
-                                <div className="p-4 bg-violet-500/10 border border-violet-500/20 rounded-xl">
+                                <div className="p-4 rounded-xl border bg-violet-500/10 border-violet-500/20">
                                     <p className="text-sm text-violet-200">
                                         <strong>Retention Period:</strong> All
                                         personal data is deleted immediately
@@ -233,10 +233,10 @@ const AccountDeletion = () => {
                         </div>
 
                         {/* Action section */}
-                        <div className="p-6 bg-white/5 backdrop-blur-sm border border-white/10 rounded-2xl">
+                        <div className="p-6 rounded-2xl border backdrop-blur-sm bg-white/5 border-white/10">
                             {user ? (
                                 <div>
-                                    <div className="flex items-center gap-3 mb-4">
+                                    <div className="flex gap-3 items-center mb-4">
                                         <img
                                             src={user.avatar}
                                             alt={user.username}
@@ -253,7 +253,7 @@ const AccountDeletion = () => {
                                     </div>
 
                                     {error && (
-                                        <div className="p-3 mb-4 text-sm text-red-300 bg-red-500/20 border border-red-500/30 rounded-lg">
+                                        <div className="p-3 mb-4 text-sm text-red-300 rounded-lg border bg-red-500/20 border-red-500/30">
                                             {error}
                                         </div>
                                     )}
@@ -306,10 +306,13 @@ const AccountDeletion = () => {
             </div>
 
             {/* Confirmation Dialog */}
-            <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
+            <Dialog
+                open={showConfirmDialog}
+                onOpenChange={setShowConfirmDialog}
+            >
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-red-500">
+                        <DialogTitle className="flex gap-2 items-center text-red-500">
                             <AlertTriangle className="w-5 h-5" />
                             Confirm Account Deletion
                         </DialogTitle>
@@ -356,4 +359,3 @@ const AccountDeletion = () => {
 };
 
 export default AccountDeletion;
-
