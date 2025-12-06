@@ -393,12 +393,13 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
 
                 {/* Close Button */}
                 <button
+                    type="button"
                     onClick={() => setOpen(false)}
                     className={cn(
-                        "absolute top-4 right-4 z-10",
+                        "absolute top-4 right-4 z-20",
                         "flex justify-center items-center w-8 h-8 rounded-full",
                         "text-fuchsia-300 bg-fuchsia-500/10 hover:bg-fuchsia-500/20",
-                        "transition-colors"
+                        "transition-colors cursor-pointer"
                     )}
                 >
                     <X size={16} />

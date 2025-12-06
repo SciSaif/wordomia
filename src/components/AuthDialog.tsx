@@ -379,12 +379,13 @@ const AuthDialog: React.FC<AuthDialogProps> = ({ isOpen, onClose }) => {
 
                 {/* Close Button */}
                 <button
+                    type="button"
                     onClick={onClose}
                     className={cn(
-                        "absolute top-4 right-4 z-10",
+                        "absolute top-4 right-4 z-20",
                         "h-8 w-8 rounded-full flex items-center justify-center",
                         "bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-300",
-                        "transition-colors"
+                        "transition-colors cursor-pointer"
                     )}
                 >
                     <X size={16} />
