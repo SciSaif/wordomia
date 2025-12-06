@@ -6,6 +6,7 @@ import Game from "./features/game/Game";
 import Game2 from "./features/game2/Game2";
 import AdminRoute from "./features/admin/AdminRoute";
 import AnalyticsRoute from "./features/admin/AnalyticsRoute";
+import AccountDeletion from "./features/account-deletion/AccountDeletion";
 import { useAppDispatch, useAppSelector } from "./redux/hooks";
 import { updateThemeColor } from "./redux/features/slices/mainSlice";
 import { CredentialResponse, useGoogleOneTapLogin } from "@react-oauth/google";
@@ -142,6 +143,10 @@ const App: React.FC = () => {
                     <Route
                         path="/admin/analytics"
                         element={<AnalyticsRoute />}
+                    />
+                    <Route
+                        path="/account-deletion"
+                        element={<AccountDeletion />}
                     />
                 </Routes>
             </div>

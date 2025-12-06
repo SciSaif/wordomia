@@ -47,8 +47,19 @@ export const userApi = apiSlice.injectEndpoints({
                 body: data,
             }),
         }),
+        deleteAccount: build.mutation<{ message: string }, void>({
+            query: () => ({
+                url: "user/delete-account",
+                method: "DELETE",
+            }),
+        }),
     }),
     overrideExisting: false,
 });
 
-export const { useSignUpMutation, useLoginMutation, useUpdateProfileMutation } = userApi;
+export const {
+    useSignUpMutation,
+    useLoginMutation,
+    useUpdateProfileMutation,
+    useDeleteAccountMutation,
+} = userApi;
