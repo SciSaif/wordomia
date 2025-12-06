@@ -21,6 +21,7 @@ const AUDIO_THROTTLE_MS = 50;
 
 // Tolerance for path matching (allow slight variations)
 const PATH_MATCH_TOLERANCE = 0.8; // 80% of cells must match
+const PATH_LENGTH_TOLERANCE = 0.3; // Selected path length must be within 30% of word path length
 
 export const useWordSelection2 = (
     chunks: Chunk2[],
@@ -117,6 +118,15 @@ export const useWordSelection2 = (
         chunkY: number
     ): boolean => {
         if (selectedPath.length === 0 || wordPath.length === 0) {
+            return false;
+        }
+
+        // Check path length tolerance - selected path should be similar length to word path
+        // This prevents long random selections from matching shorter words
+        const lengthRatio = selectedPath.length / wordPath.length;
+        const minRatio = 1 - PATH_LENGTH_TOLERANCE;
+        const maxRatio = 1 + PATH_LENGTH_TOLERANCE;
+        if (lengthRatio < minRatio || lengthRatio > maxRatio) {
             return false;
         }
 
