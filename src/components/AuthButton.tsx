@@ -7,8 +7,16 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
-import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
-import { LogIn, Sparkles, Mail, Lock, User, Eye, EyeOff, X } from "lucide-react";
+import {
+    LogIn,
+    Sparkles,
+    Mail,
+    Lock,
+    User,
+    Eye,
+    EyeOff,
+    X,
+} from "lucide-react";
 import { Button } from "./ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useDispatch } from "react-redux";
@@ -54,8 +62,8 @@ const GlassInput = ({
         <div className="space-y-1">
             <div
                 className={cn(
-                    "relative flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-300",
-                    "bg-white/5 backdrop-blur-sm",
+                    "flex relative gap-3 items-center px-4 py-3 rounded-xl border transition-all duration-300",
+                    "backdrop-blur-sm bg-white/5",
                     error
                         ? "border-red-500/50 focus-within:border-red-400"
                         : "border-white/10 focus-within:border-fuchsia-400/50 focus-within:bg-white/10"
@@ -64,7 +72,7 @@ const GlassInput = ({
                 <Icon
                     size={18}
                     className={cn(
-                        "shrink-0 transition-colors",
+                        "transition-colors shrink-0",
                         error ? "text-red-400" : "text-slate-400"
                     )}
                 />
@@ -73,13 +81,13 @@ const GlassInput = ({
                     placeholder={label}
                     value={value}
                     onChange={onChange}
-                    className="flex-1 bg-transparent text-white placeholder:text-slate-500 text-sm focus:outline-none"
+                    className="flex-1 text-sm text-white bg-transparent placeholder:text-slate-500 focus:outline-none"
                 />
                 {showPasswordToggle && (
                     <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="text-slate-400 hover:text-white transition-colors"
+                        className="transition-colors text-slate-400 hover:text-white"
                     >
                         {showPassword ? (
                             <EyeOff size={18} />
@@ -90,7 +98,7 @@ const GlassInput = ({
                 )}
             </div>
             {error && (
-                <p className="text-xs text-red-400 pl-1 animate-fade-in">
+                <p className="pl-1 text-xs text-red-400 animate-fade-in">
                     {error}
                 </p>
             )}
@@ -367,33 +375,29 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                 hideClose={true}
             >
                 {/* Decorative Background Elements */}
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-fuchsia-500/20 rounded-full blur-3xl" />
-                    <div className="absolute -bottom-24 -left-24 w-48 h-48 bg-violet-500/20 rounded-full blur-3xl" />
-                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl" />
+                <div className="overflow-hidden absolute inset-0 pointer-events-none">
+                    <div className="absolute -top-24 -right-24 w-48 h-48 rounded-full blur-3xl bg-fuchsia-500/20" />
+                    <div className="absolute -bottom-24 -left-24 w-48 h-48 rounded-full blur-3xl bg-violet-500/20" />
+                    <div className="absolute top-1/2 left-1/2 w-64 h-64 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2 bg-pink-500/10" />
                 </div>
 
-                {/* Accessibility: Hidden title and description */}
-                <VisuallyHidden.Root asChild>
-                    <DialogTitle>
-                        {isLogin ? "Sign In" : "Sign Up"}
-                    </DialogTitle>
-                </VisuallyHidden.Root>
-                <VisuallyHidden.Root asChild>
-                    <DialogDescription>
-                        {isLogin
-                            ? "Sign in to your account"
-                            : "Create a new account"}
-                    </DialogDescription>
-                </VisuallyHidden.Root>
+                {/* Accessibility: Hidden title and description for screen readers */}
+                <DialogTitle className="sr-only">
+                    {isLogin ? "Sign In" : "Sign Up"}
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                    {isLogin
+                        ? "Sign in to your account"
+                        : "Create a new account"}
+                </DialogDescription>
 
                 {/* Close Button */}
                 <button
                     onClick={() => setOpen(false)}
                     className={cn(
                         "absolute top-4 right-4 z-10",
-                        "h-8 w-8 rounded-full flex items-center justify-center",
-                        "bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-300",
+                        "flex justify-center items-center w-8 h-8 rounded-full",
+                        "text-fuchsia-300 bg-fuchsia-500/10 hover:bg-fuchsia-500/20",
                         "transition-colors"
                     )}
                 >
@@ -402,16 +406,16 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
 
                 <div className="relative z-10 p-6">
                     {/* Header */}
-                    <div className="text-center mb-6">
+                    <div className="mb-6 text-center">
                         {/* Animated Icon */}
-                        <div className="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-fuchsia-500/20 to-violet-500/20 border border-fuchsia-500/20">
+                        <div className="inline-flex justify-center items-center mb-4 w-16 h-16 bg-gradient-to-br rounded-2xl border from-fuchsia-500/20 to-violet-500/20 border-fuchsia-500/20">
                             <Sparkles className="w-8 h-8 text-fuchsia-400 animate-pulse" />
                         </div>
 
-                        <h2 className="text-2xl font-bold text-white mb-2">
+                        <h2 className="mb-2 text-2xl font-bold text-white">
                             {isLogin ? "Welcome Back!" : "Join Wordomia"}
                         </h2>
-                        <p className="text-slate-400 text-sm">
+                        <p className="text-sm text-slate-400">
                             {isLogin
                                 ? "Sign in to continue your word adventure"
                                 : "Create an account and start collecting words"}
@@ -499,12 +503,12 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                     </div>
 
                     {/* Divider */}
-                    <div className="flex items-center gap-4 mb-6">
-                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                        <span className="text-xs text-slate-500 uppercase tracking-wider">
+                    <div className="flex gap-4 items-center mb-6">
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent to-transparent via-white/20" />
+                        <span className="text-xs tracking-wider uppercase text-slate-500">
                             or
                         </span>
-                        <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                        <div className="flex-1 h-px bg-gradient-to-r from-transparent to-transparent via-white/20" />
                     </div>
 
                     {/* Form */}
@@ -553,7 +557,7 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                         )}
 
                         {apiError && (
-                            <div className="px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20">
+                            <div className="px-4 py-3 rounded-xl border bg-red-500/10 border-red-500/20">
                                 <p className="text-sm text-red-400">
                                     {apiError}
                                 </p>
@@ -574,8 +578,8 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                                 )}
                             >
                                 {isLoading ? (
-                                    <div className="flex items-center gap-2">
-                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                    <div className="flex gap-2 items-center">
+                                        <div className="w-4 h-4 rounded-full border-2 animate-spin border-white/30 border-t-white" />
                                         <span>Please wait...</span>
                                     </div>
                                 ) : (
@@ -599,7 +603,7 @@ const AuthButton = ({ trigger }: AuthButtonProps) => {
                                     setApiError("");
                                     resetForm();
                                 }}
-                                className="font-semibold text-fuchsia-400 hover:text-fuchsia-300 transition-colors"
+                                className="font-semibold text-fuchsia-400 transition-colors hover:text-fuchsia-300"
                             >
                                 {isLogin ? "Sign Up" : "Sign In"}
                             </button>

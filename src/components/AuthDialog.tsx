@@ -6,7 +6,6 @@ import {
     DialogTitle,
     DialogDescription,
 } from "@/components/ui/dialog";
-import * as VisuallyHidden from "@radix-ui/react-visually-hidden";
 import { Button } from "./ui/button";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useDispatch } from "react-redux";
@@ -368,19 +367,15 @@ const AuthDialog: React.FC<AuthDialogProps> = ({ isOpen, onClose }) => {
                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-pink-500/10 rounded-full blur-3xl" />
                 </div>
 
-                {/* Accessibility: Hidden title and description */}
-                <VisuallyHidden.Root asChild>
-                    <DialogTitle>
-                        {isLogin ? "Sign In" : "Sign Up"}
-                    </DialogTitle>
-                </VisuallyHidden.Root>
-                <VisuallyHidden.Root asChild>
-                    <DialogDescription>
-                        {isLogin
-                            ? "Sign in to your account"
-                            : "Create a new account"}
-                    </DialogDescription>
-                </VisuallyHidden.Root>
+                {/* Accessibility: Hidden title and description for screen readers */}
+                <DialogTitle className="sr-only">
+                    {isLogin ? "Sign In" : "Sign Up"}
+                </DialogTitle>
+                <DialogDescription className="sr-only">
+                    {isLogin
+                        ? "Sign in to your account"
+                        : "Create a new account"}
+                </DialogDescription>
 
                 {/* Close Button */}
                 <button
